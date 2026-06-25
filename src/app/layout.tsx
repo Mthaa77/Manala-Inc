@@ -9,6 +9,7 @@ import { CookieConsentBanner } from "@/components/site/cookie-consent";
 import { ScrollProgress } from "@/components/site/scroll-progress";
 import { BackToTop } from "@/components/site/back-to-top";
 import { CallBackModal } from "@/components/site/callback-modal";
+import { MobileFab } from "@/components/site/mobile-fab";
 import { cn } from "@/lib/utils";
 
 const playfair = Playfair_Display({
@@ -109,6 +110,7 @@ export default function RootLayout({
         </main>
         <Footer />
         <BackToTop />
+        <MobileFab />
         <CallBackModal />
         <CookieConsentBanner />
         <Toaster />

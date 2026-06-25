@@ -1,3 +1,5 @@
+import type { PracticeAreaSlug } from "./practiceAreas";
+
 export interface TeamMember {
   slug: string;
   name: string;
@@ -5,6 +7,12 @@ export interface TeamMember {
   status: string;
   bio: string;
   practiceFocus: string[];
+  /**
+   * Practice area slugs (matching `PracticeAreaSlug` in practiceAreas.ts) that
+   * this team member is associated with. Used for filtering on the /team page.
+   * Empty array when practice focus is pending confirmation.
+   */
+  practiceAreas: PracticeAreaSlug[];
   qualifications: string[]; // placeholder — to be confirmed by firm
   languages: string[];
   email?: string;
@@ -20,6 +28,11 @@ export const teamMembers: TeamMember[] = [
     status: "Director",
     bio: "Thato Raymond Manala leads Manala & Co Incorporated with a focus on integrated legal and financial counsel. He has appeared as attorney of record in publicly reported Special Tribunal and High Court matters, and leads the firm's positioning as a multidisciplinary, transformation-driven practice.",
     practiceFocus: ["Civil Litigation", "Public Law", "Forensic Investigations", "Commercial Disputes"],
+    practiceAreas: [
+      "civil-litigation-adr",
+      "administrative-constitutional-law",
+      "forensic-investigations",
+    ],
     qualifications: ["Pending firm confirmation"],
     languages: ["English", "Pending confirmation"],
     email: "thato@manala-inc.co.za",
@@ -37,6 +50,7 @@ export const teamMembers: TeamMember[] = [
     status: "Candidate Attorney",
     bio: "Kgora Ledwaba is a candidate attorney at Manala & Co Incorporated, supporting the firm's practice across its core areas. Full biography and academic background to be confirmed.",
     practiceFocus: ["Employment Law", "Civil Litigation", "Legal Research"],
+    practiceAreas: ["employment-law", "civil-litigation-adr"],
     qualifications: ["Pending firm confirmation"],
     languages: ["Pending confirmation"],
     pendingFields: [
@@ -52,6 +66,7 @@ export const teamMembers: TeamMember[] = [
     status: "Role to be confirmed",
     bio: "Pfananani Munzhedzi is part of the Manala & Co Incorporated team. Role, practice focus and biography to be confirmed by the firm.",
     practiceFocus: ["Pending confirmation"],
+    practiceAreas: [],
     qualifications: ["Pending firm confirmation"],
     languages: ["Pending confirmation"],
     pendingFields: [

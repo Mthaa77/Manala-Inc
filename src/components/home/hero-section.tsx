@@ -10,24 +10,55 @@ export function HeroSection() {
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden bg-ivory pt-28 pb-16 md:pt-32 grain-overlay">
-      {/* Background layers */}
+      {/* Background layers — atmospheric depth stack */}
       <div className="absolute inset-0 bg-radial-spotlight pointer-events-none" />
-      <div className="absolute top-0 right-0 w-[700px] h-[700px] rounded-full opacity-[0.05] blur-3xl bg-forest pointer-events-none" />
-      <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] rounded-full opacity-[0.06] blur-3xl bg-brass pointer-events-none" />
+      {/* Deep ambient forest orb (top-right) */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute top-[-200px] right-[-150px] w-[800px] h-[800px] rounded-full opacity-[0.06] blur-3xl bg-forest pointer-events-none"
+        animate={reduce ? {} : { scale: [1, 1.08, 1], opacity: [0.06, 0.08, 0.06] }}
+        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+      />
+      {/* Brass orb (bottom-left) */}
+      <motion.div
+        aria-hidden="true"
+        className="absolute bottom-[-200px] left-[5%] w-[600px] h-[600px] rounded-full opacity-[0.07] blur-3xl bg-brass pointer-events-none"
+        animate={reduce ? {} : { scale: [1, 1.12, 1], opacity: [0.07, 0.1, 0.07] }}
+        transition={{ duration: 22, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+      />
+      {/* Center copper micro-glow (subtle warmth) */}
+      <div
+        aria-hidden="true"
+        className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full opacity-[0.04] blur-3xl bg-copper pointer-events-none"
+      />
 
-      {/* Architectural vertical lines */}
+      {/* Architectural vertical lines + horizontal hairlines */}
       <svg
-        className="absolute inset-0 w-full h-full opacity-[0.04] pointer-events-none"
+        className="absolute inset-0 w-full h-full opacity-[0.05] pointer-events-none"
         preserveAspectRatio="none"
         viewBox="0 0 1200 800"
         fill="none"
         aria-hidden="true"
       >
+        {/* Verticals */}
         <line x1="150" y1="0" x2="150" y2="800" stroke="#1C1B19" strokeWidth="1" />
-        <line x1="450" y1="0" x2="450" y2="800" stroke="#1C1B19" strokeWidth="1" />
-        <line x1="750" y1="0" x2="750" y2="800" stroke="#1C1B19" strokeWidth="1" />
+        <line x1="450" y1="0" x2="450" y2="800" stroke="#1C1B19" strokeWidth="0.6" />
+        <line x1="750" y1="0" x2="750" y2="800" stroke="#1C1B19" strokeWidth="0.6" />
         <line x1="1050" y1="0" x2="1050" y2="800" stroke="#1C1B19" strokeWidth="1" />
+        {/* Brass horizontal accents */}
+        <line x1="0" y1="180" x2="1200" y2="180" stroke="#A88A57" strokeWidth="0.4" opacity="0.5" />
+        <line x1="0" y1="640" x2="1200" y2="640" stroke="#A88A57" strokeWidth="0.4" opacity="0.5" />
       </svg>
+
+      {/* Soft vignette for cinematic depth */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 100% 80% at 50% 50%, transparent 50%, rgba(28, 27, 25, 0.06) 100%)",
+        }}
+      />
 
       {/* Floating particles — very subtle, reduced-motion safe */}
       {!reduce && (
@@ -57,6 +88,22 @@ export function HeroSection() {
           ))}
         </div>
       )}
+
+      {/* Corner brass accents — editorial framing */}
+      <div aria-hidden="true" className="absolute top-24 left-6 lg:left-8 hidden md:block pointer-events-none">
+        <div className="flex flex-col gap-1">
+          <div className="w-12 h-px bg-brass/40" />
+          <div className="w-6 h-px bg-brass/30" />
+          <div className="w-3 h-px bg-brass/20" />
+        </div>
+      </div>
+      <div aria-hidden="true" className="absolute bottom-24 right-6 lg:right-8 hidden md:block pointer-events-none">
+        <div className="flex flex-col items-end gap-1">
+          <div className="w-3 h-px bg-brass/20" />
+          <div className="w-6 h-px bg-brass/30" />
+          <div className="w-12 h-px bg-brass/40" />
+        </div>
+      </div>
 
       <div className="relative mx-auto max-w-7xl px-6 lg:px-8 w-full">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
@@ -133,10 +180,28 @@ export function HeroSection() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : 0.6 }}
-              className="mt-10 flex items-center gap-2 text-sm text-stone"
+              className="mt-10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 text-sm text-stone"
             >
-              <MapPin className="h-4 w-4 text-brass" />
-              <span>Menlyn Maine, Pretoria · South Africa</span>
+              <span className="inline-flex items-center gap-2">
+                <MapPin className="h-4 w-4 text-brass" />
+                <span>Menlyn Maine, Pretoria · South Africa</span>
+              </span>
+              <span className="hidden sm:inline-block h-3 w-px bg-border" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1 w-1 rounded-full bg-forest/60"
+                />
+                <span>Majority black-owned</span>
+              </span>
+              <span className="hidden sm:inline-block h-3 w-px bg-border" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-1 w-1 rounded-full bg-copper/60"
+                />
+                <span>Multidisciplinary practice</span>
+              </span>
             </motion.div>
           </div>
 
@@ -148,8 +213,41 @@ export function HeroSection() {
             className="lg:col-span-5 order-1 lg:order-2 relative"
           >
             <div className="relative aspect-square max-w-lg mx-auto">
-              {/* Spotlight backdrop */}
+              {/* Layered spotlight backdrops */}
               <div className="absolute inset-0 rounded-full bg-gradient-to-b from-brass/10 to-transparent blur-2xl" />
+              <div
+                aria-hidden="true"
+                className="absolute inset-8 rounded-full opacity-[0.5] blur-xl"
+                style={{
+                  background:
+                    "radial-gradient(circle at 30% 30%, rgba(168, 138, 87, 0.12), transparent 60%)",
+                }}
+              />
+              {/* Decorative outer ring */}
+              <svg
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full pointer-events-none"
+                viewBox="0 0 400 400"
+                fill="none"
+              >
+                <circle
+                  cx="200"
+                  cy="200"
+                  r="196"
+                  stroke="#A88A57"
+                  strokeOpacity="0.18"
+                  strokeWidth="0.8"
+                  strokeDasharray="2 6"
+                />
+                <circle
+                  cx="200"
+                  cy="200"
+                  r="180"
+                  stroke="#2A3A2E"
+                  strokeOpacity="0.08"
+                  strokeWidth="0.5"
+                />
+              </svg>
               <HeroScene />
               {/* Caption */}
               <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 text-center">

@@ -47,29 +47,53 @@ export function CookieConsentBanner() {
     <AnimatePresence>
       {visible && (
         <motion.div
-          className="fixed bottom-0 left-0 right-0 z-[80] p-4 md:p-6"
+          className="fixed bottom-0 left-0 right-0 z-[80] p-3 md:p-6"
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 40 }}
-          transition={{ duration: reduce ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: reduce ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
+          role="dialog"
+          aria-modal="false"
+          aria-labelledby="cookie-consent-title"
         >
           <div className="mx-auto max-w-5xl">
-            <div className="glass-panel rounded-2xl shadow-2xl border border-border/60 overflow-hidden">
+            <div className="relative glass-panel rounded-2xl shadow-2xl border border-border/60 overflow-hidden">
+              {/* Brass top accent strip */}
+              <div
+                aria-hidden="true"
+                className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brass/70 to-transparent"
+              />
+              {/* Forest corner watermark */}
+              <div
+                aria-hidden="true"
+                className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-forest/[0.04] blur-2xl pointer-events-none"
+              />
+
               {!showPrefs ? (
-                <div className="flex flex-col md:flex-row items-start md:items-center gap-4 p-5 md:p-6">
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-5 p-5 md:p-6 relative">
                   <div className="flex items-start gap-4 flex-1">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-forest/10 flex-shrink-0">
-                      <Cookie className="h-5 w-5 text-forest" />
+                    <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-forest/15 to-forest/5 flex-shrink-0 ring-1 ring-forest/10">
+                      <Cookie className="h-5 w-5 text-forest" strokeWidth={1.6} />
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-brass ring-2 ring-ivory"
+                      />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-charcoal mb-1">
+                      <p
+                        id="cookie-consent-title"
+                        className="font-serif text-base md:text-lg font-semibold text-charcoal mb-1.5"
+                      >
                         Cookie preferences
                       </p>
-                      <p className="text-xs text-stone leading-relaxed max-w-xl">
+                      <p className="text-xs md:text-sm text-stone leading-relaxed max-w-xl">
                         We use necessary cookies to operate this website. With your
                         consent, we may also use analytics cookies to understand how
                         the site is used. See our{" "}
-                        <a href="/privacy-notice" className="text-forest underline hover:text-forest-light">
+                        <a
+                          href="/privacy-notice"
+                          className="font-medium text-forest underline decoration-brass/40 underline-offset-2 hover:decoration-brass hover:text-forest-light transition-colors"
+                        >
                           Privacy Notice
                         </a>{" "}
                         for details.
@@ -79,26 +103,26 @@ export function CookieConsentBanner() {
                   <div className="flex items-center gap-2 flex-shrink-0 w-full md:w-auto">
                     <button
                       onClick={() => setShowPrefs(true)}
-                      className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-full border border-border text-charcoal hover:bg-ivory-warm transition-colors"
+                      className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-full border border-border text-charcoal hover:border-forest/40 hover:bg-ivory-warm/60 transition-all"
                     >
-                      <Settings2 className="h-3.5 w-3.5" />
+                      <Settings2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Manage
                     </button>
                     <button
                       onClick={() =>
                         save({ necessary: true, analytics: false, marketing: false })
                       }
-                      className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-full border border-border text-charcoal hover:bg-ivory-warm transition-colors"
+                      className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-full border border-border text-charcoal hover:border-forest/40 hover:bg-ivory-warm/60 transition-all"
                     >
-                      Reject Non-Essential
+                      Reject
                     </button>
                     <button
                       onClick={() =>
                         save({ necessary: true, analytics: true, marketing: true })
                       }
-                      className="flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-full bg-forest text-ivory hover:bg-forest-light transition-colors"
+                      className="group flex-1 md:flex-none inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-full bg-forest text-ivory hover:bg-forest-light transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
                     >
-                      <Check className="h-3.5 w-3.5" />
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                       Accept All
                     </button>
                     <button
@@ -111,11 +135,16 @@ export function CookieConsentBanner() {
                   </div>
                 </div>
               ) : (
-                <div className="p-5 md:p-6">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-serif text-lg font-semibold text-charcoal">
-                      Manage cookie preferences
-                    </h3>
+                <div className="p-5 md:p-6 relative">
+                  <div className="flex items-center justify-between mb-5">
+                    <div>
+                      <p className="text-[10px] font-medium uppercase tracking-luxury text-brass mb-1">
+                        Privacy controls
+                      </p>
+                      <h3 className="font-serif text-lg md:text-xl font-semibold text-charcoal">
+                        Manage cookie preferences
+                      </h3>
+                    </div>
                     <button
                       onClick={() => setShowPrefs(false)}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full text-stone hover:bg-ivory-warm transition-colors"
@@ -124,7 +153,7 @@ export function CookieConsentBanner() {
                       <X className="h-4 w-4" />
                     </button>
                   </div>
-                  <div className="space-y-3">
+                  <div className="space-y-2.5">
                     {(
                       [
                         {
@@ -149,13 +178,25 @@ export function CookieConsentBanner() {
                     ).map((cat) => (
                       <div
                         key={cat.key}
-                        className="flex items-center justify-between gap-4 p-3 rounded-lg bg-ivory-warm/50"
+                        className={cn(
+                          "flex items-center justify-between gap-4 p-3.5 rounded-lg border transition-colors",
+                          prefs[cat.key]
+                            ? "border-forest/20 bg-forest/[0.03]"
+                            : "border-border bg-ivory-warm/40"
+                        )}
                       >
-                        <div>
-                          <p className="text-sm font-medium text-charcoal">
-                            {cat.label}
-                          </p>
-                          <p className="text-xs text-stone">{cat.desc}</p>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-charcoal">
+                              {cat.label}
+                            </p>
+                            {cat.locked && (
+                              <span className="text-[10px] uppercase tracking-wider text-stone/70 border border-border rounded-full px-1.5 py-0.5">
+                                Required
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs text-stone mt-0.5">{cat.desc}</p>
                         </div>
                         <button
                           onClick={() =>
@@ -169,6 +210,7 @@ export function CookieConsentBanner() {
                             cat.locked && "opacity-60 cursor-not-allowed"
                           )}
                           aria-label={`Toggle ${cat.label}`}
+                          aria-pressed={prefs[cat.key]}
                         >
                           <span
                             className={cn(
@@ -180,11 +222,15 @@ export function CookieConsentBanner() {
                       </div>
                     ))}
                   </div>
-                  <div className="flex justify-end gap-2 mt-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-5 pt-4 border-t border-border/60">
+                    <p className="text-xs text-stone leading-relaxed">
+                      You can change these settings at any time by clearing your browser storage for this site.
+                    </p>
                     <button
                       onClick={() => save(prefs)}
-                      className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-full bg-forest text-ivory hover:bg-forest-light transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 text-sm font-medium rounded-full bg-forest text-ivory hover:bg-forest-light transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5 flex-shrink-0"
                     >
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                       Save preferences
                     </button>
                   </div>

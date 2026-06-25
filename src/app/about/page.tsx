@@ -17,6 +17,7 @@ import {
   AnimatedSectionHeading,
   SubtleReveal,
 } from "@/components/site/reveal";
+import { EditorialPullquote } from "@/components/site/editorial-pullquote";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { siteConfig } from "@/data/siteConfig";
 
@@ -455,6 +456,16 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {/* Editorial pullquote — contemplative pause between the analytical
+          "integrated service model" section and the values grid. The voice
+          is methodological (not promotional): law as disciplined craft. */}
+      <EditorialPullquote
+        quote="Law practiced well is not theatre. It is the quiet, disciplined work of framing the right question, marshalling the facts, and stating the position with clarity — and then standing behind it."
+        attribution="Manala & Co Incorporated"
+        location="Pretoria · South Africa"
+        tagline="A multidisciplinary practice."
+      />
 
       {/* Our Values */}
       <section className="py-20 md:py-28 bg-ivory-warm/50">

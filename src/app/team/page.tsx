@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AlertCircle } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { CTASection } from "@/components/site/cta-section";
-import { TeamCard } from "@/components/site/team-card";
+import { TeamExplorer } from "@/components/site/team-explorer";
 import { SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { teamMembers } from "@/data/team";
@@ -40,11 +40,7 @@ export default function TeamPage() {
       {/* Team grid */}
       <section className="py-20 md:py-28 bg-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-            {teamMembers.map((member, i) => (
-              <TeamCard key={member.slug} member={member} index={i} />
-            ))}
-          </div>
+          <TeamExplorer members={teamMembers} />
 
           {/* Professional notice */}
           <SubtleReveal delay={0.2} className="mt-16 max-w-4xl mx-auto">

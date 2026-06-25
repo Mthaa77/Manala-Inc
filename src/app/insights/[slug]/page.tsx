@@ -9,6 +9,7 @@ import { SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { ReadingProgress } from "@/components/site/reading-progress";
 import { ShareButtons } from "@/components/site/share-buttons";
+import { ArticleToc } from "@/components/site/article-toc";
 import { insights, getInsight } from "@/data/insights";
 
 interface PageProps {
@@ -166,135 +167,157 @@ export default async function InsightArticlePage({ params }: PageProps) {
 
       {/* Article body */}
       <section className="py-16 md:py-24 bg-ivory">
-        <div className="mx-auto max-w-3xl px-6 lg:px-8">
-          <article>
-            {/* Visual lead-in */}
-            <SubtleReveal>
-              <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-12">
-                <svg
-                  className="absolute inset-0 w-full h-full opacity-20"
-                  viewBox="0 0 800 350"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M0 280 Q200 180 400 220 T800 150"
-                    stroke="#A88A57"
-                    strokeWidth="1.2"
+        <div className="mx-auto max-w-6xl px-6 lg:px-8">
+          <div className="lg:grid lg:grid-cols-12 lg:gap-12">
+            <article className="lg:col-span-8">
+              {/* Visual lead-in */}
+              <SubtleReveal>
+                <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-12">
+                  <svg
+                    className="absolute inset-0 w-full h-full opacity-20"
+                    viewBox="0 0 800 350"
                     fill="none"
-                  />
-                  <path
-                    d="M0 320 Q220 220 440 260 T800 200"
-                    stroke="#A88A57"
-                    strokeWidth="0.6"
-                    fill="none"
-                  />
-                  {[...Array(9)].map((_, i) => (
-                    <line
-                      key={i}
-                      x1={i * 100}
-                      y1="0"
-                      x2={i * 100}
-                      y2="350"
-                      stroke="#F6F2EA"
-                      strokeWidth="0.5"
-                      opacity="0.25"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M0 280 Q200 180 400 220 T800 150"
+                      stroke="#A88A57"
+                      strokeWidth="1.2"
+                      fill="none"
                     />
-                  ))}
-                </svg>
-                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent" />
-                <div className="absolute bottom-6 left-6">
-                  <span className="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-medium bg-ivory/90 text-forest backdrop-blur-sm">
-                    {insight.category}
-                  </span>
+                    <path
+                      d="M0 320 Q220 220 440 260 T800 200"
+                      stroke="#A88A57"
+                      strokeWidth="0.6"
+                      fill="none"
+                    />
+                    {[...Array(9)].map((_, i) => (
+                      <line
+                        key={i}
+                        x1={i * 100}
+                        y1="0"
+                        x2={i * 100}
+                        y2="350"
+                        stroke="#F6F2EA"
+                        strokeWidth="0.5"
+                        opacity="0.25"
+                      />
+                    ))}
+                  </svg>
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent" />
+                  <div className="absolute bottom-6 left-6">
+                    <span className="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-medium bg-ivory/90 text-forest backdrop-blur-sm">
+                      {insight.category}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            </SubtleReveal>
+              </SubtleReveal>
 
-            {/* Paragraphs */}
-            <div className="space-y-6">
-              {insight.content.map((paragraph, i) => {
-                const isDisclaimer = paragraph
-                  .toLowerCase()
-                  .includes("does not constitute legal advice");
+              {/* Paragraphs */}
+              <div className="space-y-6">
+                {insight.content.map((paragraph, i) => {
+                  const isDisclaimer = paragraph
+                    .toLowerCase()
+                    .includes("does not constitute legal advice");
 
-                if (isDisclaimer) {
-                  return null; // we render a styled disclaimer box below
-                }
+                  if (isDisclaimer) {
+                    return null; // we render a styled disclaimer box below
+                  }
 
-                // First paragraph as lead
-                if (i === 0) {
+                  // First paragraph as lead
+                  if (i === 0) {
+                    return (
+                      <SubtleReveal key={i} delay={i * 0.04}>
+                        <p
+                          id={`paragraph-${i}`}
+                          className="text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty scroll-mt-28"
+                        >
+                          {paragraph}
+                        </p>
+                      </SubtleReveal>
+                    );
+                  }
+
                   return (
                     <SubtleReveal key={i} delay={i * 0.04}>
-                      <p className="text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty">
+                      <p
+                        id={`paragraph-${i}`}
+                        className="text-base md:text-lg text-stone leading-relaxed text-pretty scroll-mt-28"
+                      >
                         {paragraph}
                       </p>
                     </SubtleReveal>
                   );
-                }
-
-                return (
-                  <SubtleReveal key={i} delay={i * 0.04}>
-                    <p className="text-base md:text-lg text-stone leading-relaxed text-pretty">
-                      {paragraph}
-                    </p>
-                  </SubtleReveal>
-                );
-              })}
-            </div>
-
-            {/* Disclaimer */}
-            <SubtleReveal delay={0.1} className="mt-12">
-              <div className="flex items-start gap-4 p-6 md:p-7 rounded-xl border border-brass/30 bg-brass/[0.04]">
-                <Info className="h-5 w-5 text-brass flex-shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium text-charcoal mb-2">
-                    Important disclaimer
-                  </p>
-                  <p className="text-sm text-stone leading-relaxed">
-                    This article is general information only and does not
-                    constitute legal advice. It does not create an
-                    attorney-client relationship, and it should not be relied
-                    upon as a substitute for professional advice on a specific
-                    matter. Specific situations should be discussed with a
-                    legal professional following a conflict check and formal
-                    mandate.
-                  </p>
-                </div>
+                })}
               </div>
-            </SubtleReveal>
 
-            {/* Author / share row */}
-            <SubtleReveal delay={0.16} className="mt-10">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-8 border-t border-border">
-                <div>
-                  <p className="text-xs uppercase tracking-luxury text-stone mb-1">
-                    Written by
-                  </p>
-                  <p className="font-serif text-base font-semibold text-charcoal">
-                    {insight.author}
-                  </p>
-                </div>
-                <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-                  <ShareButtons title={insight.title} slug={insight.slug} />
-                  <div className="flex flex-wrap gap-3">
-                    <CtaButton href="/contact" variant="outline" size="sm">
-                      Discuss This Matter
-                    </CtaButton>
-                    <CtaButton
-                      href="/insights"
-                      variant="ghost"
-                      size="sm"
-                      withArrow
-                    >
-                      More Insights
-                    </CtaButton>
+              {/* Disclaimer */}
+              <SubtleReveal delay={0.1} className="mt-12">
+                <div className="flex items-start gap-4 p-6 md:p-7 rounded-xl border border-brass/30 bg-brass/[0.04]">
+                  <Info className="h-5 w-5 text-brass flex-shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-medium text-charcoal mb-2">
+                      Important disclaimer
+                    </p>
+                    <p className="text-sm text-stone leading-relaxed">
+                      This article is general information only and does not
+                      constitute legal advice. It does not create an
+                      attorney-client relationship, and it should not be relied
+                      upon as a substitute for professional advice on a specific
+                      matter. Specific situations should be discussed with a
+                      legal professional following a conflict check and formal
+                      mandate.
+                    </p>
                   </div>
                 </div>
+              </SubtleReveal>
+
+              {/* Author / share row */}
+              <SubtleReveal delay={0.16} className="mt-10">
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-8 border-t border-border">
+                  <div>
+                    <p className="text-xs uppercase tracking-luxury text-stone mb-1">
+                      Written by
+                    </p>
+                    <p className="font-serif text-base font-semibold text-charcoal">
+                      {insight.author}
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                    <ShareButtons title={insight.title} slug={insight.slug} />
+                    <div className="flex flex-wrap gap-3">
+                      <CtaButton href="/contact" variant="outline" size="sm">
+                        Discuss This Matter
+                      </CtaButton>
+                      <CtaButton
+                        href="/insights"
+                        variant="ghost"
+                        size="sm"
+                        withArrow
+                      >
+                        More Insights
+                      </CtaButton>
+                    </div>
+                  </div>
+                </div>
+              </SubtleReveal>
+            </article>
+
+            {/* TOC sidebar — hidden below lg breakpoint.
+                Mobile users get the reading-progress bar + natural scrolling. */}
+            <aside
+              className="hidden lg:block lg:col-span-4"
+              aria-label="Article table of contents"
+            >
+              <div className="sticky top-24">
+                <ArticleToc
+                  paragraphs={insight.content}
+                  readingTime={insight.readingTime}
+                />
               </div>
-            </SubtleReveal>
-          </article>
+            </aside>
+          </div>
         </div>
       </section>
 

@@ -6,6 +6,7 @@ import { Search, X, SearchX } from "lucide-react";
 import { InsightCard } from "@/components/site/insight-card";
 import { CtaButton } from "@/components/site/cta-button";
 import type { Insight } from "@/data/insights";
+import { practiceAreas } from "@/data/practiceAreas";
 import { cn } from "@/lib/utils";
 
 interface InsightsExplorerProps {
@@ -18,11 +19,13 @@ interface InsightsExplorerProps {
 }
 
 const ALL_CATEGORY = "All";
+const ALL_PRACTICE_AREA = "all";
 
 export function InsightsExplorer({ insights, hint }: InsightsExplorerProps) {
   const reduce = useReducedMotion();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>(ALL_CATEGORY);
+  const [practiceArea, setPracticeArea] = useState<string>(ALL_PRACTICE_AREA);
 
   // Derive unique categories preserving first-seen order from the data.
   const categories = useMemo(() => {
@@ -37,10 +40,28 @@ export function InsightsExplorer({ insights, hint }: InsightsExplorerProps) {
     return list;
   }, [insights]);
 
+  // Derive practice areas that actually have at least one linked insight,
+  // preserving the canonical order defined in practiceAreas.ts.
+  const availablePracticeAreas = useMemo(() => {
+    const usedSlugs = new Set<string>();
+    for (const insight of insights) {
+      if (insight.practiceArea) {
+        usedSlugs.add(insight.practiceArea);
+      }
+    }
+    return practiceAreas.filter((p) => usedSlugs.has(p.slug));
+  }, [insights]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return insights.filter((insight) => {
       if (category !== ALL_CATEGORY && insight.category !== category) {
+        return false;
+      }
+      if (
+        practiceArea !== ALL_PRACTICE_AREA &&
+        insight.practiceArea !== practiceArea
+      ) {
         return false;
       }
       if (!q) return true;
@@ -56,14 +77,18 @@ export function InsightsExplorer({ insights, hint }: InsightsExplorerProps) {
         .toLowerCase();
       return haystack.includes(q);
     });
-  }, [insights, query, category]);
+  }, [insights, query, category, practiceArea]);
 
   const hasQuery = query.trim().length > 0;
-  const hasActiveFilter = hasQuery || category !== ALL_CATEGORY;
+  const hasActiveFilter =
+    hasQuery ||
+    category !== ALL_CATEGORY ||
+    practiceArea !== ALL_PRACTICE_AREA;
 
   const handleClear = () => {
     setQuery("");
     setCategory(ALL_CATEGORY);
+    setPracticeArea(ALL_PRACTICE_AREA);
   };
 
   return (
@@ -108,7 +133,7 @@ export function InsightsExplorer({ insights, hint }: InsightsExplorerProps) {
       </div>
 
       {/* Category chips */}
-      <div className="flex flex-wrap items-center gap-2 mb-8">
+      <div className="flex flex-wrap items-center gap-2 mb-5">
         <motion.button
           type="button"
           layout={reduce ? false : true}
@@ -144,6 +169,50 @@ export function InsightsExplorer({ insights, hint }: InsightsExplorerProps) {
           );
         })}
       </div>
+
+      {/* Practice area chips — only rendered when at least one insight
+          is linked to a practice area. */}
+      {availablePracticeAreas.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 mb-8">
+          <span className="text-xs uppercase tracking-[0.16em] text-stone/80 font-medium mr-1">
+            Practice area
+          </span>
+          <motion.button
+            type="button"
+            layout={reduce ? false : true}
+            onClick={() => setPracticeArea(ALL_PRACTICE_AREA)}
+            aria-pressed={practiceArea === ALL_PRACTICE_AREA}
+            className={cn(
+              "inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-300",
+              practiceArea === ALL_PRACTICE_AREA
+                ? "bg-forest text-ivory border-forest"
+                : "bg-card border-border text-charcoal hover:border-forest/40"
+            )}
+          >
+            All practice areas
+          </motion.button>
+          {availablePracticeAreas.map((area) => {
+            const selected = practiceArea === area.slug;
+            return (
+              <motion.button
+                key={area.slug}
+                type="button"
+                layout={reduce ? false : true}
+                onClick={() => setPracticeArea(area.slug)}
+                aria-pressed={selected}
+                className={cn(
+                  "inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-300",
+                  selected
+                    ? "bg-forest text-ivory border-forest"
+                    : "bg-card border-border text-charcoal hover:border-forest/40"
+                )}
+              >
+                {area.shortTitle}
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Result count */}
       <div className="flex items-center justify-between gap-4 mb-8">
