@@ -3,11 +3,34 @@ import { Phone, Mail, MapPin, Clock, ShieldCheck, ArrowUpRight } from "lucide-re
 import { siteConfig } from "@/data/siteConfig";
 import { practiceAreas } from "@/data/practiceAreas";
 import { LegalNoticeBlock } from "./legal-notice-block";
+import { NewsletterSignup } from "./newsletter-signup";
 
 export function Footer() {
   return (
     <footer className="mt-auto bg-charcoal text-ivory/80 grain-overlay">
       <div className="relative mx-auto max-w-7xl px-6 lg:px-8 py-16 lg:py-20">
+        {/* Newsletter band */}
+        <div className="mb-12 lg:mb-16 pb-12 lg:pb-16 border-b border-ivory/10">
+          <div className="grid lg:grid-cols-2 gap-8 items-center">
+            <div>
+              <span className="text-xs font-medium uppercase tracking-luxury text-brass mb-3 block">
+                Stay Informed
+              </span>
+              <h2 className="font-serif text-2xl md:text-3xl font-semibold text-ivory leading-tight mb-3 text-balance">
+                Practical legal insights, occasionally.
+              </h2>
+              <p className="text-sm text-ivory/60 leading-relaxed max-w-md">
+                Subscribe for plain-language perspectives on the legal and
+                regulatory issues affecting South African businesses. No spam,
+                unsubscribe anytime.
+              </p>
+            </div>
+            <div className="[&_input]:text-ivory [&_input]:bg-ivory/10 [&_input]:border-ivory/20 [&_input]:placeholder:text-ivory/40 [&_input]:focus:border-brass [&_label]:text-ivory/70 [&_.bg-card]:bg-ivory/5 [&_.bg-ivory\/50]:bg-ivory/10 [&_.border-border]:border-ivory/20 [&_.text-stone]:text-ivory/60 [&_.text-charcoal]:text-ivory [&_.text-forest]:text-brass [&_.text-destructive]:text-red-300 [&_a]:text-brass">
+              <NewsletterSignup variant="compact" />
+            </div>
+          </div>
+        </div>
+
         {/* Top section */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Firm */}

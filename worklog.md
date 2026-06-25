@@ -183,3 +183,67 @@ Stage Summary:
 - Contact form: React Hook Form + Zod validation, honeypot, rate limiting, server-side validation, Resend-ready email integration point.
 - No fabricated attorney credentials — all unverified fields marked "Pending firm confirmation".
 - Cron review job configured for ongoing QA.
+
+---
+
+## Cron Review — Round 1 (Task ID: cron-1)
+
+**Agent:** Z.ai Code (cron webDevReview)
+**Task:** QA testing, bug fixes, and feature/styling enhancements
+
+### Project Status Assessment
+The site was in a stable, complete state (15 pages, all routes 200, lint clean). QA via agent-browser confirmed all pages rendering correctly with no console errors. Two minor issues found and fixed: (1) `/favicon.svg` was returning 404 (referenced in layout but file missing); (2) no custom 404 page (using Next.js default).
+
+### Current Goals / Completed Modifications
+
+**Bug Fixes:**
+1. Created `public/favicon.svg` — Manala "M" monogram (forest green square + brass dot) matching the navbar logo.
+2. Created `public/og-image.svg` — branded social share image with monogram, headline, and tagline.
+3. Added `apple: "/favicon.svg"` to layout metadata icons.
+
+**New Features Built:**
+1. **Custom 404 page** (`src/app/not-found.tsx`) — cinematic 404 with large serif numeral, animated compass icon, "Return Home" + "Contact Us" CTAs, and quick-link chips to all 5 practice areas. Verified returns 404 status with branded content.
+2. **Loading skeletons** (`loading.tsx`) for `/about`, `/practice-areas`, `/team`, `/insights` routes — premium skeleton with pulse-animated hero + card placeholders via reusable `PageSkeleton` component.
+3. **Back-to-top button** (`back-to-top.tsx`) — fixed bottom-right, appears after 600px scroll, forest green with brass progress ring, smooth scroll, reduced-motion aware. Added to global layout.
+4. **Reading progress bar** (`reading-progress.tsx`) — gradient brass bar fixed to top, tracks scroll position within `<article>` element. Added to all insight article pages.
+5. **Share buttons** (`share-buttons.tsx`) — LinkedIn, Twitter/X, Facebook, and copy-link (with check confirmation) on insight articles. Added to the author/share row.
+6. **Newsletter signup** (`newsletter-signup.tsx` + `/api/newsletter`) — POPIA-compliant explicit opt-in (unticked consent checkbox), email validation, honeypot, success state. Two variants: `default` (card) and `compact` (inline). Added to footer with dark-theme override styling. API records consent timestamp server-side, rate-limited (3/10min), redacted logging.
+7. **Call-back modal** (`callback-modal.tsx` + `/api/callback` + `callback-store.ts`) — full-screen dialog with forest header, fields: name, phone, preferred time (Morning/Afternoon/Anytime radio cards), optional topic, consent. Honeypot, rate limiting, success state. Triggered from navbar top bar "Request a Call Back" button and mobile menu. Uses Zustand store for global open/close state.
+8. **Homepage FAQ section** (`home-faq.tsx`) — split layout with heading + 5-question FAQ accordion + disclaimer card. Added FAQPage JSON-LD to homepage for SEO rich results.
+9. **Print styles** — comprehensive `@media print` rules in globals.css: hides nav/footer/decorations, black text on white, URL expansion for external links, page-break control. Added `PrintButton` component to legal layout sidebar (Privacy Notice, PAIA Manual, Terms of Use).
+10. **Shared rate-limit utility** (`rate-limit.ts`) — extracted reusable in-memory rate limiter with IP extraction and periodic GC. Used by newsletter + callback APIs.
+
+**New API Routes:**
+- `POST /api/newsletter` — POPIA-compliant subscription with consent timestamp
+- `POST /api/callback` — lightweight call-back request handler
+Both include: honeypot, Zod validation, rate limiting, redacted logging, Resend integration point.
+
+**New Validation Schemas** (in `validations.ts`):
+- `newsletterSchema` — email + explicit consent + honeypot
+- `callBackSchema` — name, phone, preferredTime enum, optional topic, consent + honeypot
+
+### Verification Results
+- All 13 page routes return correct status (200 for valid, 404 for invalid).
+- 3 API routes return 405 on GET (correct), 200 on valid POST, 400 on validation error.
+- `bun run lint` passes cleanly (0 errors, 0 warnings).
+- agent-browser confirmed: 404 page renders branded content; call-back modal opens with all fields; back-to-top appears after scroll; reading progress + 4 share buttons on insight articles; footer newsletter form with consent; homepage FAQ with 5 items + 2 JSON-LD scripts; legal pages have print button.
+- No console errors (only non-critical Three.js deprecation warnings).
+
+### Unresolved Issues / Risks / Next-Phase Recommendations
+
+**Low priority:**
+- In-memory rate limiting should be replaced with Redis/Upstash for multi-instance production deployments (documented in code comments).
+- Newsletter/call-back APIs log only; production needs email provider integration (Resend/Mailchimp) — integration points are commented in code.
+- OG image is SVG; some platforms prefer PNG/JPG. Consider generating a PNG OG image via the build for maximum compatibility.
+- `og-image.svg` is referenced but `siteConfig.ogImage` still points to `/og-image.png`. Should update siteConfig or generate PNG.
+
+**Recommended next-phase focus:**
+1. Generate a proper PNG OG image (1200x630) and update `siteConfig.ogImage`.
+2. Add a `manifest.json` / web app manifest for PWA-ready metadata.
+3. Consider adding a "Sectors we serve" page (Phase 2 per original spec).
+4. Add structured data `Organization` + `WebSite` sitelinks searchbox JSON-LD.
+5. Performance: audit bundle size of Three.js scene; consider code-splitting the hero scene more aggressively.
+6. Add a subtle page-transition animation with Framer Motion `AnimatePresence` on route changes (currently only scroll reveals).
+7. Consider a "Compare practice areas" interactive feature on the practice-areas hub.
+
+**Integrity maintained:** No fabricated credentials, claims, or testimonials. All consent flows are explicit opt-in. Confidentiality warnings preserved on all contact surfaces.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SubtleReveal } from "@/components/site/reveal";
+import { PrintButton } from "@/components/site/print-button";
 import { cn } from "@/lib/utils";
 
 /**
@@ -56,6 +57,9 @@ export function LegalLayout({
                   <span className="block font-medium text-charcoal mb-1">Last updated</span>
                   {lastUpdated}
                 </p>
+              </div>
+              <div className="mt-4" data-print-hidden>
+                <PrintButton className="w-full justify-center" />
               </div>
             </div>
           </aside>

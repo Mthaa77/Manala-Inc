@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, Phone, Mail, MapPin, X, ArrowUpRight } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
+import { useCallBack } from "@/lib/callback-store";
 import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
 
@@ -81,13 +82,13 @@ export function Navbar() {
                 {siteConfig.email.general}
               </a>
             </div>
-            <Link
-              href="/contact"
+            <button
+              onClick={() => useCallBack.getState().setOpen(true)}
               className="inline-flex items-center gap-1 hover:text-brass transition-colors font-medium"
             >
               Request a Call Back
               <ArrowUpRight className="h-3 w-3" />
-            </Link>
+            </button>
           </div>
         </div>
 
@@ -237,6 +238,16 @@ export function Navbar() {
                 <CtaButton href="/contact" className="w-full" size="lg">
                   Book a Consultation
                 </CtaButton>
+                <button
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setTimeout(() => useCallBack.getState().setOpen(true), 250);
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 h-12 px-6 rounded-full border border-forest/30 text-forest text-sm font-medium hover:bg-forest hover:text-ivory hover:border-forest transition-colors"
+                >
+                  <Phone className="h-4 w-4" />
+                  Request a Call Back
+                </button>
                 <a
                   href={`tel:${siteConfig.phone.primary}`}
                   className="flex items-center gap-3 text-sm text-charcoal hover:text-forest transition-colors"

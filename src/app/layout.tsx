@@ -6,6 +6,8 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { CookieConsentBanner } from "@/components/site/cookie-consent";
 import { ScrollProgress } from "@/components/site/scroll-progress";
+import { BackToTop } from "@/components/site/back-to-top";
+import { CallBackModal } from "@/components/site/callback-modal";
 import { cn } from "@/lib/utils";
 
 const playfair = Playfair_Display({
@@ -75,6 +77,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: "/favicon.svg",
+    apple: "/favicon.svg",
   },
 };
 
@@ -104,6 +107,8 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <BackToTop />
+        <CallBackModal />
         <CookieConsentBanner />
         <Toaster />
       </body>

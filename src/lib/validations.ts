@@ -49,6 +49,59 @@ export const contactFormSchema = z.object({
 export type ContactFormValues = z.infer<typeof contactFormSchema>;
 
 /**
+ * Newsletter signup schema — POPIA-compliant explicit opt-in.
+ * Consent must be explicitly ticked (not pre-ticked), and we record a
+ * timestamp server-side at the point of subscription.
+ */
+export const newsletterSchema = z.object({
+  email: z
+    .string()
+    .min(1, "Please enter your email address.")
+    .email("Please enter a valid email address."),
+  consent: z
+    .boolean()
+    .refine((v) => v === true, "Please tick the box to consent to receive insights."),
+  // Honeypot
+  company_website: z.string().max(0).optional().or(z.literal("")),
+});
+
+export type NewsletterValues = z.infer<typeof newsletterSchema>;
+
+/**
+ * Call-back request schema — lightweight quick form for the "Request a Call Back"
+ * modal. Minimal fields to reduce friction.
+ */
+export const callBackSchema = z.object({
+  name: z
+    .string()
+    .min(2, "Please enter your name.")
+    .max(120, "Name is too long."),
+  phone: z
+    .string()
+    .min(6, "Please enter a contact number.")
+    .max(40, "Phone number is too long.")
+    .regex(
+      /^[0-9+()\-\s]+$/,
+      "Please enter a valid phone number."
+    ),
+  preferredTime: z.enum(["Morning", "Afternoon", "Anytime"], {
+    message: "Please select a preferred time.",
+  }),
+  topic: z
+    .string()
+    .max(200, "Topic is too long.")
+    .optional()
+    .or(z.literal("")),
+  consent: z
+    .boolean()
+    .refine((v) => v === true, "Please consent to being contacted by phone."),
+  // Honeypot
+  company_website: z.string().max(0).optional().or(z.literal("")),
+});
+
+export type CallBackValues = z.infer<typeof callBackSchema>;
+
+/**
  * Sanitise a string for safe logging — collapses whitespace and limits length.
  */
 export function sanitiseForLog(value: string | undefined, max = 200): string {

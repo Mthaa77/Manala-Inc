@@ -225,3 +225,69 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Print styles — clean legal document output */
+@media print {
+  header,
+  footer,
+  nav,
+  [aria-label="Breadcrumb"],
+  .grain-overlay::after,
+  .back-to-top,
+  .cookie-consent,
+  button[aria-label="Back to top"],
+  [data-print-hidden] {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  main {
+    min-height: auto !important;
+  }
+  a {
+    color: black !important;
+    text-decoration: underline;
+  }
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #555;
+  }
+  /* Internal links don't print URL */
+  a[href^="#"]::after,
+  a[href^="/"]::after {
+    content: "";
+  }
+  h1, h2, h3 {
+    page-break-after: avoid;
+    color: black !important;
+  }
+  section {
+    page-break-inside: avoid;
+  }
+  .print-block {
+    display: block !important;
+  }
+  /* Remove background decorations for print */
+  [class*="bg-"]:not(input):not(button) {
+    background: white !important;
+  }
+  [class*="opacity-"]:not(input):not(button) {
+    opacity: 1 !important;
+  }
+  /* Show print-only header */
+  .print-header {
+    display: block !important;
+    border-bottom: 2px solid #333;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+}
+
+.print-header {
+  display: none;
+}

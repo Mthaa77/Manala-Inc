@@ -7,6 +7,8 @@ import { InsightCard } from "@/components/site/insight-card";
 import { CtaButton } from "@/components/site/cta-button";
 import { SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
+import { ReadingProgress } from "@/components/site/reading-progress";
+import { ShareButtons } from "@/components/site/share-buttons";
 import { insights, getInsight } from "@/data/insights";
 
 interface PageProps {
@@ -74,6 +76,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
 
   return (
     <>
+      <ReadingProgress containerSelector="article" />
       <BreadcrumbJsonLd
         items={[
           { label: "Home", href: "/" },
@@ -264,7 +267,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
 
             {/* Author / share row */}
             <SubtleReveal delay={0.16} className="mt-10">
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 border-t border-border">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-8 border-t border-border">
                 <div>
                   <p className="text-xs uppercase tracking-luxury text-stone mb-1">
                     Written by
@@ -273,18 +276,21 @@ export default async function InsightArticlePage({ params }: PageProps) {
                     {insight.author}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-3">
-                  <CtaButton href="/contact" variant="outline" size="sm">
-                    Discuss This Matter
-                  </CtaButton>
-                  <CtaButton
-                    href="/insights"
-                    variant="ghost"
-                    size="sm"
-                    withArrow
-                  >
-                    More Insights
-                  </CtaButton>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                  <ShareButtons title={insight.title} slug={insight.slug} />
+                  <div className="flex flex-wrap gap-3">
+                    <CtaButton href="/contact" variant="outline" size="sm">
+                      Discuss This Matter
+                    </CtaButton>
+                    <CtaButton
+                      href="/insights"
+                      variant="ghost"
+                      size="sm"
+                      withArrow
+                    >
+                      More Insights
+                    </CtaButton>
+                  </div>
                 </div>
               </div>
             </SubtleReveal>

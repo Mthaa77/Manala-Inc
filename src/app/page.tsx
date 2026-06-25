@@ -6,6 +6,7 @@ import { FirmPositioning } from "@/components/home/firm-positioning";
 import { HowWeWork } from "@/components/home/how-we-work";
 import { TeamPreview } from "@/components/home/team-preview";
 import { InsightsSection } from "@/components/home/insights-section";
+import { HomeFaq } from "@/components/home/home-faq";
 import { CTASection } from "@/components/site/cta-section";
 import { HomeJsonLd } from "@/components/site/json-ld";
 
@@ -21,6 +22,7 @@ export default function HomePage() {
       <HowWeWork />
       <TeamPreview />
       <InsightsSection />
+      <HomeFaq />
       <CTASection />
     </>
   );
