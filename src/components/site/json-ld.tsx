@@ -1,7 +1,15 @@
 import { siteConfig } from "@/data/siteConfig";
 import { practiceAreas } from "@/data/practiceAreas";
-import { generalFaqs } from "@/data/faqs";
 
+/**
+ * LegalService structured data for the firm, mounted on the homepage.
+ *
+ * The FAQPage schema for the homepage is emitted separately by the
+ * `<FAQJsonLd>` component (see `faq-json-ld.tsx`) so that all FAQ
+ * structured data — across the homepage, /fees-and-process, and each
+ * practice area — flows through a single, consistently-shaped component.
+ * This avoids the risk of two competing FAQPage blocks on the same URL.
+ */
 export function HomeJsonLd() {
   const jsonLd = {
     "@context": "https://schema.org",
@@ -47,30 +55,10 @@ export function HomeJsonLd() {
   };
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      {/* FAQ structured data for homepage common questions */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: generalFaqs.slice(0, 5).map((faq) => ({
-              "@type": "Question",
-              name: faq.question,
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: faq.answer,
-              },
-            })),
-          }),
-        }}
-      />
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
   );
 }
 
@@ -92,30 +80,15 @@ export function PracticeAreaJsonLd({ slug }: { slug: string }) {
     mainEntityOfPage: `${siteConfig.url}/practice-areas/${area.slug}`,
   };
 
-  const faqLd = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: area.faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })),
-  };
-
+  // NOTE: The FAQPage schema for each practice area is emitted separately
+  // by the `<FAQJsonLd>` component (see `faq-json-ld.tsx`), mounted inside
+  // `practice-area-template.tsx`. Emitting it here as well would create two
+  // competing FAQPage blocks on the same URL.
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
-      />
-    </>
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
   );
 }
 

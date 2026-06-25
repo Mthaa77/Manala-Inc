@@ -3,6 +3,7 @@ import { Info } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { CTASection } from "@/components/site/cta-section";
 import { InsightsExplorer } from "@/components/site/insights-explorer";
+import { InsightsStats } from "@/components/site/insights-stats";
 import { AnimatedSectionHeading, SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { getPublishedInsights } from "@/data/insights";
@@ -38,6 +39,8 @@ export default function InsightsPage() {
         description="Plain-language articles on the legal and regulatory issues affecting South African businesses. Written by Manala & Co Incorporated for clients and the wider public."
         breadcrumbs={[{ label: "Insights", href: "/insights" }]}
       />
+
+      <InsightsStats insights={published} />
 
       <section className="py-20 md:py-28 bg-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">

@@ -20,7 +20,8 @@ import {
 } from "@/components/site/reveal";
 import { FaqSearch } from "@/components/site/faq-search";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
-import { feesFaqs } from "@/data/faqs";
+import { FAQJsonLd } from "@/components/site/faq-json-ld";
+import { feesFaqs, generalFaqs } from "@/data/faqs";
 
 export const metadata: Metadata = {
   title: "Fees & Process",
@@ -94,6 +95,12 @@ const processSteps = [
 ];
 
 export default function FeesAndProcessPage() {
+  // All FAQs surfaced on this page — combining general practice FAQs with
+  // the fees-specific set so the topic filter (engagement, confidentiality,
+  // fees, etc.) is meaningful. The FAQJsonLd schema below mirrors this
+  // same combined list so structured data and visible content stay in sync.
+  const allFaqs = [...generalFaqs, ...feesFaqs];
+
   return (
     <>
       <BreadcrumbJsonLd
@@ -102,6 +109,7 @@ export default function FeesAndProcessPage() {
           { label: "Fees & Process", href: "/fees-and-process" },
         ]}
       />
+      <FAQJsonLd faqs={allFaqs} />
 
       <PageHero
         eyebrow="Transparency"
@@ -323,7 +331,7 @@ export default function FeesAndProcessPage() {
           />
 
           <SubtleReveal delay={0.1}>
-            <FaqSearch faqs={feesFaqs} placeholder="Search fees & process questions…" />
+            <FaqSearch faqs={allFaqs} placeholder="Search fees & process questions…" />
           </SubtleReveal>
 
           <SubtleReveal delay={0.2} className="mt-12 text-center">

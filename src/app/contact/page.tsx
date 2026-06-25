@@ -110,20 +110,24 @@ async function ContactPageInner({
                     icon={<Phone className="h-5 w-5 text-brass" />}
                     title="Phone"
                   >
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <a
                         href={`tel:${siteConfig.phone.primary}`}
-                        className="block text-sm text-stone hover:text-forest transition-colors"
+                        className="group/item flex items-baseline gap-3 text-sm hover:bg-ivory-warm/40 -mx-2 px-2 py-1 rounded transition-colors"
                       >
-                        <span className="text-charcoal/60 text-xs mr-2">Primary</span>
-                        {siteConfig.phone.primaryDisplay}
+                        <span className="text-[10px] uppercase tracking-wider text-stone/70 w-16 flex-shrink-0">Primary</span>
+                        <span className="text-charcoal font-medium tabular-nums group-hover/item:text-forest transition-colors">
+                          {siteConfig.phone.primaryDisplay}
+                        </span>
                       </a>
                       <a
                         href={`tel:${siteConfig.phone.secondary}`}
-                        className="block text-sm text-stone hover:text-forest transition-colors"
+                        className="group/item flex items-baseline gap-3 text-sm hover:bg-ivory-warm/40 -mx-2 px-2 py-1 rounded transition-colors"
                       >
-                        <span className="text-charcoal/60 text-xs mr-2">Secondary</span>
-                        {siteConfig.phone.secondaryDisplay}
+                        <span className="text-[10px] uppercase tracking-wider text-stone/70 w-16 flex-shrink-0">Secondary</span>
+                        <span className="text-charcoal font-medium tabular-nums group-hover/item:text-forest transition-colors">
+                          {siteConfig.phone.secondaryDisplay}
+                        </span>
                       </a>
                     </div>
                   </InfoCard>
@@ -135,20 +139,24 @@ async function ContactPageInner({
                     icon={<Mail className="h-5 w-5 text-brass" />}
                     title="Email"
                   >
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <a
                         href={`mailto:${siteConfig.email.general}`}
-                        className="block text-sm text-stone hover:text-forest transition-colors break-all"
+                        className="group/item flex items-baseline gap-3 text-sm hover:bg-ivory-warm/40 -mx-2 px-2 py-1 rounded transition-colors break-all"
                       >
-                        <span className="text-charcoal/60 text-xs mr-2">General</span>
-                        {siteConfig.email.general}
+                        <span className="text-[10px] uppercase tracking-wider text-stone/70 w-16 flex-shrink-0">General</span>
+                        <span className="text-charcoal font-medium group-hover/item:text-forest transition-colors">
+                          {siteConfig.email.general}
+                        </span>
                       </a>
                       <a
                         href={`mailto:${siteConfig.email.ceo}`}
-                        className="block text-sm text-stone hover:text-forest transition-colors break-all"
+                        className="group/item flex items-baseline gap-3 text-sm hover:bg-ivory-warm/40 -mx-2 px-2 py-1 rounded transition-colors break-all"
                       >
-                        <span className="text-charcoal/60 text-xs mr-2">CEO</span>
-                        {siteConfig.email.ceo}
+                        <span className="text-[10px] uppercase tracking-wider text-stone/70 w-16 flex-shrink-0">CEO</span>
+                        <span className="text-charcoal font-medium group-hover/item:text-forest transition-colors">
+                          {siteConfig.email.ceo}
+                        </span>
                       </a>
                     </div>
                   </InfoCard>
@@ -182,8 +190,18 @@ async function ContactPageInner({
       </section>
 
       {/* Map */}
-      <section className="relative bg-ivory-warm py-20 md:py-24">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section className="relative bg-ivory-warm py-20 md:py-24 overflow-hidden">
+        {/* Ambient brass glow */}
+        <div
+          aria-hidden="true"
+          className="absolute top-1/2 -left-32 w-96 h-96 rounded-full bg-brass/[0.04] blur-3xl pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-forest/[0.04] blur-3xl pointer-events-none"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
           <SubtleReveal className="mb-10">
             <AnimatedSectionHeading
               eyebrow="Find Us"
@@ -194,7 +212,17 @@ async function ContactPageInner({
           </SubtleReveal>
 
           <SubtleReveal delay={0.1}>
-            <div className="relative overflow-hidden rounded-2xl border border-border shadow-sm">
+            <div className="relative overflow-hidden rounded-2xl border border-border shadow-md ring-1 ring-forest/5">
+              {/* Brass corner accent — top-left */}
+              <div
+                aria-hidden="true"
+                className="absolute top-0 left-0 z-10 w-16 h-16 border-t-2 border-l-2 border-brass/40 rounded-tl-2xl pointer-events-none"
+              />
+              {/* Forest corner accent — bottom-right */}
+              <div
+                aria-hidden="true"
+                className="absolute bottom-0 right-0 z-10 w-16 h-16 border-b-2 border-r-2 border-forest/30 rounded-br-2xl pointer-events-none"
+              />
               <iframe
                 title="Map showing Manala & Co Incorporated office in Menlyn Maine, Pretoria"
                 src={mapEmbedUrl}
@@ -207,23 +235,31 @@ async function ContactPageInner({
           </SubtleReveal>
 
           <SubtleReveal delay={0.15}>
-            <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-5">
-              <div>
-                <p className="text-sm font-medium text-charcoal">
-                  {siteConfig.address.line1}, {siteConfig.address.line2}
-                </p>
-                <p className="text-sm text-stone">
-                  {siteConfig.address.city}, {siteConfig.address.postalCode}
-                </p>
+            <div className="mt-6 group flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-border bg-card p-5 md:p-6 transition-all hover:shadow-md hover:border-forest/20">
+              <div className="flex items-start gap-4">
+                <div className="hidden sm:flex flex-shrink-0 h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-forest/10 to-forest/5 ring-1 ring-forest/10">
+                  <MapPin className="h-5 w-5 text-forest" />
+                </div>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-stone/70 mb-1">
+                    Office address
+                  </p>
+                  <p className="text-sm font-medium text-charcoal">
+                    {siteConfig.address.line1}, {siteConfig.address.line2}
+                  </p>
+                  <p className="text-sm text-stone">
+                    {siteConfig.address.city}, {siteConfig.address.postalCode}
+                  </p>
+                </div>
               </div>
               <a
                 href={mapLinkUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-forest/30 px-5 py-2.5 text-sm font-medium text-forest hover:bg-forest hover:text-ivory hover:border-forest transition-all"
+                className="group/btn inline-flex items-center gap-2 rounded-full border border-forest/30 px-5 py-2.5 text-sm font-medium text-forest hover:bg-forest hover:text-ivory hover:border-forest hover:-translate-y-0.5 transition-all shadow-sm hover:shadow-md flex-shrink-0"
               >
                 Open in Google Maps
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className="h-4 w-4 transition-transform group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
               </a>
             </div>
           </SubtleReveal>
@@ -243,14 +279,24 @@ function InfoCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5 md:p-6 transition-all hover:shadow-sm">
-      <div className="flex items-center gap-3 mb-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-ivory-warm">
+    <div className="group relative overflow-hidden rounded-xl border border-border bg-card p-5 md:p-6 transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-forest/20">
+      {/* Brass top accent — slides in on hover */}
+      <div
+        aria-hidden="true"
+        className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brass to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+      />
+      {/* Corner glow — appears on hover */}
+      <div
+        aria-hidden="true"
+        className="absolute -top-12 -right-12 w-32 h-32 rounded-full bg-brass/5 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+      />
+      <div className="flex items-center gap-3 mb-3 relative">
+        <div className="relative flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-ivory-warm to-ivory-warm/50 ring-1 ring-border/50 transition-all group-hover:from-forest/10 group-hover:to-forest/5 group-hover:ring-forest/15">
           {icon}
         </div>
         <h3 className="font-serif text-base font-semibold text-charcoal">{title}</h3>
       </div>
-      <div>{children}</div>
+      <div className="relative">{children}</div>
     </div>
   );
 }

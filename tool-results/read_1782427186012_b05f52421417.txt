@@ -1,0 +1,714 @@
+     1→import Link from "next/link";
+     2→import { Check, ChevronRight, Home, ArrowRight } from "lucide-react";
+     3→import type { PracticeArea } from "@/data/practiceAreas";
+     4→import { getRelatedInsights } from "@/data/insights";
+     5→import { CtaButton } from "./cta-button";
+     6→import { LegalNoticeBlock } from "./legal-notice-block";
+     7→import { InsightCard } from "./insight-card";
+     8→import { CTASection } from "./cta-section";
+     9→import { FAQAccordion } from "./faq-accordion";
+    10→import { PracticeAreaJsonLd } from "./json-ld";
+    11→import {
+    12→  SubtleReveal,
+    13→  StaggerGroup,
+    14→  StaggerItem,
+    15→  AnimatedSectionHeading,
+    16→} from "./reveal";
+    17→
+    18→/**
+    19→ * PracticeAreaTemplate
+    20→ * --------------------
+    21→ * A reusable server-component template that renders a full practice-area page.
+    22→ * Composed from the established Manala & Co design system (PageHero pattern,
+    23→ * AnimatedSectionHeading, SubtleReveal, FAQAccordion, CTASection, InsightCard,
+    24→ * LegalNoticeBlock) plus an abstract geometric visual in the hero.
+    25→ */
+    26→
+    27→interface PracticeAreaTemplateProps {
+    28→  area: PracticeArea;
+    29→}
+    30→
+    31→export function PracticeAreaTemplate({ area }: PracticeAreaTemplateProps) {
+    32→  const relatedInsights = getRelatedInsights(area.slug).slice(0, 3);
+    33→  const hasRelatedInsights = relatedInsights.length > 0;
+    34→
+    35→  return (
+    36→    <>
+    37→      {/* ============================================================ */}
+    38→      {/* 1. PRACTICE HERO — 2-column (content left, abstract visual right) */}
+    39→      {/* ============================================================ */}
+    40→      <section className="relative overflow-hidden bg-ivory pt-32 pb-20 md:pt-40 md:pb-28 grain-overlay">
+    41→        {/* Decorative background — mirrors PageHero language */}
+    42→        <div className="absolute inset-0 bg-radial-spotlight pointer-events-none" />
+    43→        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-[0.04] blur-3xl bg-forest pointer-events-none" />
+    44→        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-[0.05] blur-3xl bg-brass pointer-events-none" />
+    45→
+    46→        <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
+    47→          <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+    48→            {/* LEFT — Content */}
+    49→            <div className="lg:col-span-7">
+    50→              {/* Breadcrumbs */}
+    51→              <SubtleReveal className="mb-8">
+    52→                <nav aria-label="Breadcrumb">
+    53→                  <ol className="flex flex-wrap items-center gap-2 text-sm text-stone">
+    54→                    <li>
+    55→                      <Link
+    56→                        href="/"
+    57→                        className="hover:text-forest transition-colors inline-flex items-center"
+    58→                      >
+    59→                        <Home className="h-3.5 w-3.5" />
+    60→                      </Link>
+    61→                    </li>
+    62→                    <li className="flex items-center gap-2">
+    63→                      <ChevronRight className="h-3.5 w-3.5 text-stone/50" />
+    64→                      <Link
+    65→                        href="/practice-areas"
+    66→                        className="hover:text-forest transition-colors"
+    67→                      >
+    68→                        Practice Areas
+    69→                      </Link>
+    70→                    </li>
+    71→                    <li className="flex items-center gap-2">
+    72→                      <ChevronRight className="h-3.5 w-3.5 text-stone/50" />
+    73→                      <span className="text-charcoal/70">{area.title}</span>
+    74→                    </li>
+    75→                  </ol>
+    76→                </nav>
+    77→              </SubtleReveal>
+    78→
+    79→              <div className="flex flex-col gap-6">
+    80→                <SubtleReveal>
+    81→                  <span className="text-xs font-medium uppercase tracking-luxury text-brass">
+    82→                    Practice Area
+    83→                  </span>
+    84→                </SubtleReveal>
+    85→
+    86→                <SubtleReveal delay={0.08}>
+    87→                  <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-charcoal text-balance">
+    88→                    {area.title}
+    89→                  </h1>
+    90→                </SubtleReveal>
+    91→
+    92→                <SubtleReveal delay={0.16}>
+    93→                  <p className="text-lg md:text-xl text-stone leading-relaxed text-pretty max-w-2xl">
+    94→                    {area.summary}
+    95→                  </p>
+    96→                </SubtleReveal>
+    97→
+    98→                <SubtleReveal delay={0.24}>
+    99→                  <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
+   100→                    <CtaButton href="/contact" variant="primary" size="lg" withArrow>
+   101→                      Discuss This Matter
+   102→                    </CtaButton>
+   103→                    <CtaButton href="/practice-areas" variant="ghost" size="lg">
+   104→                      Other Practice Areas
+   105→                    </CtaButton>
+   106→                  </div>
+   107→                </SubtleReveal>
+   108→              </div>
+   109→            </div>
+   110→
+   111→            {/* RIGHT — Abstract geometric visual */}
+   112→            <div className="lg:col-span-5 hidden lg:block">
+   113→              <SubtleReveal delay={0.2}>
+   114→                <PracticeAreaVisual icon={area.icon} />
+   115→              </SubtleReveal>
+   116→            </div>
+   117→          </div>
+   118→        </div>
+   119→      </section>
+   120→
+   121→      {/* ============================================================ */}
+   122→      {/* 2. OVERVIEW + WHO IT'S FOR */}
+   123→      {/* ============================================================ */}
+   124→      <section className="bg-ivory py-20 md:py-28">
+   125→        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+   126→          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">
+   127→            <div className="lg:col-span-7">
+   128→              <AnimatedSectionHeading
+   129→                eyebrow="Overview"
+   130→                title="A grounded, commercial approach."
+   131→                className="mb-10"
+   132→              />
+   133→
+   134→              <div className="space-y-6">
+   135→                {area.overview.map((paragraph, i) => (
+   136→                  <SubtleReveal key={i} delay={i * 0.08}>
+   137→                    <p className="text-base md:text-lg text-stone leading-relaxed text-pretty">
+   138→                      {paragraph}
+   139→                    </p>
+   140→                  </SubtleReveal>
+   141→                ))}
+   142→              </div>
+   143→            </div>
+   144→
+   145→            {/* Who this service is for */}
+   146→            <div className="lg:col-span-5">
+   147→              <SubtleReveal delay={0.16}>
+   148→                <div className="relative rounded-2xl border border-border bg-card p-8 md:p-10">
+   149→                  <div className="absolute top-0 left-0 right-0 h-px brass-line opacity-60" />
+   150→                  <span className="text-xs font-medium uppercase tracking-luxury text-brass">
+   151→                    Who This Service Is For
+   152→                  </span>
+   153→                  <h3 className="font-serif text-2xl md:text-3xl font-semibold text-charcoal mt-4 mb-6 leading-tight text-balance">
+   154→                    Built for the clients we serve best.
+   155→                  </h3>
+   156→                  <ul className="space-y-4">
+   157→                    {area.whoItsFor.map((item, i) => (
+   158→                      <StaggerItem key={i}>
+   159→                        <li className="flex items-start gap-3">
+   160→                          <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-brass/15 text-brass mt-0.5">
+   161→                            <Check className="h-3 w-3" strokeWidth={2.5} />
+   162→                          </span>
+   163→                          <span className="text-sm md:text-base text-charcoal/80 leading-relaxed">
+   164→                            {item}
+   165→                          </span>
+   166→                        </li>
+   167→                      </StaggerItem>
+   168→                    ))}
+   169→                  </ul>
+   170→                </div>
+   171→              </SubtleReveal>
+   172→            </div>
+   173→          </div>
+   174→        </div>
+   175→      </section>
+   176→
+   177→      {/* ============================================================ */}
+   178→      {/* 3. COMMON MATTERS */}
+   179→      {/* ============================================================ */}
+   180→      <section className="bg-ivory-warm/50 py-20 md:py-28">
+   181→        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+   182→          <AnimatedSectionHeading
+   183→            eyebrow="Scope"
+   184→            title="Common matters we assist with."
+   185→            description="Representative engagements across this practice area. Each mandate is scoped and priced individually following a conflict check and consultation."
+   186→            className="mb-14"
+   187→          />
+   188→
+   189→          <StaggerGroup className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+   190→            {area.commonMatters.map((matter, i) => (
+   191→              <StaggerItem key={i}>
+   192→                <article className="group relative h-full rounded-2xl border border-border bg-card p-7 md:p-8 transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.18)] hover:-translate-y-1">
+   193→                  <div className="absolute top-0 left-0 right-0 h-px brass-line opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+   194→                  <div className="flex items-start justify-between mb-5">
+   195→                    <span className="font-serif text-3xl font-semibold text-forest/20 group-hover:text-forest/40 transition-colors duration-500">
+   196→                      {String(i + 1).padStart(2, "0")}
+   197→                    </span>
+   198→                    <span className="h-1.5 w-1.5 rounded-full bg-brass/40 group-hover:bg-brass transition-colors duration-500" />
+   199→                  </div>
+   200→                  <h3 className="font-serif text-lg md:text-xl font-semibold text-charcoal mb-3 leading-snug text-balance">
+   201→                    {matter.title}
+   202→                  </h3>
+   203→                  <p className="text-sm text-stone leading-relaxed">
+   204→                    {matter.description}
+   205→                  </p>
+   206→                </article>
+   207→              </StaggerItem>
+   208→            ))}
+   209→          </StaggerGroup>
+   210→        </div>
+   211→      </section>
+   212→
+   213→      {/* ============================================================ */}
+   214→      {/* 4. OUR APPROACH — vertical timeline */}
+   215→      {/* ============================================================ */}
+   216→      <section className="bg-ivory py-20 md:py-28">
+   217→        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+   218→          <AnimatedSectionHeading
+   219→            eyebrow="Method"
+   220→            title="Our approach."
+   221→            description="A clear, staged process that prioritises early strategy, transparent communication and disciplined execution."
+   222→            className="mb-16 max-w-3xl"
+   223→          />
+   224→
+   225→          <div className="relative">
+   226→            {/* Vertical connecting line */}
+   227→            <div
+   228→              className="absolute left-[27px] md:left-1/2 top-2 bottom-2 w-px bg-gradient-to-b from-transparent via-forest/25 to-transparent md:-translate-x-1/2"
+   229→              aria-hidden="true"
+   230→            />
+   231→
+   232→            <div className="space-y-10 md:space-y-16">
+   233→              {area.approach.map((step, i) => {
+   234→                const isRight = i % 2 === 1;
+   235→                return (
+   236→                  <SubtleReveal key={i} delay={i * 0.08}>
+   237→                    <div
+   238→                      className={`relative flex flex-col md:flex-row md:items-center gap-6 md:gap-10 ${
+   239→                        isRight ? "md:flex-row-reverse" : ""
+   240→                      }`}
+   241→                    >
+   242→                      {/* Step circle */}
+   243→                      <div className="relative z-10 flex-shrink-0 md:w-1/2 md:flex md:justify-end md:items-center">
+   244→                        <div
+   245→                          className={`flex h-14 w-14 items-center justify-center rounded-full bg-forest text-ivory font-serif text-lg font-semibold shadow-md ${
+   246→                            isRight ? "md:order-2 md:ml-10" : "md:mr-10"
+   247→                          }`}
+   248→                        >
+   249→                          {step.step}
+   250→                        </div>
+   251→                      </div>
+   252→
+   253→                      {/* Content card */}
+   254→                      <div className="md:w-1/2 pl-16 md:pl-0">
+   255→                        <div
+   256→                          className={`rounded-2xl border border-border bg-card p-7 md:p-8 transition-shadow duration-500 hover:shadow-[0_18px_40px_-18px_rgba(42,58,46,0.15)] ${
+   257→                            isRight ? "md:mr-10" : "md:ml-10"
+   258→                          }`}
+   259→                        >
+   260→                          <span className="text-xs font-medium uppercase tracking-luxury text-brass">
+   261→                            Step {step.step}
+   262→                          </span>
+   263→                          <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal mt-2 mb-3 leading-snug text-balance">
+   264→                            {step.title}
+   265→                          </h3>
+   266→                          <p className="text-sm md:text-base text-stone leading-relaxed">
+   267→                            {step.description}
+   268→                          </p>
+   269→                        </div>
+   270→                      </div>
+   271→                    </div>
+   272→                  </SubtleReveal>
+   273→                );
+   274→              })}
+   275→            </div>
+   276→          </div>
+   277→        </div>
+   278→      </section>
+   279→
+   280→      {/* ============================================================ */}
+   281→      {/* 5. FAQ + JSON-LD */}
+   282→      {/* ============================================================ */}
+   283→      <section className="bg-ivory-warm/50 py-20 md:py-28">
+   284→        <div className="mx-auto max-w-4xl px-6 lg:px-8">
+   285→          <AnimatedSectionHeading
+   286→            eyebrow="Guidance"
+   287→            title="Frequently asked questions."
+   288→            description="Common questions about this practice area. These answers are general information and do not constitute legal advice."
+   289→            align="center"
+   290→            className="mb-14"
+   291→          />
+   292→
+   293→          <SubtleReveal delay={0.12}>
+   294→            <FAQAccordion items={area.faqs} />
+   295→          </SubtleReveal>
+   296→
+   297→          {/* Structured data */}
+   298→          <PracticeAreaJsonLd slug={area.slug} />
+   299→        </div>
+   300→      </section>
+   301→
+   302→      {/* ============================================================ */}
+   303→      {/* 6. RELATED INSIGHTS */}
+   304→      {/* ============================================================ */}
+   305→      <section className="bg-ivory py-20 md:py-28">
+   306→        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+   307→          {hasRelatedInsights ? (
+   308→            <>
+   309→              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 md:mb-14">
+   310→                <AnimatedSectionHeading
+   311→                  eyebrow="Editorial"
+   312→                  title="Related insights."
+   313→                  description="Practical reading on issues that arise across this practice area."
+   314→                />
+   315→                <SubtleReveal delay={0.2} className="hidden md:block flex-shrink-0">
+   316→                  <CtaButton href="/insights" variant="outline" withArrow>
+   317→                    All Insights
+   318→                  </CtaButton>
+   319→                </SubtleReveal>
+   320→              </div>
+   321→
+   322→              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+   323→                {relatedInsights.map((insight, i) => (
+   324→                  <InsightCard key={insight.slug} insight={insight} index={i} />
+   325→                ))}
+   326→              </div>
+   327→            </>
+   328→          ) : (
+   329→            <div className="text-center max-w-2xl mx-auto">
+   330→              <AnimatedSectionHeading
+   331→                eyebrow="Editorial"
+   332→                title="Insights from across the firm."
+   333→                description="We publish practical reading on the legal and regulatory issues our clients face. Browse the full library for perspectives relevant to your matter."
+   334→                align="center"
+   335→                className="mb-10"
+   336→              />
+   337→              <SubtleReveal delay={0.2}>
+   338→                <CtaButton href="/insights" variant="primary" size="lg" withArrow>
+   339→                  Browse All Insights
+   340→                </CtaButton>
+   341→              </SubtleReveal>
+   342→            </div>
+   343→          )}
+   344→        </div>
+   345→      </section>
+   346→
+   347→      {/* ============================================================ */}
+   348→      {/* 7. SECURE ENQUIRY CTA */}
+   349→      {/* ============================================================ */}
+   350→      <section className="bg-charcoal text-ivory py-20 md:py-28">
+   351→        <div className="mx-auto max-w-4xl px-6 lg:px-8">
+   352→          <div className="flex flex-col items-center text-center gap-6 mb-12">
+   353→            <SubtleReveal>
+   354→              <span className="text-xs font-medium uppercase tracking-luxury text-brass">
+   355→                Confidential Enquiry
+   356→              </span>
+   357→            </SubtleReveal>
+   358→            <SubtleReveal delay={0.08}>
+   359→              <h2 className="font-serif text-3xl md:text-5xl font-semibold leading-[1.1] text-ivory text-balance">
+   360→                Discuss your {area.shortTitle.toLowerCase()} matter with confidence.
+   361→              </h2>
+   362→            </SubtleReveal>
+   363→            <SubtleReveal delay={0.16}>
+   364→              <p className="text-base md:text-lg text-ivory/70 leading-relaxed max-w-2xl">
+   365→                The first conversation is the most important. We approach every enquiry
+   366→                with discretion, independence and a focus on practical outcomes.
+   367→              </p>
+   368→            </SubtleReveal>
+   369→          </div>
+   370→
+   371→          <SubtleReveal delay={0.2}>
+   372→            <div className="mb-10">
+   373→              <LegalNoticeBlock />
+   374→            </div>
+   375→          </SubtleReveal>
+   376→
+   377→          <SubtleReveal delay={0.24}>
+   378→            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+   379→              <CtaButton href="/contact" variant="brass" size="lg" withArrow>
+   380→                Book a Consultation
+   381→              </CtaButton>
+   382→              <CtaButton
+   383→                href="/fees-and-process"
+   384→                variant="outline"
+   385→                size="lg"
+   386→                className="border-ivory/30 text-ivory hover:bg-ivory hover:text-charcoal hover:border-ivory"
+   387→              >
+   388→                Our Fees &amp; Process
+   389→              </CtaButton>
+   390→            </div>
+   391→          </SubtleReveal>
+   392→
+   393→          <SubtleReveal delay={0.32}>
+   394→            <div className="mt-12 inline-flex items-center gap-2 text-sm text-ivory/60">
+   395→              <span>Prefer to talk?</span>
+   396→              <a
+   397→                href="/contact"
+   398→                className="inline-flex items-center gap-1 text-brass hover:text-brass-light transition-colors font-medium"
+   399→              >
+   400→                Find the right contact
+   401→                <ArrowRight className="h-3.5 w-3.5" />
+   402→              </a>
+   403→            </div>
+   404→          </SubtleReveal>
+   405→        </div>
+   406→      </section>
+   407→
+   408→      {/* Standard closing CTA */}
+   409→      <CTASection
+   410→        heading="Five integrated practice areas. One coordinated team."
+   411→        description="If your matter spans more than one discipline — workplace, regulatory, commercial, public law or forensic — our multidisciplinary structure means you can address it with a single, coordinated team."
+   412→        variant="dark"
+   413→      />
+   414→    </>
+   415→  );
+   416→}
+   417→
+   418→/* ------------------------------------------------------------------ */
+   419→/* Abstract geometric visual for the practice hero                    */
+   420→/* ------------------------------------------------------------------ */
+   421→
+   422→function PracticeAreaVisual({
+   423→  icon,
+   424→}: {
+   425→  icon: PracticeArea["icon"];
+   426→}) {
+   427→  return (
+   428→    <div className="relative aspect-square w-full max-w-md ml-auto">
+   429→      {/* Soft backdrop panel */}
+   430→      <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-ivory-warm to-ivory border border-border overflow-hidden">
+   431→        <div className="absolute inset-0 bg-radial-spotlight opacity-60" />
+   432→      </div>
+   433→
+   434→      {/* Architectural grid lines */}
+   435→      <svg
+   436→        className="absolute inset-0 h-full w-full text-forest/15"
+   437→        viewBox="0 0 400 400"
+   438→        fill="none"
+   439→        xmlns="http://www.w3.org/2000/svg"
+   440→        aria-hidden="true"
+   441→      >
+   442→        {/* Vertical grid */}
+   443→        <line x1="100" y1="0" x2="100" y2="400" stroke="currentColor" strokeWidth="0.5" />
+   444→        <line x1="200" y1="0" x2="200" y2="400" stroke="currentColor" strokeWidth="0.5" />
+   445→        <line x1="300" y1="0" x2="300" y2="400" stroke="currentColor" strokeWidth="0.5" />
+   446→        {/* Horizontal grid */}
+   447→        <line x1="0" y1="100" x2="400" y2="100" stroke="currentColor" strokeWidth="0.5" />
+   448→        <line x1="0" y1="200" x2="400" y2="200" stroke="currentColor" strokeWidth="0.5" />
+   449→        <line x1="0" y1="300" x2="400" y2="300" stroke="currentColor" strokeWidth="0.5" />
+   450→      </svg>
+   451→
+   452→      {/* Abstract geometric composition (NOT literal legal objects) */}
+   453→      <svg
+   454→        className="absolute inset-0 h-full w-full"
+   455→        viewBox="0 0 400 400"
+   456→        fill="none"
+   457→        xmlns="http://www.w3.org/2000/svg"
+   458→        aria-hidden="true"
+   459→      >
+   460→        {/* Large forest rectangle — the monolith */}
+   461→        <rect
+   462→          x="70"
+   463→          y="100"
+   464→          width="120"
+   465→          height="220"
+   466→          rx="6"
+   467→          fill="#2A3A2E"
+   468→          opacity="0.92"
+   469→        />
+   470→        {/* Inner brass line detail */}
+   471→        <line
+   472→          x1="92"
+   473→          y1="140"
+   474→          x2="168"
+   475→          y2="140"
+   476→          stroke="#A88A57"
+   477→          strokeWidth="1.5"
+   478→          opacity="0.85"
+   479→        />
+   480→        <line
+   481→          x1="92"
+   482→          y1="160"
+   483→          x2="140"
+   484→          y2="160"
+   485→          stroke="#A88A57"
+   486→          strokeWidth="1.5"
+   487→          opacity="0.55"
+   488→        />
+   489→        <line
+   490→          x1="92"
+   491→          y1="180"
+   492→          x2="155"
+   493→          y2="180"
+   494→          stroke="#A88A57"
+   495→          strokeWidth="1.5"
+   496→          opacity="0.4"
+   497→        />
+   498→
+   499→        {/* Overlapping ivory slab — offset */}
+   500→        <rect
+   501→          x="180"
+   502→          y="60"
+   503→          width="140"
+   504→          height="140"
+   505→          rx="6"
+   506→          fill="#F6F2EA"
+   507→          stroke="#DCD4C4"
+   508→          strokeWidth="1"
+   509→        />
+   510→        {/* Inner circle inside the ivory slab */}
+   511→        <circle cx="250" cy="130" r="36" fill="none" stroke="#A88A57" strokeWidth="1.5" />
+   512→        <circle cx="250" cy="130" r="14" fill="#A88A57" opacity="0.85" />
+   513→
+   514→        {/* Brass ring — top right */}
+   515→        <circle
+   516→          cx="312"
+   517→          cy="80"
+   518→          r="28"
+   519→          fill="none"
+   520→          stroke="#A88A57"
+   521→          strokeWidth="2.5"
+   522→        />
+   523→        <circle
+   524→          cx="312"
+   525→          cy="80"
+   526→          r="20"
+   527→          fill="none"
+   528→          stroke="#C2A679"
+   529→          strokeWidth="1"
+   530→          opacity="0.6"
+   531→        />
+   532→
+   533→        {/* Stone sphere — bottom right */}
+   534→        <circle cx="310" cy="310" r="34" fill="#8C8579" opacity="0.85" />
+   535→        <circle cx="298" cy="298" r="8" fill="#F6F2EA" opacity="0.4" />
+   536→
+   537→        {/* Connecting diagonal brass line */}
+   538→        <line
+   539→          x1="160"
+   540→          y1="260"
+   541→          x2="290"
+   542→          y2="280"
+   543→          stroke="#A88A57"
+   544→          strokeWidth="1"
+   545→          opacity="0.6"
+   546→          strokeDasharray="3 4"
+   547→        />
+   548→
+   549→        {/* Thin horizontal ivory rule */}
+   550→        <line
+   551→          x1="50"
+   552→          y1="350"
+   553→          x2="120"
+   554→          y2="350"
+   555→          stroke="#F6F2EA"
+   556→          strokeWidth="2"
+   557→          opacity="0.7"
+   558→        />
+   559→
+   560→        {/* Small forest accent block */}
+   561→        <rect
+   562→          x="50"
+   563→          y="80"
+   564→          width="10"
+   565→          height="40"
+   566→          rx="2"
+   567→          fill="#3D5142"
+   568→          opacity="0.7"
+   569→        />
+   570→      </svg>
+   571→
+   572→      {/* Floating icon badge */}
+   573→      <div className="absolute bottom-6 right-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-forest text-ivory shadow-lg">
+   574→        <PracticeIcon name={icon} />
+   575→      </div>
+   576→
+   577→      {/* Caption */}
+   578→      <div className="absolute -bottom-3 left-6 right-6 hidden">
+   579→        <div className="glass-panel rounded-full px-4 py-2 text-center">
+   580→          <span className="text-[10px] font-medium uppercase tracking-luxury text-stone">
+   581→            {icon === "scale"
+   582→              ? "Balance & Counsel"
+   583→              : icon === "gavel"
+   584→              ? "Advocacy & Resolution"
+   585→              : icon === "landmark"
+   586→              ? "State & Constitution"
+   587→              : icon === "fileSearch"
+   588→              ? "Evidence & Independence"
+   589→              : "Structure & Compliance"}
+   590→          </span>
+   591→        </div>
+   592→      </div>
+   593→    </div>
+   594→  );
+   595→}
+   596→
+   597→/* ------------------------------------------------------------------ */
+   598→/* Icon helper — abstracted Lucide icon to match the practice area    */
+   599→/* ------------------------------------------------------------------ */
+   600→
+   601→function PracticeIcon({ name }: { name: PracticeArea["icon"] }) {
+   602→  // Render a single Lucide icon; sized to fit the floating badge.
+   603→  const common = {
+   604→    className: "h-6 w-6",
+   605→    strokeWidth: 1.5,
+   606→  } as const;
+   607→
+   608→  switch (name) {
+   609→    case "scale":
+   610→      return (
+   611→        <svg
+   612→          {...common}
+   613→          viewBox="0 0 24 24"
+   614→          fill="none"
+   615→          stroke="currentColor"
+   616→          strokeLinecap="round"
+   617→          strokeLinejoin="round"
+   618→          xmlns="http://www.w3.org/2000/svg"
+   619→        >
+   620→          <path d="M12 3v18" />
+   621→          <path d="M7 21h10" />
+   622→          <path d="M5 7h14" />
+   623→          <path d="M5 7 2 14h6L5 7Z" />
+   624→          <path d="M19 7l-3 7h6l-3-7Z" />
+   625→        </svg>
+   626→      );
+   627→    case "gavel":
+   628→      return (
+   629→        <svg
+   630→          {...common}
+   631→          viewBox="0 0 24 24"
+   632→          fill="none"
+   633→          stroke="currentColor"
+   634→          strokeLinecap="round"
+   635→          strokeLinejoin="round"
+   636→          xmlns="http://www.w3.org/2000/svg"
+   637→        >
+   638→          <path d="m14 13-7.5 7.5a2.12 2.12 0 0 1-3-3L11 10" />
+   639→          <path d="m16 16 6-6" />
+   640→          <path d="m8 8 6-6" />
+   641→          <path d="m9 7 8 8" />
+   642→          <path d="m21 11-8-8" />
+   643→        </svg>
+   644→      );
+   645→    case "landmark":
+   646→      return (
+   647→        <svg
+   648→          {...common}
+   649→          viewBox="0 0 24 24"
+   650→          fill="none"
+   651→          stroke="currentColor"
+   652→          strokeLinecap="round"
+   653→          strokeLinejoin="round"
+   654→          xmlns="http://www.w3.org/2000/svg"
+   655→        >
+   656→          <line x1="3" x2="21" y1="22" y2="22" />
+   657→          <line x1="6" x2="6" y1="18" y2="11" />
+   658→          <line x1="10" x2="10" y1="18" y2="11" />
+   659→          <line x1="14" x2="14" y1="18" y2="11" />
+   660→          <line x1="18" x2="18" y1="18" y2="11" />
+   661→          <polygon points="12 2 20 7 4 7" />
+   662→        </svg>
+   663→      );
+   664→    case "fileSearch":
+   665→      return (
+   666→        <svg
+   667→          {...common}
+   668→          viewBox="0 0 24 24"
+   669→          fill="none"
+   670→          stroke="currentColor"
+   671→          strokeLinecap="round"
+   672→          strokeLinejoin="round"
+   673→          xmlns="http://www.w3.org/2000/svg"
+   674→        >
+   675→          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+   676→          <path d="M14 2v6h6" />
+   677→          <path d="m12 18-1.5-1.5" />
+   678→          <circle cx="11" cy="11" r="3" />
+   679→        </svg>
+   680→      );
+   681→    case "shieldCheck":
+   682→      return (
+   683→        <svg
+   684→          {...common}
+   685→          viewBox="0 0 24 24"
+   686→          fill="none"
+   687→          stroke="currentColor"
+   688→          strokeLinecap="round"
+   689→          strokeLinejoin="round"
+   690→          xmlns="http://www.w3.org/2000/svg"
+   691→        >
+   692→          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+   693→          <path d="m9 12 2 2 4-4" />
+   694→        </svg>
+   695→      );
+   696→    case "building":
+   697→      return (
+   698→        <svg
+   699→          {...common}
+   700→          viewBox="0 0 24 24"
+   701→          fill="none"
+   702→          stroke="currentColor"
+   703→          strokeLinecap="round"
+   704→          strokeLinejoin="round"
+   705→          xmlns="http://www.w3.org/2000/svg"
+   706→        >
+   707→          <rect width="16" height="20" x="4" y="2" rx="2" />
+   708→          <path d="M9 22v-4h6v4" />
+   709→          <path d="M8 6h.01M16 6h.01M8 10h.01M16 10h.01M8 14h.01M16 14h.01" />
+   710→        </svg>
+   711→      );
+   712→  }
+   713→}
+   714→

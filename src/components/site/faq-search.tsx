@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search, X, SearchX } from "lucide-react";
 import { FAQAccordion } from "@/components/site/faq-accordion";
-import type { FaqItem } from "@/data/faqs";
+import { FAQ_TOPICS, type FaqItem, type FaqTopic } from "@/data/faqs";
 import { cn } from "@/lib/utils";
 
 interface FaqSearchProps {
@@ -14,6 +14,24 @@ interface FaqSearchProps {
    * Optional placeholder text for the search input.
    */
   placeholder?: string;
+}
+
+const ALL_TOPICS = "All topics";
+
+/**
+ * Derives the list of topics that have at least one FAQ in `faqs`,
+ * preserving the canonical display order defined in `FAQ_TOPICS`.
+ *
+ * Exported so parent pages can render their own topic navigation or
+ * table-of-contents (e.g. an anchor list above the FAQ section) without
+ * re-deriving the order or filtering logic.
+ */
+export function getAvailableFaqTopics(faqs: FaqItem[]): FaqTopic[] {
+  const used = new Set<FaqTopic>();
+  for (const faq of faqs) {
+    if (faq.topic) used.add(faq.topic);
+  }
+  return FAQ_TOPICS.filter((t) => used.has(t));
 }
 
 /**
@@ -51,15 +69,23 @@ export function FaqSearch({
 }: FaqSearchProps) {
   const reduce = useReducedMotion();
   const [query, setQuery] = useState("");
+  const [topic, setTopic] = useState<string>(ALL_TOPICS);
+
+  // Available topics depend on the FAQs passed in — only render a chip for
+  // a topic if at least one FAQ in the current set carries that topic.
+  const availableTopics = useMemo(() => getAvailableFaqTopics(faqs), [faqs]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return faqs;
     return faqs.filter((faq) => {
+      if (topic !== ALL_TOPICS && faq.topic !== topic) {
+        return false;
+      }
+      if (!q) return true;
       const haystack = `${faq.question} ${faq.answer}`.toLowerCase();
       return haystack.includes(q);
     });
-  }, [faqs, query]);
+  }, [faqs, query, topic]);
 
   // Decorate questions with highlighted search terms for visual feedback.
   const decorated = useMemo(
@@ -72,11 +98,17 @@ export function FaqSearch({
   );
 
   const hasQuery = query.trim().length > 0;
+  const hasActiveFilter = hasQuery || topic !== ALL_TOPICS;
+
+  const handleClear = () => {
+    setQuery("");
+    setTopic(ALL_TOPICS);
+  };
 
   return (
     <div>
       {/* Search input */}
-      <div className="relative mb-8 max-w-2xl mx-auto">
+      <div className="relative mb-6 max-w-2xl mx-auto">
         <Search
           className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-stone"
           strokeWidth={1.6}
@@ -107,14 +139,69 @@ export function FaqSearch({
         )}
       </div>
 
-      {/* Result count (only shown when filtering) */}
-      {hasQuery && filtered.length > 0 && (
-        <p className="text-center text-sm text-stone mb-6">
-          Showing{" "}
-          <span className="font-medium text-charcoal">{filtered.length}</span>{" "}
-          of <span className="font-medium text-charcoal">{faqs.length}</span>{" "}
-          questions
-        </p>
+      {/* Topic chips — only render when more than one topic is present.
+          A single-topic FAQ set has no filtering value to surface. */}
+      {availableTopics.length > 1 && (
+        <div
+          className="flex flex-wrap items-center justify-center gap-2 mb-6 max-w-3xl mx-auto"
+          role="group"
+          aria-label="Filter questions by topic"
+        >
+          <motion.button
+            type="button"
+            layout={reduce ? false : true}
+            onClick={() => setTopic(ALL_TOPICS)}
+            aria-pressed={topic === ALL_TOPICS}
+            className={cn(
+              "inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-300",
+              topic === ALL_TOPICS
+                ? "bg-forest text-ivory border-forest"
+                : "bg-card border-border text-charcoal hover:border-forest/40"
+            )}
+          >
+            {ALL_TOPICS}
+          </motion.button>
+          {availableTopics.map((t) => {
+            const selected = topic === t;
+            return (
+              <motion.button
+                key={t}
+                type="button"
+                layout={reduce ? false : true}
+                onClick={() => setTopic(t)}
+                aria-pressed={selected}
+                className={cn(
+                  "inline-flex items-center rounded-full border px-4 py-1.5 text-sm font-medium transition-colors duration-300",
+                  selected
+                    ? "bg-forest text-ivory border-forest"
+                    : "bg-card border-border text-charcoal hover:border-forest/40"
+                )}
+              >
+                {t}
+              </motion.button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Result count + clear (only shown when filtering) */}
+      {hasActiveFilter && (
+        <div className="flex items-center justify-center gap-4 mb-6">
+          <p className="text-sm text-stone">
+            Showing{" "}
+            <span className="font-medium text-charcoal">{filtered.length}</span>{" "}
+            of <span className="font-medium text-charcoal">{faqs.length}</span>{" "}
+            questions
+          </p>
+          <button
+            type="button"
+            onClick={handleClear}
+            className="inline-flex items-center gap-1.5 text-sm text-stone hover:text-forest transition-colors"
+          >
+            <X className="h-3.5 w-3.5" />
+            Clear filters
+          </button>
+        </div>
       )}
 
       <AnimatePresence mode="wait">
@@ -147,12 +234,22 @@ export function FaqSearch({
               Try a different term or contact us directly — we&apos;ll be glad
               to help.
             </p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-forest text-ivory px-5 py-2.5 text-sm font-medium hover:bg-forest-light transition-colors"
-            >
-              Contact us
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={handleClear}
+                className="inline-flex items-center gap-1.5 rounded-full bg-forest text-ivory px-5 py-2.5 text-sm font-medium hover:bg-forest-light transition-colors"
+              >
+                <X className="h-4 w-4" />
+                Clear filters
+              </button>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-medium text-charcoal hover:border-forest/40 transition-colors"
+              >
+                Contact us
+              </Link>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

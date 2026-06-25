@@ -10,11 +10,22 @@ import { HomeFaq } from "@/components/home/home-faq";
 import { CTASection } from "@/components/site/cta-section";
 import { EditorialPullquote } from "@/components/site/editorial-pullquote";
 import { HomeJsonLd } from "@/components/site/json-ld";
+import { FAQJsonLd } from "@/components/site/faq-json-ld";
+import { generalFaqs } from "@/data/faqs";
 
 export default function HomePage() {
   return (
     <>
       <HomeJsonLd />
+      {/*
+        FAQ structured data — emits an FAQPage JSON-LD block covering the
+        general FAQs surfaced on the homepage. The HomeFaq component
+        visually renders the first five entries of `generalFaqs`, so the
+        schema is aligned to that same slice to keep visible content and
+        structured data in lockstep (Google's FAQ rich-result guidelines
+        require that every Question in the schema be visible on the page).
+      */}
+      <FAQJsonLd faqs={generalFaqs.slice(0, 5)} />
       <HeroSection />
       <TrustRow />
       <ValueProposition />

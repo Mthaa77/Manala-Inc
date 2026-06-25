@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Clock } from "lucide-react";
 import type { Insight } from "@/data/insights";
+import { estimateReadingTime } from "@/lib/reading-time";
 
 interface InsightCardProps {
   insight: Insight;
@@ -12,6 +13,11 @@ interface InsightCardProps {
 }
 
 export function InsightCard({ insight, index = 0, compact = false }: InsightCardProps) {
+  // Use the dynamically computed reading time (more accurate than the
+  // hardcoded `readingTime` field on the Insight type, which is kept
+  // only for backward compatibility with any consumers still reading it).
+  const readingTime = estimateReadingTime(insight.content).displayString;
+
   return (
     <motion.article
       initial={{ opacity: 0, y: 24 }}
@@ -70,7 +76,7 @@ export function InsightCard({ insight, index = 0, compact = false }: InsightCard
             <span className="text-stone/40">·</span>
             <span className="inline-flex items-center gap-1">
               <Clock className="h-3 w-3" />
-              {insight.readingTime}
+              {readingTime}
             </span>
           </div>
           <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal mb-3 leading-tight transition-colors duration-300 group-hover:text-forest text-balance">

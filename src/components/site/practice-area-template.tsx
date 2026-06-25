@@ -8,12 +8,27 @@ import { InsightCard } from "./insight-card";
 import { CTASection } from "./cta-section";
 import { FAQAccordion } from "./faq-accordion";
 import { PracticeAreaJsonLd } from "./json-ld";
+import { FAQJsonLd } from "./faq-json-ld";
 import {
   SubtleReveal,
   StaggerGroup,
   StaggerItem,
   AnimatedSectionHeading,
 } from "./reveal";
+import { PracticeAreaSubNav } from "./practice-area-sub-nav";
+
+/**
+ * The in-page sections surfaced in the sticky sub-nav. Each entry's `id`
+ * must match a `<section id={...}>` rendered below; the `label` is shown
+ * verbatim in the sub-nav (kept short so the bar fits comfortably).
+ */
+const SUBNAV_SECTIONS = [
+  { id: "overview", label: "Overview" },
+  { id: "common-matters", label: "Common Matters" },
+  { id: "our-approach", label: "Our Approach" },
+  { id: "faqs", label: "FAQs" },
+  { id: "related-insights", label: "Related Insights" },
+] as const;
 
 /**
  * PracticeAreaTemplate
@@ -119,9 +134,18 @@ export function PracticeAreaTemplate({ area }: PracticeAreaTemplateProps) {
       </section>
 
       {/* ============================================================ */}
+      {/* SUB-NAV — sticky in-page navigation with scroll spy. Mounts     */}
+      {/* below the hero and tracks the major content sections below.     */}
+      {/* ============================================================ */}
+      <PracticeAreaSubNav sections={SUBNAV_SECTIONS} />
+
+      {/* ============================================================ */}
       {/* 2. OVERVIEW + WHO IT'S FOR */}
       {/* ============================================================ */}
-      <section className="bg-ivory py-20 md:py-28">
+      <section
+        id="overview"
+        className="bg-ivory py-20 md:py-28 scroll-mt-32"
+      >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">
             <div className="lg:col-span-7">
@@ -177,7 +201,10 @@ export function PracticeAreaTemplate({ area }: PracticeAreaTemplateProps) {
       {/* ============================================================ */}
       {/* 3. COMMON MATTERS */}
       {/* ============================================================ */}
-      <section className="bg-ivory-warm/50 py-20 md:py-28">
+      <section
+        id="common-matters"
+        className="bg-ivory-warm/50 py-20 md:py-28 scroll-mt-32"
+      >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <AnimatedSectionHeading
             eyebrow="Scope"
@@ -213,7 +240,10 @@ export function PracticeAreaTemplate({ area }: PracticeAreaTemplateProps) {
       {/* ============================================================ */}
       {/* 4. OUR APPROACH — vertical timeline */}
       {/* ============================================================ */}
-      <section className="bg-ivory py-20 md:py-28">
+      <section
+        id="our-approach"
+        className="bg-ivory py-20 md:py-28 scroll-mt-32"
+      >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <AnimatedSectionHeading
             eyebrow="Method"
@@ -280,7 +310,10 @@ export function PracticeAreaTemplate({ area }: PracticeAreaTemplateProps) {
       {/* ============================================================ */}
       {/* 5. FAQ + JSON-LD */}
       {/* ============================================================ */}
-      <section className="bg-ivory-warm/50 py-20 md:py-28">
+      <section
+        id="faqs"
+        className="bg-ivory-warm/50 py-20 md:py-28 scroll-mt-32"
+      >
         <div className="mx-auto max-w-4xl px-6 lg:px-8">
           <AnimatedSectionHeading
             eyebrow="Guidance"
@@ -296,13 +329,17 @@ export function PracticeAreaTemplate({ area }: PracticeAreaTemplateProps) {
 
           {/* Structured data */}
           <PracticeAreaJsonLd slug={area.slug} />
+          <FAQJsonLd faqs={area.faqs} />
         </div>
       </section>
 
       {/* ============================================================ */}
       {/* 6. RELATED INSIGHTS */}
       {/* ============================================================ */}
-      <section className="bg-ivory py-20 md:py-28">
+      <section
+        id="related-insights"
+        className="bg-ivory py-20 md:py-28 scroll-mt-32"
+      >
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           {hasRelatedInsights ? (
             <>

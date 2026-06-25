@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Clock, Calendar, ChevronRight, Home, Info, ArrowUpRight } from "lucide-react";
+import { Clock, Calendar, ChevronRight, Home, Info, ArrowUpRight, Type } from "lucide-react";
 import { CTASection } from "@/components/site/cta-section";
 import { InsightCard } from "@/components/site/insight-card";
 import { CtaButton } from "@/components/site/cta-button";
@@ -11,6 +11,7 @@ import { ReadingProgress } from "@/components/site/reading-progress";
 import { ShareButtons } from "@/components/site/share-buttons";
 import { ArticleToc } from "@/components/site/article-toc";
 import { insights, getInsight } from "@/data/insights";
+import { estimateReadingTime } from "@/lib/reading-time";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -74,6 +75,13 @@ export default async function InsightArticlePage({ params }: PageProps) {
     month: "long",
     year: "numeric",
   });
+
+  // Compute reading time dynamically so the article meta stays in sync with
+  // the InsightCard (which also uses the computed value). The hardcoded
+  // `insight.readingTime` field remains on the type for backward compat.
+  const readingEstimate = estimateReadingTime(insight.content);
+  const readingTimeLabel = readingEstimate.displayString;
+  const wordCountLabel = `${readingEstimate.words} words`;
 
   return (
     <>
@@ -158,7 +166,14 @@ export default async function InsightArticlePage({ params }: PageProps) {
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Clock className="h-3.5 w-3.5 text-brass" />
-                {insight.readingTime}
+                {readingTimeLabel}
+              </span>
+              <span
+                className="inline-flex items-center gap-1.5"
+                aria-label={`Word count: ${readingEstimate.words}`}
+              >
+                <Type className="h-3.5 w-3.5 text-brass" />
+                {wordCountLabel}
               </span>
             </div>
           </SubtleReveal>
@@ -313,7 +328,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
               <div className="sticky top-24">
                 <ArticleToc
                   paragraphs={insight.content}
-                  readingTime={insight.readingTime}
+                  readingTime={readingTimeLabel}
                 />
               </div>
             </aside>
