@@ -1,0 +1,107 @@
+export interface Insight {
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  readingTime: string;
+  date: string;
+  author: string;
+  // Content is placeholder editorial copy — not legal advice
+  content: string[];
+  practiceArea?: string;
+  published: boolean;
+}
+
+export const insights: Insight[] = [
+  {
+    slug: "understanding-ccma-processes",
+    title: "Understanding CCMA processes for employers and employees",
+    excerpt:
+      "A practical overview of how disputes move through the CCMA — from referral through conciliation to arbitration — and what parties can do to prepare.",
+    category: "Employment Law",
+    readingTime: "6 min read",
+    date: "2025-01-15",
+    author: "Manala & Co Incorporated",
+    practiceArea: "employment-law",
+    published: true,
+    content: [
+      "The Commission for Conciliation, Mediation and Arbitration (CCMA) is South Africa's primary statutory dispute resolution body for individual labour disputes. For most unfair dismissal and unfair labour practice disputes, the CCMA is the first forum a party will engage.",
+      "A dispute typically begins with a referral — a form (the LRA Form 7.19) lodged with the CCMA within the prescribed timeframes. For unfair dismissal, this is generally 30 days from the date of dismissal. The CCMA then schedules a conciliation hearing, at which a commissioner attempts to facilitate a settlement between the parties.",
+      "If conciliation does not resolve the dispute, the matter proceeds to arbitration (for disputes that fall within the CCMA's jurisdiction). At arbitration, both parties present evidence and argument, and the commissioner issues a binding award. Awards may be taken on review to the Labour Court on limited grounds.",
+      "For employers, the most effective CCMA strategy begins long before the referral: clear policies, procedurally fair disciplinary processes, and contemporaneous documentation significantly improve prospects at conciliation and arbitration.",
+      "For employees, the key considerations are timing (referrals must be made within the statutory period), evidence (documents and witness accounts should be preserved early), and whether legal representation is permitted at arbitration — which depends on the nature of the dispute and the commissioner's discretion.",
+      "This article is general information only and does not constitute legal advice. Specific disputes should be discussed with a legal professional following a conflict check and formal mandate.",
+    ],
+  },
+  {
+    slug: "competition-law-compliance",
+    title: "Competition law compliance: what businesses need to know",
+    excerpt:
+      "An introduction to the Competition Act's core prohibitions, merger notification thresholds, and the practical compliance steps businesses can take.",
+    category: "Competition Law",
+    readingTime: "7 min read",
+    date: "2025-02-10",
+    author: "Manala & Co Incorporated",
+    practiceArea: "competition-law",
+    published: true,
+    content: [
+      "The Competition Act 89 of 1998 is the primary statute governing competition in South Africa. It prohibits anti-competitive conduct, regulates mergers above certain thresholds, and establishes the Competition Commission, Competition Tribunal and Competition Appeal Court.",
+      "The Act's core prohibitions fall into two categories: restrictive practices (horizontal and vertical) and abuse of dominance. Restrictive horizontal practices include agreements between competitors to fix prices, divide markets, or collude on tendering. Abuse of dominance occurs where a firm with market power engages in exclusionary or exploitative conduct.",
+      "Merger notification is required where a transaction meets defined financial thresholds. Small mergers generally do not require notification, while intermediate and large mergers must be notified to the Commission before implementation. Failing to notify a notifiable merger can result in penalties and the transaction being declared void.",
+      "For businesses, practical compliance starts with three steps. First, a competition compliance policy tailored to the firm's industry and risk profile. Second, regular training for commercial, sales and procurement teams on prohibited conduct. Third, pre-transaction screening for merger notification obligations.",
+      "The Commission also operates a corporate leniency policy, which may offer immunity or reduced penalties to firms that self-report cartel conduct and cooperate with investigations. The availability of leniency depends on the timing of self-reporting and the firm's position in the alleged cartel.",
+      "This article is general information only and does not constitute legal advice. Compliance programmes and transaction assessments should be undertaken with professional legal advice.",
+    ],
+  },
+  {
+    slug: "before-civil-litigation",
+    title: "What happens before civil litigation reaches court",
+    excerpt:
+      "Most commercial disputes never reach a trial. Here is what typically happens in the pre-litigation phase — and why early strategy matters.",
+    category: "Civil Litigation & ADR",
+    readingTime: "5 min read",
+    date: "2025-03-05",
+    author: "Manala & Co Incorporated",
+    practiceArea: "civil-litigation-adr",
+    published: true,
+    content: [
+      "Civil litigation is often associated with courtroom drama, but the reality is that most commercial disputes are resolved — or at least shaped — long before a trial date is set. The pre-litigation phase is where strategy, evidence preservation and commercial judgement matter most.",
+      "The process typically begins with a formal demand or letter of claim, setting out the legal and factual basis of the claim and the relief sought. The recipient's response — whether admission, denial, or counter-proposal — often determines whether the matter proceeds to court or resolves through negotiation.",
+      "Where negotiation does not resolve the dispute, parties may consider alternative dispute resolution. Mediation involves a neutral facilitator who helps the parties reach a mutually acceptable settlement. Arbitration is a more formal process in which an arbitrator hears evidence and issues a binding award, often faster and more private than court litigation.",
+      "If litigation becomes necessary, the next steps depend on the nature of the dispute. Motion proceedings (based on affidavits) are used where the facts are common cause. Action proceedings (based on pleadings and oral evidence) are used where factual disputes must be tested at trial. The choice of procedure affects cost, timing and strategy.",
+      "Throughout this phase, evidence preservation is critical. Documents should be collected and preserved early, witnesses identified, and communications managed with litigation in mind. Once proceedings are instituted, the rules of court govern disclosure and procedure, and early strategic decisions become harder to reverse.",
+      "This article is general information only and does not constitute legal advice. Specific disputes should be discussed with a legal professional following a conflict check and formal mandate.",
+    ],
+  },
+  {
+    slug: "the-value-of-integrated-legal-financial-counsel",
+    title: "The value of integrated legal and financial counsel",
+    excerpt:
+      "Why a multidisciplinary approach — combining legal analysis with financial perspective — produces better outcomes for businesses facing complex disputes.",
+    category: "Firm Perspective",
+    readingTime: "4 min read",
+    date: "2025-03-20",
+    author: "Manala & Co Incorporated",
+    published: true,
+    content: [
+      "Legal problems rarely arrive in isolation. A workplace dispute may carry accounting implications. A procurement challenge may turn on financial thresholds. A forensic investigation may require both legal analysis and structured financial review.",
+      "Manala & Co Incorporated is structured as a multidisciplinary practice, combining legal counsel with financial and accounting perspective. This integration is not a marketing convenience — it reflects the reality that the matters clients face frequently span both disciplines.",
+      "For clients, the practical benefit is coherence. A single team can assess a matter's legal merits, financial dimensions and commercial implications together, rather than fragmenting advice across separate professional advisers who may not coordinate.",
+      "This approach is particularly valuable in forensic investigations, restructuring, and complex commercial disputes — contexts where financial evidence, accounting treatment and legal liability intersect.",
+      "This article is general information only and does not constitute legal advice.",
+    ],
+  },
+];
+
+export function getInsight(slug: string): Insight | undefined {
+  return insights.find((i) => i.slug === slug);
+}
+
+export function getPublishedInsights(): Insight[] {
+  return insights.filter((i) => i.published);
+}
+
+export function getRelatedInsights(slug?: string): Insight[] {
+  if (!slug) return getPublishedInsights().slice(0, 3);
+  return insights.filter((i) => i.practiceArea === slug && i.published);
+}

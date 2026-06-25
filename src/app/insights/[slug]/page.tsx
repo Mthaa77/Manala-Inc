@@ -1,0 +1,340 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Clock, Calendar, ChevronRight, Home, Info, ArrowUpRight } from "lucide-react";
+import { CTASection } from "@/components/site/cta-section";
+import { InsightCard } from "@/components/site/insight-card";
+import { CtaButton } from "@/components/site/cta-button";
+import { SubtleReveal } from "@/components/site/reveal";
+import { BreadcrumbJsonLd } from "@/components/site/json-ld";
+import { insights, getInsight } from "@/data/insights";
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export function generateStaticParams() {
+  return insights
+    .filter((i) => i.published)
+    .map((insight) => ({ slug: insight.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const insight = getInsight(slug);
+
+  if (!insight) {
+    return {
+      title: "Insight Not Found",
+      description: "The requested insight article could not be found.",
+    };
+  }
+
+  const description = insight.excerpt.slice(0, 155);
+
+  return {
+    title: insight.title,
+    description,
+    alternates: { canonical: `/insights/${insight.slug}` },
+    openGraph: {
+      title: `${insight.title} | Manala & Co Incorporated`,
+      description,
+      url: `/insights/${insight.slug}`,
+      type: "article",
+      publishedTime: insight.date,
+      authors: [insight.author],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: insight.title,
+      description,
+    },
+  };
+}
+
+export default async function InsightArticlePage({ params }: PageProps) {
+  const { slug } = await params;
+  const insight = getInsight(slug);
+
+  if (!insight || !insight.published) {
+    notFound();
+  }
+
+  const related = insights
+    .filter((i) => i.published && i.slug !== insight.slug)
+    .slice(0, 3);
+
+  const formattedDate = new Date(insight.date).toLocaleDateString("en-ZA", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  return (
+    <>
+      <BreadcrumbJsonLd
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Insights", href: "/insights" },
+          { label: insight.title, href: `/insights/${insight.slug}` },
+        ]}
+      />
+
+      {/* Article hero */}
+      <section className="relative overflow-hidden bg-ivory pt-32 pb-16 md:pt-40 md:pb-20 grain-overlay">
+        <div className="absolute inset-0 bg-radial-spotlight pointer-events-none" />
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-[0.04] blur-3xl bg-forest pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-[0.05] blur-3xl bg-brass pointer-events-none" />
+
+        <div className="relative mx-auto max-w-3xl px-6 lg:px-8">
+          {/* Breadcrumbs */}
+          <SubtleReveal className="mb-8">
+            <nav aria-label="Breadcrumb">
+              <ol className="flex flex-wrap items-center gap-2 text-sm text-stone">
+                <li>
+                  <Link
+                    href="/"
+                    className="hover:text-forest transition-colors inline-flex items-center"
+                  >
+                    <Home className="h-3.5 w-3.5" />
+                  </Link>
+                </li>
+                <li className="flex items-center gap-2">
+                  <ChevronRight className="h-3.5 w-3.5 text-stone/50" />
+                  <Link
+                    href="/insights"
+                    className="hover:text-forest transition-colors"
+                  >
+                    Insights
+                  </Link>
+                </li>
+                <li className="flex items-center gap-2">
+                  <ChevronRight className="h-3.5 w-3.5 text-stone/50" />
+                  <span className="text-charcoal/70 line-clamp-1">
+                    {insight.title}
+                  </span>
+                </li>
+              </ol>
+            </nav>
+          </SubtleReveal>
+
+          {/* Category */}
+          <SubtleReveal delay={0.06}>
+            <Link
+              href="/insights"
+              className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-forest/8 text-forest border border-forest/15 hover:bg-forest hover:text-ivory transition-colors"
+            >
+              {insight.category}
+            </Link>
+          </SubtleReveal>
+
+          {/* Title */}
+          <SubtleReveal delay={0.12}>
+            <h1 className="mt-6 font-serif text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.1] text-charcoal text-balance">
+              {insight.title}
+            </h1>
+          </SubtleReveal>
+
+          {/* Excerpt */}
+          <SubtleReveal delay={0.18}>
+            <p className="mt-6 text-base md:text-lg text-stone leading-relaxed text-pretty">
+              {insight.excerpt}
+            </p>
+          </SubtleReveal>
+
+          {/* Meta */}
+          <SubtleReveal delay={0.24}>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-stone border-t border-border pt-6">
+              <span className="font-medium text-charcoal">{insight.author}</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="h-3.5 w-3.5 text-brass" />
+                {formattedDate}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="h-3.5 w-3.5 text-brass" />
+                {insight.readingTime}
+              </span>
+            </div>
+          </SubtleReveal>
+        </div>
+      </section>
+
+      {/* Article body */}
+      <section className="py-16 md:py-24 bg-ivory">
+        <div className="mx-auto max-w-3xl px-6 lg:px-8">
+          <article>
+            {/* Visual lead-in */}
+            <SubtleReveal>
+              <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-12">
+                <svg
+                  className="absolute inset-0 w-full h-full opacity-20"
+                  viewBox="0 0 800 350"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M0 280 Q200 180 400 220 T800 150"
+                    stroke="#A88A57"
+                    strokeWidth="1.2"
+                    fill="none"
+                  />
+                  <path
+                    d="M0 320 Q220 220 440 260 T800 200"
+                    stroke="#A88A57"
+                    strokeWidth="0.6"
+                    fill="none"
+                  />
+                  {[...Array(9)].map((_, i) => (
+                    <line
+                      key={i}
+                      x1={i * 100}
+                      y1="0"
+                      x2={i * 100}
+                      y2="350"
+                      stroke="#F6F2EA"
+                      strokeWidth="0.5"
+                      opacity="0.25"
+                    />
+                  ))}
+                </svg>
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent" />
+                <div className="absolute bottom-6 left-6">
+                  <span className="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-medium bg-ivory/90 text-forest backdrop-blur-sm">
+                    {insight.category}
+                  </span>
+                </div>
+              </div>
+            </SubtleReveal>
+
+            {/* Paragraphs */}
+            <div className="space-y-6">
+              {insight.content.map((paragraph, i) => {
+                const isDisclaimer = paragraph
+                  .toLowerCase()
+                  .includes("does not constitute legal advice");
+
+                if (isDisclaimer) {
+                  return null; // we render a styled disclaimer box below
+                }
+
+                // First paragraph as lead
+                if (i === 0) {
+                  return (
+                    <SubtleReveal key={i} delay={i * 0.04}>
+                      <p className="text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty">
+                        {paragraph}
+                      </p>
+                    </SubtleReveal>
+                  );
+                }
+
+                return (
+                  <SubtleReveal key={i} delay={i * 0.04}>
+                    <p className="text-base md:text-lg text-stone leading-relaxed text-pretty">
+                      {paragraph}
+                    </p>
+                  </SubtleReveal>
+                );
+              })}
+            </div>
+
+            {/* Disclaimer */}
+            <SubtleReveal delay={0.1} className="mt-12">
+              <div className="flex items-start gap-4 p-6 md:p-7 rounded-xl border border-brass/30 bg-brass/[0.04]">
+                <Info className="h-5 w-5 text-brass flex-shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-medium text-charcoal mb-2">
+                    Important disclaimer
+                  </p>
+                  <p className="text-sm text-stone leading-relaxed">
+                    This article is general information only and does not
+                    constitute legal advice. It does not create an
+                    attorney-client relationship, and it should not be relied
+                    upon as a substitute for professional advice on a specific
+                    matter. Specific situations should be discussed with a
+                    legal professional following a conflict check and formal
+                    mandate.
+                  </p>
+                </div>
+              </div>
+            </SubtleReveal>
+
+            {/* Author / share row */}
+            <SubtleReveal delay={0.16} className="mt-10">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 border-t border-border">
+                <div>
+                  <p className="text-xs uppercase tracking-luxury text-stone mb-1">
+                    Written by
+                  </p>
+                  <p className="font-serif text-base font-semibold text-charcoal">
+                    {insight.author}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <CtaButton href="/contact" variant="outline" size="sm">
+                    Discuss This Matter
+                  </CtaButton>
+                  <CtaButton
+                    href="/insights"
+                    variant="ghost"
+                    size="sm"
+                    withArrow
+                  >
+                    More Insights
+                  </CtaButton>
+                </div>
+              </div>
+            </SubtleReveal>
+          </article>
+        </div>
+      </section>
+
+      {/* Related insights */}
+      {related.length > 0 && (
+        <section className="py-20 md:py-28 bg-ivory-warm/50">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-16">
+              <div>
+                <SubtleReveal>
+                  <span className="text-xs font-medium uppercase tracking-luxury text-brass mb-4 block">
+                    Continue Reading
+                  </span>
+                </SubtleReveal>
+                <SubtleReveal delay={0.08}>
+                  <h2 className="font-serif text-3xl md:text-4xl font-semibold leading-[1.1] text-charcoal text-balance">
+                    Related perspectives.
+                  </h2>
+                </SubtleReveal>
+              </div>
+              <SubtleReveal delay={0.16}>
+                <Link
+                  href="/insights"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-forest hover:text-forest-light transition-colors"
+                >
+                  View All Insights
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </Link>
+              </SubtleReveal>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+              {related.map((item, i) => (
+                <InsightCard
+                  key={item.slug}
+                  insight={item}
+                  index={i}
+                  compact
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <CTASection />
+    </>
+  );
+}
