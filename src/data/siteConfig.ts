@@ -6,7 +6,7 @@ export const siteConfig = {
   description:
     "A Pretoria-based multidisciplinary law firm providing integrated legal and financial support across employment law, competition law, civil litigation, public law and forensic investigations.",
   url: "https://manala-inc.co.za",
-  ogImage: "/og-image.png",
+  ogImage: "/og-image.svg",
 
   // Location
   address: {
@@ -58,6 +58,7 @@ export const siteConfig = {
     { label: "About", href: "/about" },
     { label: "Team", href: "/team" },
     { label: "Practice Areas", href: "/practice-areas" },
+    { label: "Sectors", href: "/sectors" },
     { label: "Insights", href: "/insights" },
     { label: "Fees & Process", href: "/fees-and-process" },
     { label: "Contact", href: "/contact" },

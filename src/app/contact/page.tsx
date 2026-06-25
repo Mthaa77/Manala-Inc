@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { MapPin, Phone, Mail, Clock, ArrowUpRight } from "lucide-react";
+import { MapPin, Phone, Mail, ArrowUpRight } from "lucide-react";
 
 import { PageHero } from "@/components/site/page-hero";
 import { ContactForm } from "@/components/site/contact-form";
 import { SubtleReveal, AnimatedSectionHeading } from "@/components/site/reveal";
+import { OfficeStatus } from "@/components/site/office-status";
 import { siteConfig } from "@/data/siteConfig";
 import { getTeamMember } from "@/data/team";
 
@@ -66,6 +67,13 @@ async function ContactPageInner({
                   description="Our offices are located in Menlyn Maine, Pretoria. Visits are by appointment."
                   className="mb-10"
                 />
+              </SubtleReveal>
+
+              {/* Live office hours status widget — replaces the static office hours card */}
+              <SubtleReveal delay={0.05}>
+                <div className="mb-4">
+                  <OfficeStatus variant="detailed" />
+                </div>
               </SubtleReveal>
 
               <div className="space-y-4">
@@ -143,25 +151,6 @@ async function ContactPageInner({
                         {siteConfig.email.ceo}
                       </a>
                     </div>
-                  </InfoCard>
-                </SubtleReveal>
-
-                {/* Office hours */}
-                <SubtleReveal delay={0.2}>
-                  <InfoCard
-                    icon={<Clock className="h-5 w-5 text-brass" />}
-                    title="Office Hours"
-                  >
-                    <table className="w-full text-sm">
-                      <tbody>
-                        {siteConfig.officeHours.map((row) => (
-                          <tr key={row.day} className="border-b last:border-b-0 border-border/60">
-                            <td className="py-2 pr-4 text-charcoal/70">{row.day}</td>
-                            <td className="py-2 text-stone text-right">{row.hours}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
                   </InfoCard>
                 </SubtleReveal>
               </div>

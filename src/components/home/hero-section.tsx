@@ -29,6 +29,35 @@ export function HeroSection() {
         <line x1="1050" y1="0" x2="1050" y2="800" stroke="#1C1B19" strokeWidth="1" />
       </svg>
 
+      {/* Floating particles — very subtle, reduced-motion safe */}
+      {!reduce && (
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden>
+          {[
+            { left: "12%", top: "22%", size: 4, delay: 0, duration: 12 },
+            { left: "78%", top: "18%", size: 3, delay: 2, duration: 14 },
+            { left: "62%", top: "65%", size: 5, delay: 1, duration: 11 },
+            { left: "32%", top: "72%", size: 3, delay: 3, duration: 13 },
+            { left: "88%", top: "55%", size: 4, delay: 1.5, duration: 15 },
+          ].map((p, i) => (
+            <motion.span
+              key={i}
+              className="absolute rounded-full bg-brass/30"
+              style={{ left: p.left, top: p.top, width: p.size, height: p.size }}
+              animate={{
+                y: [0, -30, 0],
+                opacity: [0, 0.7, 0],
+              }}
+              transition={{
+                duration: p.duration,
+                delay: p.delay,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
+            />
+          ))}
+        </div>
+      )}
+
       <div className="relative mx-auto max-w-7xl px-6 lg:px-8 w-full">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left: Content */}
@@ -37,9 +66,12 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduce ? 0 : 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-forest/20 bg-forest/5 mb-8"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-forest/20 bg-forest/5 mb-8 backdrop-blur-sm"
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-brass animate-pulse" />
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-brass opacity-60 animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brass" />
+              </span>
               <span className="text-[11px] font-medium uppercase tracking-luxury text-forest">
                 Manala & Co Incorporated
               </span>
@@ -54,16 +86,19 @@ export function HeroSection() {
               Strategic legal support for{" "}
               <span className="relative inline-block">
                 <span className="relative z-10 text-forest">business</span>
-                <svg
+                <motion.svg
                   className="absolute -bottom-2 left-0 w-full"
                   height="10"
                   viewBox="0 0 200 10"
                   fill="none"
                   preserveAspectRatio="none"
                   aria-hidden="true"
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={{ pathLength: 1, opacity: 1 }}
+                  transition={{ duration: reduce ? 0 : 1.2, delay: reduce ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <path d="M0 5 Q50 1 100 5 T200 5" stroke="#A88A57" strokeWidth="2" fill="none" />
-                </svg>
+                  <motion.path d="M0 5 Q50 1 100 5 T200 5" stroke="#A88A57" strokeWidth="2" fill="none" />
+                </motion.svg>
               </span>
               , disputes and regulatory complexity.
             </motion.h1>
@@ -127,7 +162,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      {/* Scroll indicator */}
+      {/* Scroll indicator — animated */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -137,7 +172,17 @@ export function HeroSection() {
         <span className="text-[10px] uppercase tracking-luxury text-stone/50">
           Scroll
         </span>
-        <div className="w-px h-10 bg-gradient-to-b from-brass/60 to-transparent" />
+        <div className="relative w-px h-10 bg-border overflow-hidden">
+          <motion.div
+            className="absolute top-0 left-0 right-0 h-3 bg-gradient-to-b from-brass to-transparent"
+            animate={reduce ? {} : { y: [-12, 40] }}
+            transition={{
+              duration: 1.8,
+              repeat: Infinity,
+              ease: "easeIn",
+            }}
+          />
+        </div>
       </motion.div>
     </section>
   );

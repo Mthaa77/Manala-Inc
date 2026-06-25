@@ -18,7 +18,7 @@ import {
   AnimatedSectionHeading,
   SubtleReveal,
 } from "@/components/site/reveal";
-import { FAQAccordion } from "@/components/site/faq-accordion";
+import { FaqSearch } from "@/components/site/faq-search";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { feesFaqs } from "@/data/faqs";
 
@@ -323,7 +323,7 @@ export default function FeesAndProcessPage() {
           />
 
           <SubtleReveal delay={0.1}>
-            <FAQAccordion items={feesFaqs} />
+            <FaqSearch faqs={feesFaqs} placeholder="Search fees & process questions…" />
           </SubtleReveal>
 
           <SubtleReveal delay={0.2} className="mt-12 text-center">

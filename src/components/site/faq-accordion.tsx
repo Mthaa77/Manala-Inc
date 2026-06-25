@@ -1,5 +1,6 @@
 "use client";
 
+import { type ReactNode } from "react";
 import {
   Accordion,
   AccordionContent,
@@ -9,8 +10,18 @@ import {
 import type { FaqItem } from "@/data/faqs";
 import type { PracticeAreaFaq } from "@/data/practiceAreas";
 
+/**
+ * Items may either be plain data ({ question: string; answer: string }) or
+ * decorated with a ReactNode for the question (e.g. for search-term
+ * highlighting). The `answer` is always rendered as plain text.
+ */
+type FaqAccordionItem =
+  | FaqItem
+  | PracticeAreaFaq
+  | { question: ReactNode; answer: string };
+
 interface FaqAccordionProps {
-  items: (FaqItem | PracticeAreaFaq)[];
+  items: FaqAccordionItem[];
 }
 
 export function FAQAccordion({ items }: FaqAccordionProps) {

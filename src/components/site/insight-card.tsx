@@ -18,14 +18,14 @@ export function InsightCard({ insight, index = 0, compact = false }: InsightCard
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      className="group"
+      className="group h-full"
     >
-      <Link href={`/insights/${insight.slug}`} className="block">
+      <Link href={`/insights/${insight.slug}`} className="block h-full">
         {/* Visual header */}
-        <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-5">
+        <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-5 transition-all duration-500 group-hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.4)] group-hover:-translate-y-1">
           {/* Abstract line pattern */}
           <svg
-            className="absolute inset-0 w-full h-full opacity-20"
+            className="absolute inset-0 w-full h-full opacity-20 transition-transform duration-700 group-hover:scale-105"
             viewBox="0 0 400 225"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
@@ -39,16 +39,21 @@ export function InsightCard({ insight, index = 0, compact = false }: InsightCard
             <line x1="280" y1="0" x2="280" y2="225" stroke="#F6F2EA" strokeWidth="0.5" opacity="0.3" />
             <line x1="360" y1="0" x2="360" y2="225" stroke="#F6F2EA" strokeWidth="0.5" opacity="0.3" />
           </svg>
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/60 via-transparent to-transparent" />
           <div className="absolute top-4 left-4">
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-medium bg-ivory/90 text-forest backdrop-blur-sm">
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-[11px] font-medium bg-ivory/90 text-forest backdrop-blur-sm shadow-sm">
               {insight.category}
             </span>
           </div>
           <div className="absolute bottom-4 right-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ivory/15 backdrop-blur-sm border border-ivory/20 group-hover:bg-brass group-hover:border-brass transition-all duration-500">
-              <ArrowUpRight className="h-4 w-4 text-ivory group-hover:text-charcoal transition-colors" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-ivory/15 backdrop-blur-sm border border-ivory/20 transition-all duration-500 group-hover:bg-brass group-hover:border-brass group-hover:scale-110 group-hover:rotate-12">
+              <ArrowUpRight className="h-4 w-4 text-ivory transition-colors duration-500 group-hover:text-charcoal" />
             </div>
+          </div>
+          {/* Brass corner accent */}
+          <div className="absolute top-0 right-0 h-12 w-12 overflow-hidden">
+            <div className="absolute top-0 right-0 h-px w-12 brass-line opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="absolute top-0 right-0 h-12 w-px bg-gradient-to-b from-brass to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
           </div>
         </div>
 
@@ -68,7 +73,7 @@ export function InsightCard({ insight, index = 0, compact = false }: InsightCard
               {insight.readingTime}
             </span>
           </div>
-          <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal mb-3 leading-tight group-hover:text-forest transition-colors text-balance">
+          <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal mb-3 leading-tight transition-colors duration-300 group-hover:text-forest text-balance">
             {insight.title}
           </h3>
           {!compact && (
@@ -76,9 +81,12 @@ export function InsightCard({ insight, index = 0, compact = false }: InsightCard
               {insight.excerpt}
             </p>
           )}
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-forest group-hover:text-forest-light transition-colors">
-            Read Insight
-            <ArrowUpRight className="h-3.5 w-3.5 group-hover:translate-x-0.5 transition-transform" />
+          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-forest transition-colors group-hover:text-forest-light">
+            <span className="relative">
+              Read Insight
+              <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-brass transition-all duration-500 group-hover:w-full" />
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" />
           </span>
         </div>
       </Link>

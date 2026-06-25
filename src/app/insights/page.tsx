@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Info } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { CTASection } from "@/components/site/cta-section";
-import { InsightCard } from "@/components/site/insight-card";
+import { InsightsExplorer } from "@/components/site/insights-explorer";
 import { AnimatedSectionHeading, SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { getPublishedInsights } from "@/data/insights";
@@ -45,14 +45,13 @@ export default function InsightsPage() {
             eyebrow="All Insights"
             title="Recent perspectives."
             description="Articles are added across our practice areas. Categories include Employment Law, Competition Law, Civil Litigation & ADR, and firm perspective pieces."
-            className="mb-14 md:mb-16"
+            className="mb-10 md:mb-12"
           />
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-            {published.map((insight, i) => (
-              <InsightCard key={insight.slug} insight={insight} index={i} />
-            ))}
-          </div>
+          <InsightsExplorer
+            insights={published}
+            hint="Search by keyword or filter by category to find what's relevant to you."
+          />
 
           {/* Disclaimer */}
           <SubtleReveal delay={0.2} className="mt-16 max-w-4xl mx-auto">

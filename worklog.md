@@ -247,3 +247,290 @@ Both include: honeypot, Zod validation, rate limiting, redacted logging, Resend 
 7. Consider a "Compare practice areas" interactive feature on the practice-areas hub.
 
 **Integrity maintained:** No fabricated credentials, claims, or testimonials. All consent flows are explicit opt-in. Confidentiality warnings preserved on all contact surfaces.
+
+---
+Task ID: 7-a
+Agent: full-stack-developer (Sectors page)
+Task: Build /sectors page with new data file, navbar/sitemap integration
+
+Work Log:
+- Read prior agent records in `/agent-ctx/5-contact-legal-seo.md` and the existing design system: `siteConfig.ts`, `practiceAreas.ts` (PracticeAreaSlug type), `page-hero.tsx`, `reveal.tsx` (AnimatedSectionHeading / SubtleReveal / StaggerGroup / StaggerItem), `cta-button.tsx`, `cta-section.tsx`, `practice-area-card.tsx`, `json-ld.tsx` (BreadcrumbJsonLd), `value-proposition.tsx` (card pattern reference), `globals.css` (brand tokens), `sitemap.ts`, `about/page.tsx` + `practice-areas/page.tsx` (composition references).
+- Created `src/data/sectors.ts` — defines `SectorIcon` union, `Sector` interface (slug, name, tagline, description, icon, challenges[], relevantPractices[PracticeAreaSlug], seoDescription), exports `sectors` array of 6 entries (Corporate & Commercial / Public Sector & SOEs / Regulated Industries / Entrepreneurs & SMEs / Executives & Senior Professionals / Individuals in Disputes) with the icon/challenge/practice mapping specified, plus a `getSector(slug)` helper. Honest framing throughout — "we assist / support / advise", no fabricated credentials or rankings.
+- Created `src/components/site/sector-card.tsx` — a `"use client"` card mirroring `practice-area-card.tsx` hover style (brass line top, border-forest/30, hover:shadow `[0_20px_50px_-20px_rgba(42,58,46,0.2)]`, hover gradient, icon swaps forest→ivory on hover). Each card includes: sector icon top-left in `bg-forest/8` square, name as h3 serif, brass uppercase tagline, stone description, an inline "Typical Challenges" list (Check icons), and a row of "Relevant Practice Areas" chips linking to `/practice-areas/[slug]`. Card uses `flex h-full flex-col` so chips sit at the bottom regardless of card height; carries an `id="sector-{slug}"` anchor with `scroll-mt-28`.
+- Created `src/app/sectors/page.tsx` — server component with `metadata` (title "Sectors We Serve | Manala & Co Incorporated", description with Pretoria/sector keywords, canonical `/sectors`, OpenGraph). Composition: `PageHero` (eyebrow "Who We Serve", title "Sector-aware counsel for clients navigating complexity.", description, breadcrumbs [{ label: "Sectors" }], CTAs "Discuss Your Matter" + ghost "#approach") → `BreadcrumbJsonLd` (Home → Sectors) → Sectors Grid section (`bg-ivory-warm/50`, `AnimatedSectionHeading` eyebrow "Industries", `md:grid-cols-2 lg:grid-cols-3 gap-6` of `SectorCard`s wrapped in `StaggerGroup`/`StaggerItem`) → Approach section (`bg-ivory`, `id="approach"`, centered `AnimatedSectionHeading` eyebrow "Our Approach" title "Sector context shapes strategy.", 3 value-style cards "Listen First" / "Map to Disciplines" / "Coordinate Delivery" with Ear / Network / Layers icons reusing `value-proposition.tsx`'s card pattern) → discreet disclaimer box (`Info` icon, ivory/60 panel, stone text — explicitly states sector experience is not a guarantee of outcome and not a sector certification/ranking representation) → `CTASection` with sector-appropriate copy.
+- Updated `src/data/siteConfig.ts` — inserted `{ label: "Sectors", href: "/sectors" }` into `nav` between "Practice Areas" and "Insights". Navbar and mobile menu pick this up automatically.
+- Updated `src/app/sitemap.ts` — added `/sectors` static entry (monthly change frequency, priority 0.8) between `/practice-areas` and `/insights`.
+- Verified end-to-end: `curl -o /dev/null -w "%{http_code}" /sectors` → 200; sitemap includes `https://manala-inc.co.za/sectors`; homepage navbar contains `href="/sectors">Sectors`; page HTML contains exactly one `<h1>` ("Sector-aware counsel…"), all 6 `id="sector-{slug}"` anchors, all 5 practice-area chip links, the `BreadcrumbList` JSON-LD with 2 `ListItem` entries, and the disclaimer text "does not constitute a guarantee of any particular outcome".
+- `bun run lint` passes cleanly (exit 0, 0 errors / 0 warnings).
+
+Stage Summary:
+- New `/sectors` route live and verified, returning HTTP 200 with a complete premium page composition (PageHero + BreadcrumbJsonLd + 6-card sectors grid + 3-card approach section + discreet disclaimer + CTASection).
+- Files produced: `src/data/sectors.ts` (data + types + getSector helper), `src/components/site/sector-card.tsx` (client card component), `src/app/sectors/page.tsx` (server page with metadata).
+- Files modified: `src/data/siteConfig.ts` (nav entry), `src/app/sitemap.ts` (sitemap entry).
+- Design system adherence: reused `PageHero`, `AnimatedSectionHeading`, `SubtleReveal`, `StaggerGroup`/`StaggerItem`, `CtaButton`, `CTASection`, `BreadcrumbJsonLd`; brand tokens only (`bg-ivory`, `bg-ivory-warm/50`, `bg-forest`, `text-charcoal`, `text-brass`, `text-stone`, `border-border`, `bg-card`); `py-20 md:py-28` section rhythm, `max-w-7xl mx-auto px-6 lg:px-8`, `grain-overlay` on hero (via PageHero), `font-serif` headings + `font-sans` body; hover effects (brass line top, border-forest/30, hover:shadow) match `practice-area-card.tsx`.
+- Integrity: no fabricated client names, logos, testimonials or case results; no sector certifications or rankings claimed; honest "we assist / support / advise" framing throughout; explicit disclaimer above CTASection stating sector experience does not guarantee any particular outcome and does not constitute a sector-specific certification or ranking.
+
+---
+Task ID: 7-c
+Agent: full-stack-developer (Search Features)
+Task: Build insights search/filter on /insights + FAQ search on /fees-and-process
+
+Work Log:
+- Reviewed prior worklog (Tasks 1, 4, 5, 6-7, cron-1) and the relevant source files (insights data, fees FAQs, both target pages, FAQAccordion, InsightCard, reveal primitives, shadcn Input/Badge/Accordion, globals.css).
+- Built `src/components/site/insights-explorer.tsx` (client island): search input (`Search` icon left, `X` clear button right, spec-exact styling `h-12 rounded-full border-border bg-card pl-12 pr-12 focus:border-forest focus:ring-2 focus:ring-brass/30`), category chips pill-style (`All` + unique categories from data; selected = `bg-forest text-ivory border-forest`, unselected = `bg-card border-border text-charcoal hover:border-forest/40`, animated via framer-motion `layout`), client-side filter across title/excerpt/category/author/content[], result count "Showing N of M insights", `Clear filters` link when active, responsive `sm:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10` grid with `AnimatePresence mode="popLayout"` for card fade/slide, dashed-border empty state with `SearchX` icon + "Clear filters" + "Contact us" CTA, all animations reduced-motion aware.
+- Updated `src/app/insights/page.tsx` (kept as server component): swapped the static grid for `<InsightsExplorer insights={published} hint="Search by keyword or filter by category to find what's relevant to you." />`; kept PageHero, AnimatedSectionHeading, disclaimer, CTASection, BreadcrumbJsonLd.
+- Widened `src/components/site/faq-accordion.tsx` `items` prop type to accept `FaqItem | PracticeAreaFaq | { question: ReactNode; answer: string }` — fully backward-compatible change so the accordion can render highlighted ReactNode questions.
+- Built `src/components/site/faq-search.tsx` (client): identical search-input styling, filters by question + answer text (case-insensitive), renders results through the existing `FAQAccordion` for visual consistency, highlights matched substrings in the question via `<mark class="bg-brass/30 text-charcoal rounded px-1">`, shows "Showing N of M questions" when filtering, dashed-border empty state ("No questions match your search.") with a `Contact us` link to `/contact`. Reduced-motion aware.
+- Updated `src/app/fees-and-process/page.tsx`: replaced `<FAQAccordion items={feesFaqs} />` with `<FaqSearch faqs={feesFaqs} placeholder="Search fees & process questions…" />` inside the existing SubtleReveal; kept the section heading and "Still have questions?" CTA row below; no FAQ answer content modified.
+
+Stage Summary:
+- Two new client components (`insights-explorer.tsx`, `faq-search.tsx`) and one backward-compatible widening of the shared `faq-accordion.tsx` prop type. Two pages updated (`insights/page.tsx`, `fees-and-process/page.tsx`) — both remain server components with client islands.
+- Verification: `/insights` → 200; `/fees-and-process` → 200; `bun run lint` → exit 0 (clean). agent-browser confirmed: insights search filters by query and category, content-body keyword search works ("forensic" surfaces the integrated-counsel article), empty state + Clear filters work, result count renders correctly; FAQ search filters by question + answer text, `<mark class="bg-brass/30 text-charcoal rounded px-1">` highlighting confirmed in DOM via `get html`, empty state with Contact us link works, "Showing 3 of 4 questions" result count for `fees` query.
+- No fake FAQs added; only existing `feesFaqs` data consumed. No FAQ answer content modified.
+
+---
+Task ID: 7-d
+Agent: full-stack-developer (Office Status Widget)
+Task: Build real-time office hours status widget with compact + detailed variants
+
+Work Log:
+- Read prior worklog entries (Tasks 1, 4, 5, 6-7, cron-1) and the existing contact page, footer, siteConfig, globals.css and shadcn tooltip/badge components to align with the established design system (ivory/charcoal/forest/brass palette, glass-panel + forest-glow utilities, font-serif headings, reduced-motion support).
+- Created `src/components/site/office-status.tsx` — a `"use client"` component exporting `OfficeStatus` with two variants (`compact` and `detailed`).
+  - Implemented `saPublicHolidays` map covering 2024 (boundary safety), 2025 and 2026 (12 holidays each, including observed-Monday entries for Sunday holidays per SA Public Holidays Act 36 of 1994). Added a code comment flagging that the list must be reviewed annually.
+  - Implemented `getSaNow(now: Date)` using `Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Johannesburg', ... })` + `formatToParts` to extract year/month/day/hour/minute in SA time, then `new Date(\`${date}T12:00:00Z\`).getUTCDay()` to derive the weekday as 1=Mon..7=Sun. Also formats dayName, "HH:mm" time, and "25 June 2026" long date via `en-ZA` formatters.
+  - Implemented `computeStatus(sa)` returning `{ key, label, dotClass, borderClass, nextChange, holidayName }` with: open (Mon–Fri 08:00–17:00 inclusive of exactly 17:00) → emerald dot + "Open now" + "Open until 17:00 today"; Saturday → brass dot + "By appointment" + "Saturday — by appointment only"; closed (Sunday / outside hours / public holiday) → stone dot + "Closed" + context-specific "next change" copy ("Opens today at 08:00" / "Opens tomorrow at 08:00" / "Opens Monday at 08:00" / "Closed for public holiday. Opens next business day at 08:00.").
+  - Compact variant: small pill (`inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium border bg-card/80 backdrop-blur-sm`) with status-coloured dot, animated `ping` halo when open (disabled via `useReducedMotion`), wrapped in shadcn `Tooltip` showing the "next change" copy + holiday name on hover. Server-rendered neutral state shows "Checking…" with a stone dot — no dynamic status in SSR HTML.
+  - Detailed variant: `glass-panel rounded-2xl p-6 max-w-sm forest-glow` card with a `motion.div` fade-in on mount (reduced-motion aware). Layout: status badge row + holiday pill (if applicable), live SA time (`font-serif text-4xl tabular-nums`) + "Pretoria · SAST (UTC+2)" label + day name + long date + next-change note, an office-hours table reusing `siteConfig.officeHours` with today's row highlighted (`bg-forest/5` + `Today` chip), public-holiday note, and a contextual CTA: "Call now" → `tel:` when open, "Leave a message" → `/contact` when closed.
+  - Hydration-safe: a `mounted` state guards all dynamic content; the initial server render shows the "Checking…" placeholder pill (compact) or "—:—" time + "Loading current time…" (detailed). Verified via curl that the SSR HTML contains neither the status button (`aria-label="Office status: ..."`) nor the "Open now"/"Closed" status label — only "Checking…".
+  - Live updates: a 60-second `setInterval` re-computes `getSaNow(new Date())` after mount.
+- Integrated the compact variant into `src/components/site/footer.tsx` — added `<OfficeStatus variant="compact" />` directly below the contact details (after the address/phone/email/clock lines), in its own `mt-5` wrapper so the pill sits unobtrusively beneath the office-hours summary.
+- Integrated the detailed variant into `src/app/contact/page.tsx` — replaced the previous static "Office Hours" `InfoCard` (which only showed the table) with `<OfficeStatus variant="detailed" />` as a prominent card at the top of the contact-info column (right under the section heading). Removed the now-unused `Clock` icon import from that page since the widget ships its own.
+- Verified HTTP status: `GET /contact` → 200, `GET /` → 200.
+- Verified SSR hydration safety: curl of both pages returns 0 hits for `aria-label="Office status` and 0 hits for `Open now`, but exactly 1 hit for `Checking…` — confirming the initial server render shows the neutral state only.
+- Verified runtime via agent-browser on `/contact`: the detailed widget renders as a single element with text `"Closed\nPRETORIA · SAST (UTC+2)\n23:28\nThursday, 25 June 2026\n\nOpens tomorrow at 08:00\n\nMonday – Friday TODAY 08:00 – 17:00\nSaturday By appointment\nSunday & Public Holidays Closed\n\nClosed on South African public holidays.\n\nLeave a message"` — status correctly computed (after-hours Thursday → Closed → "Opens tomorrow at 08:00"), today's row highlighted, CTA is "Leave a message".
+- Verified compact pill on `/` homepage footer (after scrolling): single button with `aria-label="Office status: Closed. Opens tomorrow at 08:00"` and visible text "Closed".
+- Verified no runtime/console errors on either page (only the pre-existing Three.js deprecation warnings).
+- Ran `bun run lint` — clean (0 errors, 0 warnings).
+
+Stage Summary:
+- Real-time office hours status widget complete and integrated. Files produced/modified:
+  - `src/components/site/office-status.tsx` (new — ~370 lines)
+  - `src/components/site/footer.tsx` (modified — added import + `<OfficeStatus variant="compact" />` after contact details)
+  - `src/app/contact/page.tsx` (modified — added import, replaced static Office Hours InfoCard with `<OfficeStatus variant="detailed" />` at top of info column, removed unused `Clock` icon import)
+- The widget accurately reflects SA business hours (Mon–Fri 08:00–17:00 open, Sat by appointment, Sun/public holidays closed) using `Intl.DateTimeFormat` with `timeZone: 'Africa/Johannesburg'`, so it is correct regardless of the visitor's local timezone. Public holiday list covers 2024–2026 with observed-Monday entries and an annual-review code comment.
+- Hydration-safe: SSR renders only a "Checking…" placeholder; the dynamic status badge appears only after client mount. Live-updates every 60 seconds.
+- Respects reduced-motion (ping animation disabled when `prefers-reduced-motion`). Honours design system tokens (forest/brass/stone/charcoal, glass-panel, forest-glow, font-serif headings, tabular-nums time).
+- All verification checks pass: HTTP 200 on `/` and `/contact`, clean lint, no console errors, status button absent from SSR HTML, live status correct at the simulated current time.
+
+---
+Task ID: 7-b
+Agent: full-stack-developer (Comparison Tool)
+Task: Build interactive practice area comparison tool on /practice-areas hub
+
+Work Log:
+- Read prior worklog and the relevant source: `practiceAreas.ts` (5 areas, full data shape), `practice-areas/page.tsx` (section order), `reveal.tsx` (SubtleReveal / AnimatedSectionHeading / StaggerGroup primitives), `cta-button.tsx` (variant/size API), `globals.css` (brand tokens), and the `src/components/ui/` inventory.
+- Discovered that the contact form imports `toast` from `sonner` but the Sonner `<Toaster />` was never mounted in `layout.tsx` (only the shadcn `<Toaster />` was). To honour the spec's "use sonner toast" instruction and fix the pre-existing dead reference, added `import { Toaster as SonnerToaster } from "@/components/ui/sonner"` and rendered `<SonnerToaster position="bottom-right" />` alongside the existing shadcn Toaster in `src/app/layout.tsx`. Both toasters coexist (shadcn for `useToast` consumers, sonner for `toast()` consumers).
+- Built `src/components/site/practice-area-comparison.tsx` — a `"use client"` component:
+  - **State**: `selectedSlugs: string[]`, seeded with the first two practice areas so the comparison is never empty on load.
+  - **Selection chips**: row of 5 toggle buttons, one per area, showing the area icon (reused `iconMap` from practice-area-card) + `shortTitle` + a check glyph when active. Selected = `bg-forest text-ivory border-forest`; unselected = `bg-card border-border text-charcoal hover:border-forest/40`. `aria-pressed` + descriptive `aria-label` for screen readers. Max 3 selections enforced in the toggle handler — a 4th attempt fires a sonner toast "Compare up to 3 areas at a time" and leaves state unchanged. "Reset" ghost button (with `RotateCcw` icon) on the right clears all; disabled when nothing selected. A helper line "Compare up to 3 areas at a time · N selected" sits below the chips.
+  - **Comparison table**: CSS grid with `gridTemplateColumns: minmax(11rem,12rem) repeat(n, minmax(17.5rem,1fr))` applied inline so the 280px-min area columns scroll horizontally on mobile. Rendered as a flat list of grid children via `React.Fragment` per row (label cell + N area cells) so grid auto-placement lays them out row-by-row.
+  - **Rows** (in spec order): Practice area (header — icon in forest/8 square + serif title + brass tagline), Summary (area.summary, stone text), Who it's for (top 3 bullets + "+N more"), Common matters (top 3 titles as brass-dotted bullets), Our approach (numbered step + title only, compact), Typical FAQs (count + first question as italic teaser), Related insights (count + "View insights →" link to the first related insight slug, or "No insights linked yet"), and a footer row with a `CtaButton` (variant="ghost" size="sm" withArrow) "View full area →" per area column.
+  - **Sticky label column**: each label cell is `lg:sticky lg:left-0 lg:z-10 bg-ivory` with a subtle right-edge shadow so labels stay visible when scrolling horizontally on desktop; only enabled at the `lg:` breakpoint per spec. Header-row label cell styled as a brass uppercase eyebrow "Practice area".
+  - **Entrance animation**: each area cell is a `motion.div` with `whileInView` fade+rise; delay = `colIdx * 0.1` so columns cascade in left-to-right (equivalent to StaggerGroup column stagger but compatible with the row-major grid layout). Respects `useReducedMotion()` — renders a plain `div` with no animation when reduced motion is preferred.
+  - **Empty state**: when no areas selected, a centered dashed card with a `Layers` icon in a forest/8 square and the prompt "Select two or three practice areas above to compare them side by side."
+  - **Mobile scroll hint**: a right-edge `bg-gradient-to-l from-ivory` shadow (`lg:hidden`) signals horizontal scrollability.
+  - **Integrity**: surfaces only what is already in `practiceAreas.ts` — no fabricated outcomes, success rates, or comparative claims.
+- Integrated into `src/app/practice-areas/page.tsx`: imported `PracticeAreaComparison` and inserted `<PracticeAreaComparison />` between the practice area grid `</section>` and the `<section id="multidisciplinary">`. The component renders its own `<section className="bg-ivory py-20 md:py-28">` with `mx-auto max-w-7xl px-6 lg:px-8` container per spec.
+- Verified DOM order via agent-browser: comparison section sits at section index 3, immediately before the multidisciplinary section (index 4) and after the practice area grid.
+
+Verification:
+- `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/practice-areas` → **200**.
+- `bun run lint` → clean (0 errors, 0 warnings).
+- agent-browser interactive verification on http://localhost:3000/practice-areas:
+  - Section heading "Compare Practice Areas" present.
+  - 5 selection chips rendered; default selection = Employment + Competition (first 2 areas), table = 24 grid cells (8 rows × 3 columns: label + 2 areas).
+  - Clicked 3rd chip (Litigation & ADR) → table grew to 32 cells (8 rows × 4 columns); aria-pressed updated to 3 selected.
+  - Clicked 4th chip (Forensics) → selection stayed at 3, cell count stayed at 32 (max enforced). Sonner toaster mounted (no JS errors in console).
+  - 8 sticky label cells present (one per row); 3 "View full area" links present (one per selected column).
+  - All row types render real data: summary text, "Corporate employers" (who-for), "Unfair dismissal" (matters), "Initial Assessment" (approach), FAQ count, "View insights" link, "View full area" CTA.
+  - Reset button → table hidden, empty state (dashed border card) shown, 0 selected.
+  - Re-selected 1 area → table reappeared with 16 cells (8 rows × 2 columns: label + 1 area).
+  - Screenshots captured: desktop (1280×800, 98KB) and mobile (390×844, 88KB) in `/agent-ctx/`.
+  - No console errors or page errors throughout.
+- Dev log shows clean compiles and `GET /practice-areas 200`; no errors or warnings.
+
+Stage Summary:
+- New file: `src/components/site/practice-area-comparison.tsx` (interactive comparison tool — selection chips, sticky-column comparison table, empty state, reduced-motion aware, sonner toast on overflow).
+- Modified: `src/app/practice-areas/page.tsx` (import + insert `<PracticeAreaComparison />` between grid and multidisciplinary sections).
+- Modified: `src/app/layout.tsx` (mounted Sonner `<Toaster />` — fixes a pre-existing dead sonner import in contact-form.tsx as a side benefit).
+- All verification passed: HTTP 200, lint clean, interactive behaviour confirmed via agent-browser (chip toggling, 3-selection cap with toast, reset/empty state, single-column re-add, real data in every row, sticky label column, responsive horizontal scroll on mobile).
+- Integrity maintained: comparison surfaces only existing `practiceAreas.ts` content; no fabricated claims.
+
+---
+
+## Task ID: 7 — Styling Polish + 4 New Feature Builds (Cron Round 2)
+
+**Agent:** Main (Z.ai Code) + 4 parallel subagents
+**Task:** QA assessment, styling elevation, and four new feature builds
+
+### Project Status Assessment (Round 2)
+Started this round by reading the existing worklog and assessing project status. The site was stable: all 15 pages returning 200, lint clean, dev server healthy. Used agent-browser for QA testing — confirmed all routes rendering, no console errors, accessibility landmarks present, footer sticky at bottom, mobile menu working, 3D canvas rendering. Captured full-page screenshots and used VLM (vision model) to identify styling weaknesses.
+
+**Identified opportunities:**
+- Card hover states were minimal — needed depth, animated accents, lift-on-hover.
+- CTA buttons lacked micro-interaction polish (no lift, no animated arrow, no sheen sweep).
+- Trust row was visually plain — no dividers, weak hover.
+- Firm positioning stats were static — would benefit from count-up animation.
+- Hero section needed more life — animated underline draw, floating particles, animated scroll indicator.
+- Several Phase 2 features recommended in prior worklog remained unbuilt (sectors page, comparison tool, search/filter, office status widget).
+
+### Current Goals / Completed Modifications
+
+**Styling Polish (main agent):**
+
+1. **`cta-button.tsx`** — Complete rewrite with:
+   - Hover lift (`hover:-translate-y-0.5`) and depth shadows that intensify on hover.
+   - Animated arrow that translates right on hover (`group-hover/btn:translate-x-1`).
+   - Sheen sweep effect: a `via-white/15` gradient that translates across the button on hover (700ms ease-out).
+   - Active press state (`active:translate-y-0 active:scale-[0.98]`).
+   - Per-variant shadow colors (forest, charcoal, brass tinted).
+
+2. **`practice-area-card.tsx`** — Refined hover with:
+   - Brass top line that slides in from left on hover (`translate-x-[-100%] → translate-x-0`).
+   - Corner glow (blurred brass radial) that fades in.
+   - Icon scale + shadow ring expansion on hover.
+   - Card lift (`hover:-translate-y-1`) with deeper shadow.
+   - Animated underline on "Explore Practice Area" CTA (width 0 → full).
+   - ArrowUpRight rotates + scales + translates on hover.
+
+3. **`value-proposition.tsx`** — Added subtle vertical guide lines, corner glow, sliding brass line, animated number (bottom-right) that scales on hover, ring expansion on icon.
+
+4. **`trust-row.tsx`** — Added 3 vertical dividers between items (desktop), refined icon hover (scale + ring + color swap to forest/ivory), top brass sweep + bottom forest sweep borders.
+
+5. **`firm-positioning.tsx`** — Added count-up animation via new `CountUp` component, animated brass underline accent on "Trusted for clarity", top/bottom section dividers, ambient guide lines, hover lift + sliding brass line on stat cards.
+
+6. **`how-we-work.tsx`** — Animated connecting line that draws across on scroll (`width: 0% → 100%` over 1.6s), pulsing ring on hover for step circles, brass dot connector that appears on hover, top brass accent on the important-notice box.
+
+7. **`hero-section.tsx`** — Added:
+   - Floating particles (5 brass dots that drift up and fade, 11-15s loops, reduced-motion safe).
+   - Animated underline SVG that draws in (`pathLength: 0 → 1`) after headline appears.
+   - Animated scroll indicator (brass gradient that drops down `y: [-12, 40]` infinite loop).
+   - Pulsing badge dot (ping + relative) for the eyebrow tag.
+   - Backdrop blur on the eyebrow badge.
+
+8. **`team-card.tsx`** — Added subtle grid pattern overlay on portrait (opacity intensifies on hover), corner brass accent (horizontal + vertical lines that slide in), icon scale on hover, animated underline on "View Profile" CTA, hover lift + shadow.
+
+9. **`insight-card.tsx`** — Added image scale on hover (`group-hover:scale-105`), brass corner accent (horizontal + vertical), arrow circle that scales + rotates on hover, animated underline on "Read Insight" CTA, card lift + shadow.
+
+10. **NEW `count-up.tsx`** — Reusable `CountUp` component using framer-motion `animate()` + `useInView`. Triggers when scrolled into view. Supports `prefix`, `suffix`, `duration`, `delay`. Reduced-motion aware (renders final value immediately). Uses `tabular-nums` to prevent digit width shift. Lint-safe (uses `startedRef` guard + eslint-disable for the one intentional setState).
+
+11. **Fixed `siteConfig.ogImage`** — was pointing to `/og-image.png` (non-existent); now correctly points to `/og-image.svg` (the file that actually exists in `public/`).
+
+**New Features (parallel subagents):**
+
+**Task 7-a (Sectors We Serve page)** — `full-stack-developer` subagent:
+- New `src/data/sectors.ts` with 6 sectors (Corporate & Commercial, Public Sector & SOEs, Regulated Industries, Entrepreneurs & SMEs, Executives & Senior Professionals, Individuals in Disputes).
+- New `src/components/site/sector-card.tsx` mirroring practice-area-card styling.
+- New `src/app/sectors/page.tsx` with PageHero, BreadcrumbJsonLd, sectors grid, approach section (3 value cards), discreet disclaimer, CTASection.
+- Added "Sectors" to navbar (between Practice Areas and Insights).
+- Added `/sectors` to sitemap (monthly, priority 0.8).
+- All verified: 200 response, sitemap entry present, navbar link present, JSON-LD present, lint clean.
+
+**Task 7-b (Practice Area Comparison Tool)** — `full-stack-developer` subagent:
+- New `src/components/site/practice-area-comparison.tsx` — interactive client component with:
+  - 5 toggle chips (icon + shortTitle + check), default = first 2 selected, max 3 enforced via sonner toast.
+  - Comparison table with 8 rows: Practice area, Summary, Who it's for (top 3), Common matters (top 3), Our approach (numbered), Typical FAQs (count + teaser), Related insights (count + link), View full area CTA.
+  - Sticky label column on desktop (`lg:sticky lg:left-0`).
+  - Mobile horizontal scroll with right-edge gradient hint.
+  - Column cascade entrance animation (`delay = colIdx * 0.1`).
+  - Empty state with Layers icon prompt.
+  - Reset ghost button.
+- Inserted into `/practice-areas` between the practice area grid and the #multidisciplinary section.
+- Mounted Sonner `<Toaster />` in layout.tsx (was missing — also fixed a dead `toast` reference in contact-form.tsx).
+- Verified via agent-browser: 5 chips, default 2 selected (24 cells = 8×3), 3rd chip click → 32 cells (8×4), 4th chip click → capped at 3 (toast fires), reset → empty state.
+
+**Task 7-c (Insights Search + FAQ Search)** — `full-stack-developer` subagent:
+- New `src/components/site/insights-explorer.tsx` — client island with search input (Search icon + clear X button), category chips (All + unique categories, animated via framer-motion `layout`), "Showing N of M insights" counter, Clear filters link, AnimatePresence grid for card transitions, dashed empty state.
+- New `src/components/site/faq-search.tsx` — same input styling, filters by question+answer, renders results through existing `FAQAccordion`, highlights matched substrings via `<mark class="bg-brass/30">`, "Showing N of M questions" counter, empty state with Contact link.
+- Modified `faq-accordion.tsx` to accept `ReactNode` questions (backward compatible) so highlighted substrings pass through.
+- Replaced static grid on `/insights` with `<InsightsExplorer>`.
+- Replaced static FAQ accordion on `/fees-and-process` with `<FaqSearch>`.
+- Verified via agent-browser: typing `competition` filters to 1 of 4, category chip works, empty state on no match, FAQ search highlights matched terms.
+
+**Task 7-d (Office Hours Status Widget)** — `full-stack-developer` subagent:
+- New `src/components/site/office-status.tsx` — client component with `compact` and `detailed` variants.
+  - Computes SA time via `Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Johannesburg' })`.
+  - Status logic: Open (Mon-Fri 08:00-17:00) → emerald dot + ping halo; Saturday → brass dot + "By appointment"; Sunday/outside-hours/public-holiday → stone dot + "Closed".
+  - Hardcoded `saPublicHolidays` map for 2024-2026 (12 holidays each, including observed-Monday entries per SA Public Holidays Act 36 of 1994).
+  - 60-second interval re-computes status.
+  - Hydration-safe: SSR renders neutral "Checking…" placeholder; status badge only appears after mount.
+  - Reduced-motion aware (disables ping halo + fade-in).
+  - Compact: small pill in footer with tooltip showing next-change copy.
+  - Detailed: glass-panel card on /contact with live SA time (`font-serif text-4xl tabular-nums`), date, today's office-hours row highlighted, public-holiday note, contextual CTA ("Call now" if open, "Leave a message" if closed).
+- Added compact variant to footer (below contact details).
+- Replaced static office-hours InfoCard on `/contact` with detailed variant.
+- Verified via agent-browser: at 23:28 SA time (after hours), widget correctly shows "Closed · Opens tomorrow at 08:00" with "Leave a message" CTA. SSR HTML contains only "Checking…" placeholder (no hydration mismatch).
+
+### Verification Results
+
+**Routes — all 26 return 200:**
+```
+200  /                              200  /sectors
+200  /practice-areas                200  /practice-areas/employment-law
+200  /practice-areas/competition-law 200  /practice-areas/civil-litigation-adr
+200  /practice-areas/administrative-constitutional-law
+200  /practice-areas/forensic-investigations
+200  /about                         200  /team
+200  /team/thato-raymond-manala     200  /team/kgora-ledwaba
+200  /team/pfananani-munzhedzi
+200  /insights                      200  /insights/understanding-ccma-processes
+200  /insights/competition-law-compliance
+200  /insights/before-civil-litigation
+200  /insights/the-value-of-integrated-legal-financial-counsel
+200  /fees-and-process              200  /contact
+200  /privacy-notice                200  /paia-manual
+200  /terms-of-use                  200  /sitemap.xml
+200  /robots.txt
+```
+
+**Lint:** `bun run lint` passes cleanly (0 errors, 0 warnings).
+
+**agent-browser QA:**
+- Homepage: 1 h1, 1 canvas (3D), 10 sections, all interactive elements present.
+- Footer office-status widget hydrates correctly (shows "Closed" at 23:39 SA time, which is correct).
+- /contact: detailed office-status widget shows live SA time + status + today's hours highlighted.
+- /sectors: 6 sector cards, navbar link present, BreadcrumbJsonLd present.
+- /practice-areas: comparison tool with 5 chips, 8 sticky label cells, default 2 selections, max-3 enforcement with toast.
+- /insights: search input + 5 category chips, "Showing N of M" counter, filters work client-side.
+- /fees-and-process: FAQ search input present, 4 FAQ items render through existing FAQAccordion.
+
+**VLM (vision model) critique:**
+- "Refined hover states with subtle transitions" — confirmed.
+- "Firm positioning section uses engaging stats with clean typography and spacing" — confirmed.
+- "Trust row features polished dividers" — confirmed.
+- "Design is cohesive, with consistent spacing and professional branding" — confirmed.
+- "No obvious remaining issues" — confirmed.
+
+### Unresolved Issues / Risks / Next-Phase Recommendations
+
+**Low priority / future work:**
+1. **In-memory rate limiting** for newsletter/callback/contact APIs — should be migrated to Redis/Upstash for multi-instance production deployments (documented in code comments).
+2. **OG image is SVG** — most platforms now support SVG OG images, but for maximum compatibility a PNG version (1200×630) could be generated at build time.
+3. **Email provider integration** — newsletter/callback/contact APIs log only; production needs Resend/Mailchimp integration (integration points are commented in code).
+4. **PAIA Manual PDF** — `public/paia-manual.pdf` still needs to be uploaded by the firm (referenced from /paia-manual page).
+5. **Public holidays list** in `office-status.tsx` covers 2024-2026 only — code comment flags annual review needed for 2027+.
+6. **Three.js bundle size** — could be code-split more aggressively; the hero scene is already lazy-loaded with SSR off, but `three` core is large.
+7. **Sectors nav item** — currently 7 nav items (About, Team, Practice Areas, Sectors, Insights, Fees & Process, Contact); on smaller desktop viewports the navbar might feel crowded. Consider grouping Practice Areas + Sectors under a dropdown if needed.
+
+**Recommended next-phase focus:**
+1. **Performance audit** — run Lighthouse; identify LCP opportunities (hero image, 3D scene), audit JS bundle sizes, add `next/dynamic` for below-the-fold heavy components.
+2. **Page transitions** — add Framer Motion `AnimatePresence` route-level transitions for cinematic page-to-page feel.
+3. **Insights tag/filter by practice area** — currently only category filter; add a "Filter by practice area" chip row.
+4. **Sectors detail sub-pages** — if the firm wants per-sector dedicated pages with deeper content.
+5. **Team filter by practice area** — `/team` page could have a filter chip row linking attorneys to their primary practice area.
+6. **Cookie consent refinement** — add a "Cookies Policy" modal dialog with per-vendor toggles (currently only 3 bucket-level toggles).
+7. **A/B test the hero** — try alternative hero layouts (centered vs left-aligned, with/without 3D scene) and measure engagement.
+8. **Accessibility audit** — run axe-core or Lighthouse a11y; verify keyboard navigation through the new comparison tool and search filters.
+
+**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces. Sector experience disclaimer added ("sector experience does not constitute a guarantee of any particular outcome"). Office status widget accurately reflects SA business hours — no "Open 24/7" claims.
+

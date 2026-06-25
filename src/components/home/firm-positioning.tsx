@@ -3,13 +3,56 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { SubtleReveal } from "@/components/site/reveal";
 import { CtaButton } from "@/components/site/cta-button";
+import { CountUp } from "@/components/site/count-up";
+
+const stats = [
+  {
+    stat: 5,
+    suffix: "",
+    label: "Core practice areas",
+    sub: "Employment, competition, litigation, public law, forensics",
+  },
+  {
+    stat: 2,
+    suffix: "",
+    label: "Integrated disciplines",
+    sub: "Legal + financial/accounting perspective",
+  },
+  {
+    stat: 100,
+    suffix: "%",
+    label: "Majority black-owned",
+    sub: "Transformation-led positioning",
+  },
+  {
+    stat: 1,
+    suffix: "",
+    label: "Coordinated team",
+    sub: "Single mandate, integrated advice",
+  },
+];
 
 export function FirmPositioning() {
   const reduce = useReducedMotion();
 
   return (
     <section className="relative py-20 md:py-32 bg-ivory overflow-hidden">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      {/* Ambient architectural guide lines */}
+      <svg
+        className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none"
+        preserveAspectRatio="none"
+        viewBox="0 0 1200 800"
+        fill="none"
+        aria-hidden="true"
+      >
+        <line x1="100" y1="0" x2="100" y2="800" stroke="#1C1B19" strokeWidth="1" />
+        <line x1="1100" y1="0" x2="1100" y2="800" stroke="#1C1B19" strokeWidth="1" />
+      </svg>
+
+      {/* Top section divider — brass sweep */}
+      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brass/20 to-transparent" />
+
+      <div className="mx-auto max-w-7xl px-6 lg:px-8 relative">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           {/* Left: editorial statement */}
           <div className="lg:col-span-7">
@@ -21,7 +64,24 @@ export function FirmPositioning() {
             <SubtleReveal delay={0.08}>
               <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-charcoal text-balance">
                 Built for complexity.{" "}
-                <span className="text-forest">Trusted for clarity.</span>
+                <span className="relative inline-block text-forest">
+                  Trusted for clarity.
+                  <svg
+                    className="absolute -bottom-2 left-0 w-full"
+                    height="10"
+                    viewBox="0 0 200 10"
+                    fill="none"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M0 5 Q50 1 100 5 T200 5"
+                      stroke="#A88A57"
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                  </svg>
+                </span>
               </h2>
             </SubtleReveal>
 
@@ -70,27 +130,31 @@ export function FirmPositioning() {
             </div>
           </div>
 
-          {/* Right: stat panels */}
+          {/* Right: stat panels — staggered with count-up */}
           <div className="lg:col-span-5">
             <div className="grid grid-cols-2 gap-4">
-              {[
-                { stat: "5", label: "Core practice areas", sub: "Employment, competition, litigation, public law, forensics" },
-                { stat: "2", label: "Integrated disciplines", sub: "Legal + financial/accounting perspective" },
-                { stat: "100%", label: "Majority black-owned", sub: "Transformation-led positioning" },
-                { stat: "1", label: "Coordinated team", sub: "Single mandate, integrated advice" },
-              ].map((item, i) => (
+              {stats.map((item, i) => (
                 <motion.div
                   key={item.label}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.6, delay: 0.15 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className={`p-6 rounded-2xl border border-border bg-card ${
+                  className={`group relative p-6 rounded-2xl border border-border bg-card transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.2)] hover:-translate-y-1 ${
                     i % 2 === 1 ? "mt-8" : ""
                   }`}
                 >
-                  <div className="font-serif text-4xl md:text-5xl font-semibold text-forest mb-2">
-                    {item.stat}
+                  {/* Brass corner accent on hover */}
+                  <div className="absolute top-0 left-0 right-0 h-px overflow-hidden rounded-t-2xl">
+                    <div className="absolute inset-0 brass-line translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-700 ease-out" />
+                  </div>
+
+                  <div className="font-serif text-4xl md:text-5xl font-semibold text-forest mb-2 transition-transform duration-500 group-hover:scale-105 origin-left">
+                    <CountUp
+                      value={item.stat}
+                      suffix={item.suffix}
+                      delay={0.2 + i * 0.1}
+                    />
                   </div>
                   <div className="text-sm font-medium text-charcoal mb-1">
                     {item.label}
@@ -104,6 +168,9 @@ export function FirmPositioning() {
           </div>
         </div>
       </div>
+
+      {/* Bottom section divider */}
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-border/50 to-transparent" />
     </section>
   );
 }

@@ -27,8 +27,20 @@ const values = [
 
 export function ValueProposition() {
   return (
-    <section className="py-20 md:py-28 bg-ivory">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="py-20 md:py-28 bg-ivory relative overflow-hidden">
+      {/* Subtle vertical guides */}
+      <svg
+        className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none"
+        preserveAspectRatio="none"
+        viewBox="0 0 1200 800"
+        fill="none"
+        aria-hidden="true"
+      >
+        <line x1="400" y1="0" x2="400" y2="800" stroke="#1C1B19" strokeWidth="1" />
+        <line x1="800" y1="0" x2="800" y2="800" stroke="#1C1B19" strokeWidth="1" />
+      </svg>
+
+      <div className="mx-auto max-w-7xl px-6 lg:px-8 relative">
         <AnimatedSectionHeading
           eyebrow="Why Manala & Co"
           title="Legal precision. Commercial understanding. Practical strategy."
@@ -45,18 +57,27 @@ export function ValueProposition() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.6, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative p-8 rounded-2xl border border-border bg-card overflow-hidden transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.2)]"
+              className="group relative p-8 rounded-2xl border border-border bg-card overflow-hidden transition-all duration-500 hover:border-forest/40 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.22)] hover:-translate-y-1"
             >
               {/* Hover gradient */}
-              <div className="absolute inset-0 bg-gradient-to-br from-forest/[0.04] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              {/* Top brass line */}
-              <div className="absolute top-0 left-0 right-0 h-px brass-line opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-br from-forest/[0.04] via-transparent to-brass/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              {/* Top brass line — slides in */}
+              <div className="absolute top-0 left-0 right-0 h-px overflow-hidden">
+                <div className="absolute inset-0 brass-line translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-700 ease-out" />
+              </div>
+
+              {/* Corner glow */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -top-10 -right-10 h-20 w-20 rounded-full bg-brass/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+              />
 
               <div className="relative">
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-forest/8 text-forest mb-6 transition-all duration-500 group-hover:bg-forest group-hover:text-ivory group-hover:scale-105">
+                <div className="relative flex h-14 w-14 items-center justify-center rounded-xl bg-forest/8 text-forest mb-6 transition-all duration-500 group-hover:bg-forest group-hover:text-ivory group-hover:scale-110 group-hover:shadow-[0_8px_20px_-6px_rgba(42,58,46,0.4)]">
                   <value.icon className="h-6 w-6" strokeWidth={1.5} />
+                  <span className="absolute inset-0 rounded-xl border border-forest/20 opacity-0 group-hover:opacity-100 group-hover:scale-125 transition-all duration-500" />
                 </div>
-                <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal mb-3 leading-tight">
+                <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal mb-3 leading-tight transition-colors duration-300 group-hover:text-forest">
                   {value.title}
                 </h3>
                 <p className="text-sm md:text-base text-stone leading-relaxed">
@@ -64,8 +85,8 @@ export function ValueProposition() {
                 </p>
               </div>
 
-              {/* Number */}
-              <span className="absolute bottom-6 right-6 font-serif text-5xl font-semibold text-forest/5 group-hover:text-forest/10 transition-colors">
+              {/* Number — bottom right, animated */}
+              <span className="absolute bottom-6 right-6 font-serif text-5xl font-semibold text-forest/[0.06] transition-all duration-500 group-hover:text-forest/15 group-hover:scale-110 origin-bottom-right">
                 {String(i + 1).padStart(2, "0")}
               </span>
             </motion.div>

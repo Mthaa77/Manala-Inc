@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/site/page-hero";
 import { PracticeAreaCard } from "@/components/site/practice-area-card";
+import { PracticeAreaComparison } from "@/components/site/practice-area-comparison";
 import { CTASection } from "@/components/site/cta-section";
 import { CtaButton } from "@/components/site/cta-button";
 import {
@@ -107,6 +108,9 @@ export default function PracticeAreasPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive comparison tool */}
+      <PracticeAreaComparison />
 
       {/* Multidisciplinary approach — value props */}
       <section

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
+import { Toaster as SonnerToaster } from "@/components/ui/sonner";
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { CookieConsentBanner } from "@/components/site/cookie-consent";
@@ -111,6 +112,7 @@ export default function RootLayout({
         <CallBackModal />
         <CookieConsentBanner />
         <Toaster />
+        <SonnerToaster position="bottom-right" />
       </body>
     </html>
   );

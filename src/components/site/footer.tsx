@@ -4,6 +4,7 @@ import { siteConfig } from "@/data/siteConfig";
 import { practiceAreas } from "@/data/practiceAreas";
 import { LegalNoticeBlock } from "./legal-notice-block";
 import { NewsletterSignup } from "./newsletter-signup";
+import { OfficeStatus } from "./office-status";
 
 export function Footer() {
   return (
@@ -166,6 +167,10 @@ export function Footer() {
                 </span>
               </li>
             </ul>
+            {/* Live office status pill */}
+            <div className="mt-5">
+              <OfficeStatus variant="compact" />
+            </div>
           </div>
         </div>
 
