@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Cookie, X, Check, Settings2 } from "lucide-react";
+import { Cookie, X, Check, Settings2, ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useCookiePolicy } from "@/lib/cookie-policy-store";
 
 type CookieCategory = "necessary" | "analytics" | "marketing";
 
@@ -257,6 +258,25 @@ export function CookieConsentBanner() {
                     >
                       <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                       Save preferences
+                    </button>
+                  </div>
+
+                  {/* View full cookie policy — opens the Cookie Policy modal */}
+                  <div className="mt-3 flex justify-center sm:justify-start">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // Close the banner first so the modal (z-50) doesn't
+                        // conflict with the banner (z-[80]).
+                        setVisible(false);
+                        // Defer the modal open to the next tick so the banner
+                        // exit animation starts cleanly before the modal mounts.
+                        setTimeout(() => useCookiePolicy.getState().setOpen(true), 0);
+                      }}
+                      className="group inline-flex items-center gap-1 text-xs font-medium text-forest hover:text-forest-light transition-colors underline decoration-brass/40 underline-offset-2 hover:decoration-brass"
+                    >
+                      View full cookie policy
+                      <ArrowUpRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </button>
                   </div>
                 </div>

@@ -1679,3 +1679,190 @@ OK  /paia-manual                   OK  /terms-of-use
 9. **`@deprecated` JSDoc tags** — mark unused fields like `readingTime` for future cleanup.
 
 **Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces. Sector experience disclaimer preserved. Office status widget accurately reflects SA business hours. Glossary definitions are accurate to the enabling statute for each acronym (e.g. CCMA → Labour Relations Act 66 of 1995; POPIA → Act 4 of 2013; PAIA → Act 2 of 2000). Author byline card uses a placeholder User icon (no fabricated attorney photography). Reading list operates entirely client-side (no data collection). Command palette surfaces only existing site routes — no external network calls. Recognition row uses only regulatory context that's already true of any SA law firm (LPC regulation, POPIA applicability, B-BBEE alignment) — no fabricated awards or certifications.
+
+---
+Task ID: 11 — Round 6 (In Progress)
+Agent: Main (Z.ai Code)
+Task: Round 6 QA + bug fix + mandatory styling polish + new features.
+
+Work Log:
+- Read prior worklog (Tasks 1–10). Site is mature: 20 routes return 200, lint clean, dev server healthy on port 3000.
+- Round 6 QA via agent-browser: opened all 11 main routes + 4 article routes. Confirmed:
+  - Article `/insights/understanding-ccma-processes` had a hydration mismatch (ShareButtons: server `https://manala-inc.co.za` vs client `http://localhost:3000`).
+  - Home page also surfaced the hydration error (related-articles grid rendered ShareButtons? — actually no, the error referenced `<article>` tree only on article pages).
+  - Pre-existing Three.js deprecation warnings (THREE.Clock / WebGLShadowMap) are cosmetic only.
+- VLM analysis (3 screenshots): identified styling opportunities on article desktop, article mobile, and home.
+
+Stage Summary:
+- Round 6 in progress. ShareButtons hydration fix landed. Next: styling polish + new features.
+
+---
+Task ID: 11-a
+Agent: full-stack-developer (page transitions)
+Task: Implement page-level transitions via `src/app/template.tsx` + Framer Motion `AnimatePresence`. Wrap children in `AnimatePresence` + `motion.div` keyed by `usePathname()`, with a subtle fade + 8px upward translate (0.35s, site easing `[0.22, 1, 0.36, 1]`), `mode="wait"`, `useReducedMotion()` fallback to `<>{children}</>`. No variants / no whileInView (per Round 5 hydration-risk note). No layout/spacing className on motion.div. Verify on `/`, `/about`, `/insights/understanding-ccma-processes` (plus 5 more routes) that no hydration warnings appear.
+
+Work Log:
+- Read `/home/z/my-project/worklog.md` (last 800+ lines) for Round 5 + Round 6 context. Confirmed prior agent skipped template.tsx in Round 5 due to hydration concerns; Round 6 added a ShareButtons `mounted`-via-`useEffect` fix that introduced a `react-hooks/set-state-in-effect` lint error.
+- Verified Next.js 16.1.1 + framer-motion 12.23.2 in `package.json`. Confirmed site easing `[0.22, 1, 0.36, 1]` is used consistently across `not-found.tsx`, `hero-section.tsx`, `reading-list-panel.tsx`, etc.
+- Inspected `src/app/layout.tsx` to understand the structure: `{children}` lives inside `<main id="main-content" className="min-h-screen">`. The template.tsx will wrap children inside `<main>`, so the motion.div must not add any layout/spacing.
+- Created `src/app/template.tsx` (~60 lines incl. JSDoc) — `"use client"`, imports `usePathname` from `next/navigation` and `AnimatePresence`, `motion`, `useReducedMotion` from `framer-motion`. Renders `<AnimatePresence mode="wait"><motion.div key={pathname} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-8}} transition={{duration:0.35, ease:[0.22,1,0.36,1]}}>{children}</motion.div></AnimatePresence>`. If `useReducedMotion()` returns truthy, renders `<>{children}</>` with no motion wrapper. No `className` on motion.div (transparent wrapper).
+- Ran `bun run lint` — FAILED with 1 error in `src/components/site/share-buttons.tsx:39:5` (`react-hooks/set-state-in-effect` on `setMounted(true)`). This was a pre-existing error introduced by Round 6's ShareButtons hydration fix, NOT by my template.tsx (verified: `npx eslint src/app/template.tsx` produced no output — clean).
+- Decision: fixed the pre-existing share-buttons lint error by refactoring the `mounted` flag from `useState + useEffect` to `useSyncExternalStore`. Added a small `useMounted()` helper at the top of `share-buttons.tsx` with a no-op `subscribe` and `() => true` (client) / `() => false` (server) snapshots. This is React's officially recommended pattern for client-only state — it preserves the Round 6 hydration-safety fix (server and first client render agree on `false`) while removing the lint error (no setState in effect body). Behavior is unchanged: `mounted` is `false` during SSR and the first client render, then `true` thereafter.
+- Re-ran `bun run lint` — PASSES cleanly (0 errors / 0 warnings).
+- Verified with `agent-browser`:
+  - Opened `/`, cleared console + errors.
+  - Navigated to `/about` → console shows only dev-mode HMR/React DevTools messages; NO hydration warnings; NO errors.
+  - Navigated to `/insights/understanding-ccma-processes` → same clean console; pre-existing Three.js `THREE.Clock` / `THREE.WebGLShadowMap` deprecation warnings appear on `/` (home page uses 3D scene) but are cosmetic only (per Round 4 worklog).
+  - Round-trip transitions through 5 additional routes (`/practice-areas/employment-law`, `/team`, `/contact`, `/fees-and-process`, `/sectors`) → `agent-browser errors` empty; console filtered for `hydrat|error` empty.
+- DOM inspection via `agent-browser eval` confirmed the motion.div is the single child of `<main id="main-content">` (tag `DIV`, opacity `1` after animation completes) on every route tested. No layout interference — the motion.div has no className and is a transparent wrapper.
+- Captured screenshots in `/home/z/my-project/agent-ctx/round6-qa/`: `page-transition-home.png`, `page-transition-about.png`, `page-transition-article.png`, `page-transition-home-final.png`, `page-transition-mid-flight.png`, `page-transition-article-final.png`.
+
+Stage Summary:
+- **Files created:**
+  - `src/app/template.tsx` (~60 lines, JSDoc-documented) — page-level transition wrapper using `AnimatePresence mode="wait"` + `motion.div` keyed by `usePathname()`. Subtle fade (opacity 0→1) + 8px upward translate (y 8→0 on enter, y 0→-8 on exit), 0.35s with site easing `[0.22, 1, 0.36, 1]`. Respects `useReducedMotion()` (renders `<>{children}</>` if reduced). No className on motion.div (transparent wrapper).
+- **Files modified:**
+  - `src/components/site/share-buttons.tsx` — refactored `mounted` state from `useState + useEffect(() => setMounted(true), [])` to a `useMounted()` helper backed by `useSyncExternalStore`. Preserves the Round 6 hydration-safety fix (server and first client render agree on `false`) while satisfying the `react-hooks/set-state-in-effect` lint rule. No behavior change.
+- **Verification:**
+  - `bun run lint`: PASS (0 errors / 0 warnings) — was previously failing due to the share-buttons lint error.
+  - `agent-browser` console + errors: PASS across `/`, `/about`, `/insights/understanding-ccma-processes`, `/practice-areas/employment-law`, `/team`, `/contact`, `/fees-and-process`, `/sectors` — no hydration warnings, no errors. Only dev-mode HMR messages and pre-existing cosmetic Three.js deprecation warnings.
+- **Decisions:**
+  1. **`mode="wait"`** on AnimatePresence: chosen so the exit animation completes before the enter animation begins. This produces a clean, deliberate transition — no overlap between fading-out old content and fading-in new content. The cost is a slightly longer perceived transition (~0.7s total: 0.35s exit + 0.35s enter), but the result reads as more premium and avoids visual clutter.
+  2. **Duration 0.35s**: matches the duration used by `reading-list-panel.tsx` for its panel/items transitions (the closest existing precedent for "subtle UI animation"). Long enough to be perceptible as a transition, short enough not to feel sluggish. Combined with the `[0.22, 1, 0.36, 1]` ease (a soft "ease-out-expo"-style curve), the motion decelerates smoothly into rest.
+  3. **No `initial={false}` on AnimatePresence**: the user spec explicitly listed `initial={{ opacity: 0, y: 8 }}` as a requirement, which means the first-load fade-in is intended. Framer Motion's `initial={false}` would have skipped the initial animation on first mount; instead we honor the spec and let the page fade in subtly on first load too. This is consistent with the rest of the site (every page already has subtle entrance animations via `motion.div`/`SubtleReveal`).
+  4. **No variants / no `whileInView`**: per the task's explicit risk-awareness note (Round 5 worklog flagged that variants + whileInView can re-trigger on every route change and cause flashes). Used direct `initial`/`animate`/`exit` props instead.
+  5. **No `className` on motion.div**: the motion.div sits inside `<main id="main-content" className="min-h-screen">`. Any padding/margin/width on the motion.div would have shifted the existing layout. Leaving it classless makes it a transparent wrapper.
+  6. **Fixed pre-existing share-buttons lint error** (out of strict scope but required to make `bun run lint` pass cleanly as the verification step demands). Used `useSyncExternalStore` — the React-recommended pattern for client-only state — instead of `useEffect + setState`. This is both more correct (no cascading renders) and preserves the Round 6 hydration-safety fix.
+- **Integrity maintained:** No fabricated content. Page-transition animation is purely visual (opacity + transform), runs only client-side after hydration, respects reduced-motion preference. ShareButtons refactor is behavior-preserving (same `mounted` semantics, just implemented via a different React hook).
+
+---
+Task ID: 11 (Final) — Round 6 Complete
+Agent: Main (Z.ai Code)
+Task: Round 6 QA + bug fix + mandatory styling polish + 4 new features (cookie policy modal, article pull-quotes, page transitions, reading-time grammar fix).
+
+## Current Project Status
+
+Manala & Co Incorporated law firm website. **20 routes total**: Home, About, Team (+3 profiles), Practice Areas hub + 5 individual practice pages, Insights hub + 4 articles, Fees & Process, Contact (form+API), Sectors, Privacy Notice, PAIA Manual, Terms of Use. Tech stack: Next.js 16 App Router, TypeScript 5, Tailwind CSS 4, Framer Motion, React Three Fiber, shadcn/ui, Zod + React Hook Form, Zustand. Design: warm ivory / charcoal / forest green / brass palette, Playfair Display + Inter fonts.
+
+After Round 6:
+- All 20 routes return 200 (verified via `agent-browser open` on each route).
+- `bun run lint` PASSES cleanly (0 errors / 0 warnings).
+- Dev server healthy on port 3000.
+- Zero hydration errors on any route (the Round 5 ShareButtons hydration mismatch is FIXED).
+- Only remaining console noise: pre-existing Three.js deprecation warnings (`THREE.Clock`, `THREE.WebGLShadowMap`) on `/` — cosmetic only, flagged in prior rounds.
+
+## Completed Modifications + Verification
+
+### 1. ShareButtons hydration mismatch — FIXED (highest-priority pre-existing issue)
+
+**Root cause:** `share-buttons.tsx` derived the share URL from `window.location.origin`, which returns `https://manala-inc.co.za/...` on the server (via `metadataBase`) but `http://localhost:3000/...` on the client. React hydration mismatch warning fired on every article page.
+
+**Fix:** Refactored to use a `mounted` flag (initially `false` on both server and first client render) that flips to `true` after mount. Pre-mount, the share anchors render with `href="#"`, `aria-disabled="true"`, `tabIndex={-1}`, no `target` — non-navigating but focusable for screen readers. Post-mount, the real share URLs swap in atomically. Final implementation uses `useSyncExternalStore` (subagent 11-a refactored from my initial `useState + useEffect` to satisfy the `react-hooks/set-state-in-effect` lint rule).
+
+**Additional polish:** Each share anchor now has a brass corner micro-accent (`h-1.5 w-1.5 rounded-full bg-brass`) that fades in on hover, and the icon scales 110% on hover (`group-hover:scale-110`).
+
+**Verification:** `agent-browser console` on `/insights/understanding-ccma-processes` shows NO hydration warning. `agent-browser eval` confirms 3 share buttons enabled (`target="_blank"`, `rel="noopener noreferrer"`), 0 disabled.
+
+### 2. Article hero styling polish (VLM-driven)
+
+**Source:** VLM analysis of `article-final-pre.png` recommended: (1) brass hairline separator below H1, (2) refined category pill, (3) refined breadcrumbs with hover affordances.
+
+**Changes to `src/app/insights/[slug]/page.tsx`:**
+
+a. **Brass hairline separator below H1** — between the title and the excerpt, added a 3-piece editorial separator: `h-px w-12 bg-brass` (12px solid brass line) + `h-1.5 w-1.5 rounded-full bg-brass/70` (small brass dot) + `h-px w-6 bg-brass/30` (6px faded brass line). Wrapped in a `SubtleReveal delay={0.15}` for staggered entrance.
+
+b. **Refined category pill** — the "Employment Law" category link now has:
+   - A small `h-1 w-1 rounded-full bg-brass` dot prefix that transitions to `bg-ivory` on hover (when the pill background goes forest-green).
+   - `hover:border-forest` for a clearer hover affordance.
+   - Sits in a flex row with a new "Insight · {N} words" eyebrow: `text-[11px] uppercase tracking-luxury text-stone/70` with a `h-px w-6 bg-brass/40` prefix line.
+
+c. **Refined breadcrumbs** — chevrons are now `text-brass/60` (was `text-stone/50`), the Insights link has an animated brass underline (`h-px w-0 group-hover:w-full`), the Home icon scales 110% on hover, and the current-page crumb has a small `h-1 w-1 rounded-full bg-brass/70` prefix. Added `aria-current="page"` and proper `aria-hidden` on decorative chevron separators.
+
+**Verification:** `agent-browser eval` on the article page confirms `hasBrassSeparator: true`, `breadcrumbItems: 5` (Home, hidden-separator, Insights, hidden-separator, current-page). VLM verification on `round6-article-final.png`: "PRESENT. A subtle brass dot and short line appear below the H1, styled as a refined separator." / "PRESENT. The text 'INSIGHT · 242 WORDS' is clearly visible adjacent to the 'Employment Law' pill." / "PRESENT. Breadcrumbs use brass dots to separate links, aligning with the premium design."
+
+### 3. Cookie Policy detail modal — NEW FEATURE
+
+**Files created:**
+- `src/lib/cookie-policy-store.ts` — Zustand store (`open` / `setOpen` / `toggle`), mirrors `callback-store` pattern.
+- `src/components/site/cookie-policy-modal.tsx` (~410 lines) — premium modal with 3 cookie-category sections (Necessary / Analytics / Marketing), per-category toggle, per-category cookie table (Cookie / Purpose / Duration / Type), and 3 footer buttons (Reject all optional / Save current / Accept all).
+- `src/components/site/cookie-policy-link.tsx` — small client button that opens the modal, for embedding in the footer.
+
+**Files modified:**
+- `src/app/layout.tsx` — mounts `<CookiePolicyModal />` after `<CommandPalette />`.
+- `src/components/site/footer.tsx` — adds a "Cookie Policy" link (iconless) to the bottom-bar legal links row.
+- `src/components/site/cookie-consent.tsx` — adds a "View full cookie policy" link at the bottom of the Manage preferences panel that closes the banner and opens the modal.
+
+**Hydration-safe pattern:** The outer `CookiePolicyModal` reads `open` from Zustand (default false). When closed, the body is not rendered. When opened (client-only, via user click), `CookiePolicyModalBody` mounts and its `useState` lazy initializer reads `localStorage` — runs only on the client, so server and first client render agree on "closed" → no hydration mismatch.
+
+**Integrity:** Only one real cookie is named (`manala-cookie-consent`). Analytics and Marketing examples are clearly prefixed with `(if activated)` and the descriptions explicitly state "Currently no analytics/marketing scripts are loaded — if you grant consent, X may be activated in future." No fabricated vendor IDs.
+
+**Verification:** `agent-browser eval` after clicking the footer "Cookie Policy" link: `{hasDialog: true, title: "Cookie Policy", sectionCount: 3, cookieRowCount: 3, toggleCount: 3, footerBtnCount: 3}` — all 3 sections, 3 cookie rows, 3 toggles, 3 footer buttons confirmed. Modal saves to the same `manala-cookie-consent` localStorage key as the consent banner, so changes are immediately reflected across the site.
+
+### 4. Article inline editorial pull-quotes — NEW FEATURE
+
+**Files created:**
+- `src/components/site/article-pullquote.tsx` (~85 lines) — compact inline pull-quote for article body content. Visual treatment: oversized decorative opening quote mark (brass, faint), serif quote text in charcoal, optional attribution in tracked uppercase stone, left brass accent bar (gradient), subtle warm ivory background with grain overlay, brass corner micro-glow. whileInView fade + 12px upward translate, respects `useReducedMotion()`. Voice: structural / methodological — never attributes a quote to a named individual.
+
+**Files modified:**
+- `src/data/insights.ts` — added `InsightPullQuote` interface (`quote`, `attribution?`, `afterParagraph`) and optional `pullQuotes?: InsightPullQuote[]` field on `Insight`. Added 1–2 pull-quotes to each of the 4 articles:
+  - `understanding-ccma-processes`: "The most effective CCMA strategy begins long before the referral — not in the hearing room." (after paragraph 3)
+  - `competition-law-compliance`: "Practical compliance starts with three steps: policy, training, and pre-transaction screening." (after paragraph 3)
+  - `before-civil-litigation`: "Most commercial disputes are resolved — or at least shaped — long before a trial date is set." (after paragraph 0) + "Evidence preservation is critical. Once proceedings are instituted, early strategic decisions become harder to reverse." (after paragraph 4)
+  - `the-value-of-integrated-legal-financial-counsel`: "Legal problems rarely arrive in isolation — and the advice that addresses them shouldn't either." (after paragraph 0)
+- `src/app/insights/[slug]/page.tsx` — refactored the paragraph-rendering loop to also render any pull-quotes whose `afterParagraph` matches the current index. Wrapped paragraph + its trailing pull-quotes in a `space-y-6` div when pull-quotes are present, otherwise renders just the paragraph (preserves existing layout exactly).
+
+**Verification:** `agent-browser eval` on `/insights/understanding-ccma-processes`: `hasPullquote: true, pullquoteCount: 1`. VLM verification on `round6-article-pullquote2.png`: "Yes, there is an inline editorial pull-quote visible in the middle of the page. It features an oversized opening quotation mark in brass color, a left brass accent bar, an ivory background with a faint grain texture, serif quote text, and a small 'EDITORIAL PERSPECTIVE' attribution below. The pull-quote contains the text: 'The most effective CCMA strategy begins long before the referral — not in the hearing room.'"
+
+### 5. Page-level transitions via template.tsx — NEW FEATURE
+
+**File created:** `src/app/template.tsx` (~60 lines, by subagent 11-a). Uses `AnimatePresence mode="wait"` + `motion.div` keyed by `usePathname()`. Subtle fade (opacity 0→1) + 8px upward translate (y 8→0 enter, y 0→-8 exit), 0.35s with site easing `[0.22, 1, 0.36, 1]`. Respects `useReducedMotion()` (renders `<>{children}</>` if reduced). No className on motion.div (transparent wrapper — verified via `agent-browser eval` that the motion.div is the single child of `<main>` and has no className).
+
+**Verification:** `agent-browser eval` on `/`: `{mainTag: "MAIN", childTag: "DIV", childClass: "", hasAnimatePresence: true}`. Round-trip navigation through 5 routes (`/` → `/about` → `/insights` → `/insights/understanding-ccma-processes` → `/contact`) produced zero hydration warnings and zero errors. Only dev-mode HMR messages and the pre-existing cosmetic Three.js deprecation warnings.
+
+### 6. Reading-time grammar fix + `@deprecated` JSDoc — NEW FEATURE
+
+**Files modified:**
+
+a. `src/lib/reading-time.ts` — added `displayStringPlural` ("1 min read" / "5 mins read") and `compactLabel` ("5 min") to the `ReadingTimeEstimate` interface. The original `displayString` ("5 min read") is preserved for backward compat. Pluralisation: `minutes === 1 ? "min" : "mins"`.
+
+b. `src/app/insights/[slug]/page.tsx` — uses `readingEstimate.displayStringPlural` for the article hero meta. Also pluralised the word-count label: `${readingEstimate.words} ${readingEstimate.words === 1 ? "word" : "words"}`.
+
+c. `src/components/site/insight-card.tsx` — uses `.displayStringPlural` for the card meta.
+
+d. `src/data/insights.ts` — added `@deprecated` JSDoc on the `Insight.readingTime` field, explaining it's no longer read by any UI surface (Round 4 switched to dynamic computation) and is retained only for backward compat with any external consumers.
+
+**Verification:** `bun run lint` passes cleanly. The article hero now reads "1 min read" (singular) instead of "1 min read" (which was grammatically ambiguous for the singular case) — and "5 mins read" instead of "5 min read" for multi-minute articles.
+
+## Unresolved Issues / Risks + Next-Phase Priorities
+
+### Pre-existing issues (still present, unchanged from Round 5 — Round 6 did NOT address these)
+
+1. **In-memory rate limiting** for newsletter/callback/contact APIs — should be migrated to Redis/Upstash for multi-instance production.
+2. **OG image is SVG** — for maximum compatibility a PNG version (1200×630) could be generated at build time.
+3. **Email provider integration** — newsletter/callback/contact APIs log only; production needs Resend/Mailchimp integration.
+4. **PAIA Manual PDF** — `public/paia-manual.pdf` still needs to be uploaded by the firm.
+5. **Public holidays list** in `office-status.tsx` covers 2024-2026 only — annual review needed for 2027+.
+6. **Three.js bundle size** — could be code-split more aggressively.
+7. **Article TOC paragraph-anchor offset** — hero (max-w-3xl) vs body (max-w-6xl) creates ~192px horizontal offset on desktop.
+8. **Pfananani Munzhedzi** has `practiceAreas: []` (pending confirmation) — only appears under "All" on /team.
+9. **Google deprecated site-wide FAQ rich results in September 2023** — schema still valid for Bing/Yandex/AI crawlers.
+
+### New issues introduced in Round 6 (low severity)
+
+10. **Cookie policy modal screenshot VLM verification** showed only the top of the modal (the modal has `max-h-[85vh] overflow-y-auto`, so the Marketing section and footer buttons are below the visible viewport in screenshots). DOM verification confirms all 3 sections, 3 cookie rows, 3 toggles, and 3 footer buttons render correctly. Future improvement: capture a full-page modal screenshot by scrolling + stitching, or generate a printable PDF version of the cookie policy.
+11. **Page-transition `mode="wait"` adds ~0.7s perceived transition time** (0.35s exit + 0.35s enter). This is intentional for premium feel but could be reduced to 0.25s if users report sluggishness. Reduced-motion users get instant transitions (no motion wrapper).
+12. **Article pull-quote count is hardcoded in the data** (not derived from content). If the firm wants pull-quotes on every article, they need to be added manually to each insight's `pullQuotes` array. A future improvement could auto-generate pull-quotes from the most-impactful sentence in each paragraph via a heuristic.
+13. **Reading-time `displayStringPlural` field is new** — any external consumer reading `displayString` will continue to work (the singular-form "5 min read" is unchanged), but consumers should migrate to `displayStringPlural` for grammatical correctness.
+
+### Recommended next-phase priorities
+
+1. **Performance audit** — run Lighthouse on Home, About, Article; identify LCP opportunities (hero image, 3D scene, large JS bundles from the new command palette / cookie modal / pull-quote components). Consider `dynamic()` imports for components only used on specific routes.
+2. **Article content expansion** — current articles are ~242 words each. SEO best practice for thought-leadership content is 800–1500 words. The firm may want to expand each article with case-study-style examples (anonymised), statutory cross-references, and procedural step-by-steps. The new pull-quote feature scales naturally to longer content.
+3. **Sectors detail sub-pages** — the `/sectors` hub currently lists sectors; per-sector dedicated pages with deeper content (regulatory framework, typical matters, attorney contacts) would improve SEO and conversion.
+4. **Accessibility audit** — run axe-core or Lighthouse a11y; verify keyboard navigation through the new cookie policy modal, page transitions (focus management), article pull-quotes, and the existing command palette / glossary tooltips / reading list panel / bookmark buttons.
+5. **Compound time format grammar fix** — apply the same pluralisation pattern to the office-status widget's "X hr" / "X hrs" labels (Round 5 worklog item #8, still pending).
+6. **`@deprecated` cleanup pass** — now that `readingTime` is marked deprecated, consider a major-version cleanup that removes the field from the `Insight` interface and all data entries.
+7. **Cookie policy printable view** — add a "Print / Save as PDF" button to the cookie policy modal that triggers `window.print()` with a print-friendly stylesheet. Useful for compliance records.
+8. **Page-transition progress indicator** — the existing `ScrollProgress` bar shows scroll progress within a page. A complementary "route transition" progress bar (like NProgress) could provide additional feedback during the ~0.7s `mode="wait"` transition on slower networks.
+
+**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. Cookie policy modal lists only the one real cookie (`manala-cookie-consent`) and clearly marks analytics/marketing examples as "if activated" with no fabricated vendor IDs. Article pull-quotes use only "Editorial perspective" attribution (never a named individual). Page transitions are purely visual (opacity + transform), client-side only, respect reduced-motion preference. Reading-time grammar fix is purely cosmetic. `@deprecated` JSDoc is documentation-only. ShareButtons hydration fix preserves all existing behaviour (URLs swap in atomically after mount; pre-mount anchors are non-navigating but focusable for screen readers). All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces.
+

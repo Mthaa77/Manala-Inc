@@ -13,6 +13,7 @@ import { ShareButtons } from "@/components/site/share-buttons";
 import { ArticleToc } from "@/components/site/article-toc";
 import { AuthorCard } from "@/components/site/author-card";
 import { GlossaryText } from "@/components/site/glossary-text";
+import { ArticlePullquote } from "@/components/site/article-pullquote";
 import { insights, getInsight } from "@/data/insights";
 import { estimateReadingTime } from "@/lib/reading-time";
 
@@ -82,9 +83,11 @@ export default async function InsightArticlePage({ params }: PageProps) {
   // Compute reading time dynamically so the article meta stays in sync with
   // the InsightCard (which also uses the computed value). The hardcoded
   // `insight.readingTime` field remains on the type for backward compat.
+  // We use the plural-aware form ("1 min read" / "5 mins read") for
+  // grammatical correctness.
   const readingEstimate = estimateReadingTime(insight.content);
-  const readingTimeLabel = readingEstimate.displayString;
-  const wordCountLabel = `${readingEstimate.words} words`;
+  const readingTimeLabel = readingEstimate.displayStringPlural;
+  const wordCountLabel = `${readingEstimate.words} ${readingEstimate.words === 1 ? "word" : "words"}`;
 
   return (
     <>
@@ -111,23 +114,43 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 <li>
                   <Link
                     href="/"
-                    className="hover:text-forest transition-colors inline-flex items-center"
+                    aria-label="Home"
+                    className="group hover:text-forest transition-colors inline-flex items-center gap-1.5"
                   >
-                    <Home className="h-3.5 w-3.5" />
+                    <Home className="h-3.5 w-3.5 transition-transform group-hover:scale-110" />
+                    <span className="sr-only">Home</span>
                   </Link>
                 </li>
-                <li className="flex items-center gap-2">
-                  <ChevronRight className="h-3.5 w-3.5 text-stone/50" />
+                <li
+                  className="flex items-center gap-2"
+                  aria-hidden="true"
+                >
+                  <ChevronRight className="h-3.5 w-3.5 text-brass/60" />
+                </li>
+                <li>
                   <Link
                     href="/insights"
-                    className="hover:text-forest transition-colors"
+                    className="group relative hover:text-forest transition-colors"
                   >
                     Insights
+                    <span
+                      aria-hidden="true"
+                      className="absolute -bottom-0.5 left-0 h-px w-0 bg-brass transition-all duration-300 group-hover:w-full"
+                    />
                   </Link>
                 </li>
-                <li className="flex items-center gap-2">
-                  <ChevronRight className="h-3.5 w-3.5 text-stone/50" />
-                  <span className="text-charcoal/70 line-clamp-1">
+                <li
+                  className="flex items-center gap-2"
+                  aria-hidden="true"
+                >
+                  <ChevronRight className="h-3.5 w-3.5 text-brass/60" />
+                </li>
+                <li aria-current="page">
+                  <span className="inline-flex items-center gap-1.5 text-charcoal/70 line-clamp-1">
+                    <span
+                      aria-hidden="true"
+                      className="h-1 w-1 rounded-full bg-brass/70"
+                    />
                     {insight.title}
                   </span>
                 </li>
@@ -135,14 +158,26 @@ export default async function InsightArticlePage({ params }: PageProps) {
             </nav>
           </SubtleReveal>
 
-          {/* Category */}
+          {/* Category + reading-time eyebrow */}
           <SubtleReveal delay={0.06}>
-            <Link
-              href="/insights"
-              className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-forest/8 text-forest border border-forest/15 hover:bg-forest hover:text-ivory transition-colors"
-            >
-              {insight.category}
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/insights"
+                className="group inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-forest/8 text-forest border border-forest/15 hover:bg-forest hover:text-ivory hover:border-forest transition-all"
+              >
+                <span
+                  aria-hidden="true"
+                  className="h-1 w-1 rounded-full bg-brass transition-colors group-hover:bg-ivory"
+                />
+                {insight.category}
+              </Link>
+              {/* Inline eyebrow metadata — gives the hero a richer
+                  "magazine cover" feel before the H1 lands. */}
+              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-luxury text-stone/70">
+                <span className="h-px w-6 bg-brass/40" aria-hidden="true" />
+                Insight · {readingEstimate.words} words
+              </span>
+            </div>
           </SubtleReveal>
 
           {/* Title */}
@@ -150,6 +185,19 @@ export default async function InsightArticlePage({ params }: PageProps) {
             <h1 className="mt-6 font-serif text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.1] text-charcoal text-balance">
               {insight.title}
             </h1>
+          </SubtleReveal>
+
+          {/* Brass hairline separator below the H1 — editorial
+              typography pause before the excerpt lands. */}
+          <SubtleReveal delay={0.15}>
+            <div
+              aria-hidden="true"
+              className="mt-6 flex items-center gap-3"
+            >
+              <span className="h-px w-12 bg-brass" />
+              <span className="h-1.5 w-1.5 rounded-full bg-brass/70" />
+              <span className="h-px w-6 bg-brass/30" />
+            </div>
           </SubtleReveal>
 
           {/* Excerpt */}
@@ -247,7 +295,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 </div>
               </SubtleReveal>
 
-              {/* Paragraphs */}
+              {/* Paragraphs (with optional inline editorial pull-quotes) */}
               <div className="space-y-6">
                 {insight.content.map((paragraph, i) => {
                   const isDisclaimer = paragraph
@@ -258,29 +306,45 @@ export default async function InsightArticlePage({ params }: PageProps) {
                     return null; // we render a styled disclaimer box below
                   }
 
-                  // First paragraph as lead
-                  if (i === 0) {
-                    return (
-                      <SubtleReveal key={i} delay={i * 0.04}>
-                        <p
-                          id={`paragraph-${i}`}
-                          className="text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty scroll-mt-28"
-                        >
-                          <GlossaryText text={paragraph} />
-                        </p>
-                      </SubtleReveal>
-                    );
-                  }
+                  // Pull-quote(s) configured to appear after this paragraph.
+                  const quotesAfter =
+                    insight.pullQuotes?.filter(
+                      (q) => q.afterParagraph === i,
+                    ) ?? [];
 
-                  return (
+                  // First paragraph as lead
+                  const ParagraphComponent = (
                     <SubtleReveal key={i} delay={i * 0.04}>
                       <p
                         id={`paragraph-${i}`}
-                        className="text-base md:text-lg text-stone leading-relaxed text-pretty scroll-mt-28"
+                        className={
+                          i === 0
+                            ? "text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty scroll-mt-28"
+                            : "text-base md:text-lg text-stone leading-relaxed text-pretty scroll-mt-28"
+                        }
                       >
                         <GlossaryText text={paragraph} />
                       </p>
                     </SubtleReveal>
+                  );
+
+                  if (quotesAfter.length === 0) {
+                    return ParagraphComponent;
+                  }
+
+                  // Render the paragraph, then any pull-quotes configured
+                  // to appear after it.
+                  return (
+                    <div key={i} className="space-y-6">
+                      {ParagraphComponent}
+                      {quotesAfter.map((q, qi) => (
+                        <ArticlePullquote
+                          key={`${i}-${qi}`}
+                          quote={q.quote}
+                          attribution={q.attribution}
+                        />
+                      ))}
+                    </div>
                   );
                 })}
               </div>

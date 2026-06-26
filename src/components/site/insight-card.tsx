@@ -31,7 +31,9 @@ export function InsightCard({
   // Use the dynamically computed reading time (more accurate than the
   // hardcoded `readingTime` field on the Insight type, which is kept
   // only for backward compatibility with any consumers still reading it).
-  const readingTime = estimateReadingTime(insight.content).displayString;
+  // Plural-aware form ("1 min read" / "5 mins read") for grammatical
+  // correctness — see `src/lib/reading-time.ts`.
+  const readingTime = estimateReadingTime(insight.content).displayStringPlural;
 
   // Subscribe to the saved state so the bookmark button can stay visible
   // when the article is already saved (otherwise it only shows on hover).

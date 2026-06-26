@@ -1,13 +1,38 @@
+export interface InsightPullQuote {
+  /** The quote text (no surrounding quotation marks). */
+  quote: string;
+  /** Optional attribution line, e.g. "Editorial perspective". */
+  attribution?: string;
+  /** Insert the quote AFTER this paragraph index (0-based). */
+  afterParagraph: number;
+}
+
 export interface Insight {
   slug: string;
   title: string;
   excerpt: string;
   category: string;
+  /**
+   * Hardcoded reading-time label (e.g. "6 min read").
+   *
+   * @deprecated Since Round 4 (Task 7) the UI computes reading time
+   *   dynamically from `content` via `estimateReadingTime()` in
+   *   `src/lib/reading-time.ts`. This field is retained on the type
+   *   for backward compatibility with any external consumers, but is
+   *   no longer read by any UI surface. To remove in a future major
+   *   version once all data migrations are complete.
+   */
   readingTime: string;
   date: string;
   author: string;
   // Content is placeholder editorial copy — not legal advice
   content: string[];
+  /**
+   * Optional inline editorial pull-quotes inserted between paragraphs.
+   * Voice is structural / methodological — never attributes a quote to
+   * a named individual.
+   */
+  pullQuotes?: InsightPullQuote[];
   practiceArea?: string;
   published: boolean;
 }
@@ -32,6 +57,14 @@ export const insights: Insight[] = [
       "For employees, the key considerations are timing (referrals must be made within the statutory period), evidence (documents and witness accounts should be preserved early), and whether legal representation is permitted at arbitration — which depends on the nature of the dispute and the commissioner's discretion.",
       "This article is general information only and does not constitute legal advice. Specific disputes should be discussed with a legal professional following a conflict check and formal mandate.",
     ],
+    pullQuotes: [
+      {
+        quote:
+          "The most effective CCMA strategy begins long before the referral — not in the hearing room.",
+        attribution: "Editorial perspective",
+        afterParagraph: 3,
+      },
+    ],
   },
   {
     slug: "competition-law-compliance",
@@ -51,6 +84,14 @@ export const insights: Insight[] = [
       "For businesses, practical compliance starts with three steps. First, a competition compliance policy tailored to the firm's industry and risk profile. Second, regular training for commercial, sales and procurement teams on prohibited conduct. Third, pre-transaction screening for merger notification obligations.",
       "The Commission also operates a corporate leniency policy, which may offer immunity or reduced penalties to firms that self-report cartel conduct and cooperate with investigations. The availability of leniency depends on the timing of self-reporting and the firm's position in the alleged cartel.",
       "This article is general information only and does not constitute legal advice. Compliance programmes and transaction assessments should be undertaken with professional legal advice.",
+    ],
+    pullQuotes: [
+      {
+        quote:
+          "Practical compliance starts with three steps: policy, training, and pre-transaction screening.",
+        attribution: "Editorial perspective",
+        afterParagraph: 3,
+      },
     ],
   },
   {
@@ -72,6 +113,20 @@ export const insights: Insight[] = [
       "Throughout this phase, evidence preservation is critical. Documents should be collected and preserved early, witnesses identified, and communications managed with litigation in mind. Once proceedings are instituted, the rules of court govern disclosure and procedure, and early strategic decisions become harder to reverse.",
       "This article is general information only and does not constitute legal advice. Specific disputes should be discussed with a legal professional following a conflict check and formal mandate.",
     ],
+    pullQuotes: [
+      {
+        quote:
+          "Most commercial disputes are resolved — or at least shaped — long before a trial date is set.",
+        attribution: "Editorial perspective",
+        afterParagraph: 0,
+      },
+      {
+        quote:
+          "Evidence preservation is critical. Once proceedings are instituted, early strategic decisions become harder to reverse.",
+        attribution: "Editorial perspective",
+        afterParagraph: 4,
+      },
+    ],
   },
   {
     slug: "the-value-of-integrated-legal-financial-counsel",
@@ -89,6 +144,14 @@ export const insights: Insight[] = [
       "For clients, the practical benefit is coherence. A single team can assess a matter's legal merits, financial dimensions and commercial implications together, rather than fragmenting advice across separate professional advisers who may not coordinate.",
       "This approach is particularly valuable in forensic investigations, restructuring, and complex commercial disputes — contexts where financial evidence, accounting treatment and legal liability intersect.",
       "This article is general information only and does not constitute legal advice.",
+    ],
+    pullQuotes: [
+      {
+        quote:
+          "Legal problems rarely arrive in isolation — and the advice that addresses them shouldn't either.",
+        attribution: "Editorial perspective",
+        afterParagraph: 0,
+      },
     ],
   },
 ];

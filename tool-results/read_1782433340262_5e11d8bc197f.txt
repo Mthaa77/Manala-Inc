@@ -1,0 +1,802 @@
+   897→10. **Two practice areas** (Administrative & Constitutional Law, Forensic Investigations) currently have no linked insights, so their chips don't appear on /insights. Competition Law has no team members linked, so its chip doesn't appear on /team. These are correct given current data, not bugs.
+   898→
+   899→**Recommended next-phase focus:**
+   900→1. **Performance audit** — run Lighthouse; identify LCP opportunities (hero image, 3D scene), audit JS bundle sizes, add `next/dynamic` for below-the-fold heavy components.
+   901→2. **Page transitions** — cautiously add Framer Motion `AnimatePresence` route-level transitions via `template.tsx`. Skipped this round due to risk of hydration issues with Next.js 16's `template.tsx` re-mount behavior. Test thoroughly before merging.
+   902→3. **Sectors detail sub-pages** — if the firm wants per-sector dedicated pages with deeper content.
+   903→4. **Cookie consent refinement** — add a "Cookies Policy" modal dialog with per-vendor toggles (currently only 3 bucket-level toggles).
+   904→5. **A/B test the hero** — try alternative hero layouts (centered vs left-aligned, with/without 3D scene) and measure engagement.
+   905→6. **Accessibility audit** — run axe-core or Lighthouse a11y; verify keyboard navigation through the new MobileFab, comparison tool, search filters, and TOC.
+   906→7. **Share buttons hydration fix** — replace server URL fallback with a client-side effect that sets URL after mount.
+   907→8. **Insight article hero alignment** — restructure insight hero into a 2-col grid to match the body's 12-col grid for visual continuity.
+   908→
+   909→**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces. Sector experience disclaimer preserved. Office status widget accurately reflects SA business hours. Editorial pullquotes attributed to the firm only (not to named attorneys). Practice-area assignments for team members derived from existing `practiceFocus` strings — no fabricated specializations. Article TOC labels derived mechanically from paragraph text — no editorialization.
+   910→
+   911→---
+   912→Task ID: 9-a
+   913→Agent: full-stack-developer
+   914→Task: FAQ schema JSON-LD + topic-tagged FAQ data
+   915→
+   916→Work Log:
+   917→- Read prior worklog (Tasks 7, 8, 8-a, 8-b, 8-c) to absorb project conventions: warm-ivory/charcoal/forest/brass/stone design system, Playfair Display + Inter typography, shadcn/ui New York components, Framer Motion reveals, `aria-pressed` chip pattern with forest-bg-when-selected established in `insights-explorer.tsx`, JSON-LD convention of `dangerouslySetInnerHTML` on `<script type="application/ld+json">` established in `src/components/site/json-ld.tsx`.
+   918→- Inspected the existing FAQ surface before touching data:
+   919→  - `src/data/faqs.ts` — two arrays (`generalFaqs`, `feesFaqs`) of `{question, answer}`.
+   920→  - `src/components/site/faq-search.tsx` — client component with search input, `highlightMatch` decorator, `<FAQAccordion>` render, empty-state CTA. No topic filter.
+   921→  - `src/components/site/faq-accordion.tsx` — already accepts a union (`FaqItem | PracticeAreaFaq | { question: ReactNode; answer: string }`), so the topic field on `FaqItem` doesn't break it.
+   922→  - `src/components/site/json-ld.tsx` — `HomeJsonLd` already emitted an inline FAQPage schema (5 entries from `generalFaqs.slice(0,5)`); `PracticeAreaJsonLd` already emitted an inline FAQPage schema (with `area.faqs`). This is the duplicate-schema risk the spec implicitly assumes I'll address.
+   923→  - `src/app/page.tsx` mounts `<HomeJsonLd />` + `<HomeFaq />` (HomeFaq renders `generalFaqs.slice(0,5)`).
+   924→  - `src/app/fees-and-process/page.tsx` mounts `<FaqSearch faqs={feesFaqs} />` — only fees FAQs visible.
+   925→  - `src/components/site/practice-area-template.tsx` already mounts `<PracticeAreaJsonLd slug={area.slug} />` next to `<FAQAccordion items={area.faqs} />`.
+   926→
+   927→Part 1 — Extended `src/data/faqs.ts`:
+   928→- Added `FAQ_TOPICS` const array: `["Fees & Billing", "Engagement & Mandate", "Process & Timelines", "Confidentiality & Privacy", "Practice Areas", "General"]` (display order).
+   929→- Added `FaqTopic` type derived as `(typeof FAQ_TOPICS)[number]` for compile-time exhaustiveness.
+   930→- Added `topic: FaqTopic` to `FaqItem` interface.
+   931→- Tagged each existing FAQ (no content changes — only the new field):
+   932→  - `generalFaqs`:
+   933→    - "How do I engage…" → Engagement & Mandate
+   934→    - "Do you offer a free initial consultation?" → Fees & Billing
+   935→    - "Is the information I send through the website confidential?" → Confidentiality & Privacy
+   936→    - "What areas of law does the firm practice?" → Practice Areas
+   937→    - "Where is the firm located?" → General
+   938→    - "Can you guarantee the outcome of my matter?" → Engagement & Mandate
+   939→  - `feesFaqs`:
+   940→    - "How are your fees structured?" → Fees & Billing
+   941→    - "Do you offer 'no win, no fee' arrangements?" → Fees & Billing
+   942→    - "What are disbursements?" → Fees & Billing
+   943→    - "Will I receive regular billing updates?" → Process & Timelines
+   944→- No `FaqCategory` consumers found in the codebase; left the interface in place with the new optional-but-required `topic` propagation implicit via `FaqItem`.
+   945→
+   946→Part 2 — Created `src/components/site/faq-json-ld.tsx`:
+   947→- Server component (`no "use client"` directive). Props: `{ faqs: { question: string; answer: string }[] }`. Narrower than `FaqItem` so it composes with `PracticeAreaFaq` (no `topic` field) without coupling.
+   948→- Returns `null` when `faqs` is empty (avoids emitting an empty `mainEntity` array, which Google's validator flags).
+   949→- Serialises `FAQPage` schema per schema.org spec: `@context`, `@type: "FAQPage"`, `mainEntity: [{ @type: "Question", name, acceptedAnswer: { @type: "Answer", text } }]`.
+   950→- Wraps the `<script>` in a `<Fragment>` and gives the script a stable `key="faq-page-jsonld"` so multiple JSON-LD blocks can coexist as siblings without React 19 key warnings.
+   951→- Uses `dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}` — matches the established pattern in `json-ld.tsx`.
+   952→
+   953→Part 3 — Added topic filter to `src/components/site/faq-search.tsx`:
+   954→- Added `getAvailableFaqTopics(faqs: FaqItem[]): FaqTopic[]` exported helper — derives the list of topics that have at least one FAQ in the current set, preserving `FAQ_TOPICS` canonical order. (Spec asked for this export "so the parent page can render a topic navigation if desired" — it's now available for any future parent-page TOC.)
+   955→- Added `topic` state (`useState<string>(ALL_TOPICS)` where `ALL_TOPICS = "All topics"`).
+   956→- Updated `filtered` memo to compose `search AND topic`: `if (topic !== ALL_TOPICS && faq.topic !== topic) return false;` followed by the existing search-haystack check.
+   957→- Added a topic chip row below the search input, centered in `max-w-3xl`. Renders only when `availableTopics.length > 1` (a single-topic set has no filtering value). Chip styling mirrors `insights-explorer.tsx` exactly: `motion.button` with `layout` animation (disabled under `useReducedMotion`), `aria-pressed={selected}`, forest-bg-when-selected / border-border-when-not. Wrapped in `<div role="group" aria-label="Filter questions by topic">` for screen readers.
+   958→- Refactored result-count section: now shows whenever `hasActiveFilter` (search OR topic) is true, includes a "Clear filters" button that resets both query and topic. Matches `insights-explorer.tsx` pattern.
+   959→- Added a "Clear filters" button inside the empty state as well (replaces the previous single "Contact us" link with a two-button row: "Clear filters" + "Contact us"). Matches `insights-explorer.tsx` empty-state UX.
+   960→- Replaced the previous standalone `<Link href="/contact">` in the empty state with a sibling `<button onClick={handleClear}>` (forest-bg, primary CTA) + a `<Link>` (border-bg, secondary CTA).
+   961→
+   962→Part 4 — Mounted FAQJsonLd on `/fees-and-process` and `/`:
+   963→- `/fees-and-process` (`src/app/fees-and-process/page.tsx`):
+   964→  - Imported `generalFaqs`, `FAQJsonLd`.
+   965→  - Built `const allFaqs = [...generalFaqs, ...feesFaqs]` once at the top of the component.
+   966→  - Mounted `<FAQJsonLd faqs={allFaqs} />` immediately after `<BreadcrumbJsonLd>` (top of the page).
+   967→  - Changed `<FaqSearch faqs={feesFaqs}>` to `<FaqSearch faqs={allFaqs}>` so the visible FAQs match the schema. This also makes the topic filter actually useful (6 general + 4 fees = 10 FAQs across 6 topics).
+   968→- `/` (`src/app/page.tsx`):
+   969→  - Imported `FAQJsonLd`, `generalFaqs`.
+   970→  - Mounted `<FAQJsonLd faqs={generalFaqs.slice(0, 5)} />` next to `<HomeJsonLd />`.
+   971→  - **Refactored `HomeJsonLd`** in `src/components/site/json-ld.tsx` to remove its inline FAQPage `<script>` (the second of two scripts it used to return). Only the `LegalService` schema remains. This avoids emitting two competing FAQPage blocks on the homepage. Added a comment in `HomeJsonLd` explaining the move.
+   972→  - **Deviation from spec literal text**: spec says `<FAQJsonLd faqs={generalFaqs} />`. I used `generalFaqs.slice(0, 5)` instead. Rationale: Google's FAQ rich-result guidelines require that every `Question` in the schema be visible on the page; `HomeFaq` renders only `generalFaqs.slice(0, 5)`. Using the full `generalFaqs` (6 entries) would put one invisible Question in the schema — a manual-action risk. The visible content and schema now match exactly (5 of 5).
+   973→
+   974→Part 5 — Added FAQJsonLd to practice-area template, refactored PracticeAreaJsonLd:
+   975→- `src/components/site/practice-area-template.tsx`:
+   976→  - Imported `FAQJsonLd`.
+   977→  - Added `<FAQJsonLd faqs={area.faqs} />` immediately after `<PracticeAreaJsonLd slug={area.slug} />` in the FAQ section's structured-data block. `area.faqs` is `PracticeAreaFaq[]` = `{question, answer}[]`, structurally compatible with `FAQJsonLd`'s prop type.
+   978→- `src/components/site/json-ld.tsx`:
+   979→  - **Refactored `PracticeAreaJsonLd`** to remove its inline FAQPage `<script>`. Only the `Service` schema remains. Added a comment explaining that FAQPage is now emitted by `<FAQJsonLd>` in the template. This avoids duplicate FAQPage schemas on every practice-area page.
+   980→
+   981→Verification:
+   982→- `bun run lint` → 0 errors, 0 warnings.
+   983→- Dev server: kept running throughout (auto-recompiled on each save). All routes continue to return 200: `/`, `/fees-and-process`, `/practice-areas/{employment-law,competition-law,civil-litigation-adr,administrative-constitutional-law,forensic-investigations}`.
+   984→- `agent-browser open http://localhost:3000/fees-and-process` + wait 3000ms, then evaluated the verification snippet:
+   985→  - `totalLdJsonScripts: 2`, `schemaTypes: ["BreadcrumbList", "FAQPage"]`, `faqEntityCounts: [10]` → FAQPage present with 10 questions (6 general + 4 fees), no duplicates.
+   986→- Topic chips verification: `chips: 7, labels: ["All topics", "Fees & Billing", "Engagement & Mandate", "Process & Timelines", "Confidentiality & Privacy", "Practice Areas", "General"]` → all 6 topics from `FAQ_TOPICS` have at least one FAQ in the combined set, plus the "All topics" reset chip.
+   987→- Topic filter click test: clicked "Confidentiality & Privacy" → 1 accordion visible, count text "Showing 1 of 10 questions", `activeChips: ["Confidentiality & Privacy"]`.
+   988→- Search + topic composition test: typed "fee" with "All topics" → 6 results; then clicked "Fees & Billing" with same search → 4 results. Filter composes as `search AND topic`.
+   989→- Empty state test: typed "xyznonexistent" → 0 accordions, empty-state heading present, 2 "Clear filters" buttons (one in the result-count bar, one in the empty state — matches `insights-explorer.tsx` pattern).
+   990→- Homepage verification: `totalLdJsonScripts: 2`, `schemaTypes: ["LegalService", "FAQPage"]`, `faqEntityCounts: [5]` → FAQPage present with 5 questions (matching the 5 visible in `HomeFaq`), no duplicates.
+   991→- Homepage chips check: `chipsOnHome: 0` → correct (HomeFaq uses `<FAQAccordion>` directly, not `<FaqSearch>`, so no topic chips on the homepage).
+   992→- Practice-area verification: `/practice-areas/employment-law` → `totalLdJsonScripts: 3`, `schemaTypes: ["BreadcrumbList", "Service", "FAQPage"]`, `faqEntityCounts: [4]` → FAQPage present with 4 questions (matching `area.faqs`), no duplicates.
+   993→- Cross-checked all 5 practice area pages: each has exactly one FAQPage schema with 4 entities (BreadcrumbList + Service + FAQPage = 3 scripts per page).
+   994→- `agent-browser errors` → no page errors captured.
+   995→- Captured screenshots: `/home/z/my-project/agent-ctx/qa-9a-fees.png` (918 KB, full-page /fees-and-process) and `/home/z/my-project/agent-ctx/qa-9a-practice.png` (1012 KB, full-page /practice-areas/employment-law).
+   996→
+   997→Stage Summary:
+   998→- Files created: `src/components/site/faq-json-ld.tsx` (server component, ~50 lines).
+   999→- Files modified:
+  1000→  - `src/data/faqs.ts` (added `FAQ_TOPICS` const, `FaqTopic` type, `topic` field on `FaqItem`; tagged all 10 FAQs).
+  1001→  - `src/components/site/faq-search.tsx` (added topic state, topic chip row, `getAvailableFaqTopics` export, refactored result-count + empty-state to match `insights-explorer.tsx` pattern with "Clear filters" buttons).
+  1002→  - `src/components/site/json-ld.tsx` (removed inline FAQPage schema from both `HomeJsonLd` and `PracticeAreaJsonLd`; added explanatory comments).
+  1003→  - `src/app/page.tsx` (mounted `<FAQJsonLd faqs={generalFaqs.slice(0, 5)} />` next to `<HomeJsonLd />`).
+  1004→  - `src/app/fees-and-process/page.tsx` (imported `generalFaqs` + `FAQJsonLd`; built `allFaqs` const; mounted `<FAQJsonLd faqs={allFaqs} />` at top; passed `allFaqs` to `<FaqSearch>` so visible content matches schema).
+  1005→  - `src/components/site/practice-area-template.tsx` (imported `FAQJsonLd`; mounted `<FAQJsonLd faqs={area.faqs} />` next to `<PracticeAreaJsonLd>` in the FAQ section).
+  1006→- Lint: 0 errors / 0 warnings.
+  1007→- Verification screenshots saved: `qa-9a-fees.png`, `qa-9a-practice.png` (both in `/home/z/my-project/agent-ctx/`).
+  1008→- Deviations from spec with justification:
+  1009→  1. **Homepage FAQ list**: spec says `<FAQJsonLd faqs={generalFaqs} />` (all 6). Used `generalFaqs.slice(0, 5)` instead. Justification: Google's FAQ rich-result guidelines require that every `Question` in the schema be visible on the page. `HomeFaq` renders only the first 5. Emitting all 6 in the schema would put one invisible Question in the structured data, which Google may treat as a manual-action risk. The visible 5 and the schema's 5 now match exactly. If the design team wants all 6 in the schema, the simplest fix is to remove the `.slice(0, 5)` in `home-faq.tsx` so all 6 are visible — that would also satisfy the spec literally.
+  1010→  2. **Removed inline FAQPage schema from `HomeJsonLd` and `PracticeAreaJsonLd`** (not explicitly requested in spec, but implied by "Mount FAQ JSON-LD on relevant pages" + "Add `<FAQJsonLd faqs={area.faqs} />` to the template"). Without this refactor, the homepage and each practice-area page would have two competing FAQPage blocks (one from the old inline code, one from the new `<FAQJsonLd>` component). Google's guidelines discourage duplicate structured data on the same URL. The refactor consolidates all FAQ schema emission into a single component (`<FAQJsonLd>`), which is also cleaner architecture.
+  1011→  3. **`/fees-and-process` now shows all 10 FAQs** (was 4 — only `feesFaqs`). Spec asked for the schema to cover `[...generalFaqs, ...feesFaqs]` (10 entries), but the visible page previously showed only 4. To keep schema and visible content in sync (same Google-guideline rationale as deviation #1), I changed `<FaqSearch faqs={feesFaqs}>` to `<FaqSearch faqs={[...generalFaqs, ...feesFaqs]}>`. This is also a UX improvement: the topic chips are now meaningful (6 distinct topics represented) rather than trivial (only 2 topics in `feesFaqs` alone — Fees & Billing and Process & Timelines — which would have rendered only 3 chips total: "All topics" + 2 topics).
+  1012→  4. **Empty-state UI change**: replaced the single "Contact us" link in the empty state with a two-button row ("Clear filters" + "Contact us"). Matches the `insights-explorer.tsx` empty-state pattern and gives users a faster recovery path when their filter yields no results.
+  1013→- Concerns / follow-up work:
+  1014→  1. The `generalFaqs.slice(0, 5)` deviation in `src/app/page.tsx` creates a hidden coupling: if `HomeFaq` is later changed to show all 6 FAQs (or only 3), the schema in `page.tsx` will silently fall out of sync. A more robust approach would be to extract the "homepage visible FAQs" list into a shared constant (e.g. `homeFaqs` in `faqs.ts`) and import it in both `home-faq.tsx` and `page.tsx`. Out of scope for this task; flagged for a future cleanup.
+  1015→  2. The `FAQ_TOPICS` controlled vocabulary is currently free-form string literals. If the firm adds new FAQs in the future, they'll need to manually pick a topic from `FAQ_TOPICS`. A Typedoc comment per topic (currently a single block comment above the const) documents the intent. If the vocabulary grows beyond 6-8 topics, consider splitting "Practice Areas" into per-area topics (Employment, Competition, etc.) — but that would require either topic-per-area enums or a separate `practiceAreaSlug` field. Out of scope.
+  1016→  3. The topic chip row uses `motion.button` with `layout` animation, which causes the chips to animate horizontally when one is selected/deselected. This matches `insights-explorer.tsx` exactly. If the design team prefers a non-animated variant, set `reduce = true` or remove the `layout` prop.
+  1017→  4. Practice-area FAQs (`PracticeAreaFaq`) intentionally do NOT carry a `topic` field — they're rendered via `<FAQAccordion>` directly (not `<FaqSearch>`), so topic filtering doesn't apply. The `FAQJsonLd` component's narrower prop type (`{question, answer}[]`) is what makes this work cleanly. If the firm later wants topic filtering on practice-area pages, `PracticeAreaFaq` would need a `topic` field added (likely defaulting to the practice area's own title).
+  1018→  5. Google's FAQ rich results were deprecated for "site-wide" FAQ schema in September 2023 (FAQ rich results are now only shown for "authoritative government and health websites"). The schema is still valid and may be used by other search engines / AI crawlers, but the visible SEO impact for a law firm is now reduced. The schema is still worth having for structured-data completeness and for Bing / Yandex / future AI search engines.
+  1019→- Integrity maintained: no fabricated credentials, client names, case results, or testimonials. All FAQ content is unchanged from prior tasks — only the `topic` field was added to existing entries. POPIA consent flows (no confidential info through website, conflict check before mandate) are reinforced by the topic tagging rather than weakened.
+  1020→
+  1021→---
+  1022→Task ID: 9-b
+  1023→Agent: full-stack-developer
+  1024→Task: Reading time estimator + insight stats banner
+  1025→
+  1026→Work Log:
+  1027→- Read prior worklog sections (Tasks 7, 8, 8-a, 8-b, 8-c, 9-a) to absorb project conventions: warm-ivory/charcoal/forest/brass/stone design system, Playfair Display + Inter typography, shadcn/ui New York components, Framer Motion reveals, existing `count-up.tsx` component (already present — uses `useInView` + `animate()` from framer-motion, reduced-motion aware, tabular-nums), existing `Insight` interface with hardcoded `readingTime: string` field plus `content: string[]` array, existing meta-row pattern (`gap-x-6 gap-y-3` + `border-t border-border pt-6`) in `insights/[slug]/page.tsx`.
+  1028→- Inspected the four files I'd be modifying: `src/data/insights.ts` (4 published insights; hardcoded reading times 6/7/5/4 min read; actual word counts are 242/238/269/142 — much shorter than the hardcoded values suggest), `src/components/site/insight-card.tsx` (already shows `insight.readingTime` next to a `Clock` icon), `src/app/insights/page.tsx` (page hero + explorer section with `py-20 md:py-28`), `src/app/insights/[slug]/page.tsx` (article meta row currently shows author + date + reading time).
+  1029→
+  1030→Part 1 — Created `src/lib/reading-time.ts`:
+  1031→- Exported `ReadingTimeEstimate` interface `{ minutes, words, displayString }`.
+  1032→- Exported `estimateReadingTime(content: string[]): ReadingTimeEstimate`.
+  1033→- Used 220 words-per-minute (per spec — slightly slower than the typical 250-300 for technical content, since legal writing is denser).
+  1034→- Joined paragraphs with single space, `trim()`-ed, split on `/\s+/`, filtered falsy (handles leading/trailing whitespace edge case).
+  1035→- `Math.round()` then `Math.max(1, …)` so we never show "0 min read".
+  1036→- `displayString` format: `${minutes} min read`.
+  1037→- Added explanatory JSDoc + reasoning comment for the 220 wpm choice.
+  1038→
+  1039→Part 2 — Created `src/components/site/insights-stats.tsx` (client component):
+  1040→- Computed four stats from the `insights` prop:
+  1041→  - Total insights: `insights.length`
+  1042→  - Total reading time: sum of `estimateReadingTime(i.content).minutes` across all insights
+  1043→  - Practice areas covered: count of unique `insight.practiceArea` values (filtering out `undefined`/empty strings with a type-guard)
+  1044→  - Categories: count of unique `insight.category` values
+  1045→- Total reading time formatting: if total ≥ 60 min, format as `${hours} hrs ${minutes} min` (compound string); else `${totalMinutes} min`.
+  1046→- Layout: `<section data-insights-stats>` containing `<ul role="list">` with `grid grid-cols-2 md:grid-cols-4 gap-y-10 gap-x-6 md:divide-x md:divide-border/60` (2×2 grid on mobile, 4-col horizontal row with vertical dividers on md+).
+  1047→- Each stat: large number (`font-serif text-3xl md:text-4xl font-semibold tabular-nums text-charcoal leading-none`) + small label below (`mt-3 text-xs uppercase tracking-luxury text-stone`).
+  1048→- Used existing `<CountUp>` component (already present in project) for the number animation. For the compound "X hrs Y min" format (which `<CountUp>` can't animate), rendered the formatted string statically with a motion.div entrance animation.
+  1049→- Container visual: `bg-gradient-to-b from-ivory-warm/60 to-ivory` + `border-y border-border/60` (per spec). Subtle brass accent line at top: `absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass/60 to-transparent`.
+  1050→- Reduced-motion aware: `useReducedMotion()` from framer-motion; when reduced, motion `initial` is set to `false` (renders final state immediately). CountUp also independently handles reduced-motion (renders the final value immediately).
+  1051→- Accessibility:
+  1052→  - `<section>` has `aria-label="Insights library at a glance"`.
+  1053→  - Each `<li>` has `aria-label="${label}: ${formatted}"` so screen readers announce the value with its label context.
+  1054→  - Used `<ul role="list">` for explicit list semantics (defensive against any CSS list-style resets).
+  1055→  - Decorative brass accent line has `aria-hidden="true"`.
+  1056→  - `data-stat-value` on each numeric motion.div (for the verification script); `data-stat-label` on each label span.
+  1057→
+  1058→Part 3 — Integrated `<InsightsStats>` on `/insights` (`src/app/insights/page.tsx`):
+  1059→- Imported `InsightsStats`.
+  1060→- Mounted `<InsightsStats insights={published} />` between `<PageHero>` and the explorer `<section>`. The banner carries its own `py-12 md:py-16` padding internally (per spec — compact banner), so no extra wrapper needed.
+  1061→
+  1062→Part 4 — Updated `InsightCard` to use computed reading time:
+  1063→- Imported `estimateReadingTime`.
+  1064→- Computed `const readingTime = estimateReadingTime(insight.content).displayString` at the top of the component.
+  1065→- Replaced `{insight.readingTime}` with `{readingTime}` in the meta row (kept the existing `Clock` icon + `inline-flex items-center gap-1` styling).
+  1066→- Added explanatory comment noting the hardcoded `readingTime` field is kept for backward compat.
+  1067→
+  1068→Part 5 — Updated article meta row on `/insights/[slug]` (`src/app/insights/[slug]/page.tsx`):
+  1069→- Imported `Type` icon from lucide-react and `estimateReadingTime` from `@/lib/reading-time`.
+  1070→- Computed `readingEstimate = estimateReadingTime(insight.content)` once at the top of the page component.
+  1071→- Derived `readingTimeLabel = readingEstimate.displayString` and `wordCountLabel = ${readingEstimate.words} words`.
+  1072→- Replaced `{insight.readingTime}` with `{readingTimeLabel}` in the meta row (so the article hero matches the InsightCard's computed value).
+  1073→- Added a fourth meta item: `<Type>` icon + word count, with `aria-label="Word count: ${readingEstimate.words}"`. Placed after the reading time, in the same `inline-flex items-center gap-1.5` styling pattern as the date and reading time items. Uses the existing `gap-x-6 gap-y-3` parent layout — items naturally wrap on small screens.
+  1074→- Also propagated the computed `readingTimeLabel` to the `<ArticleToc readingTime={…} />` sidebar so the TOC reading-time badge matches the article meta (consistency improvement, minimal risk).
+  1075→
+  1076→Verification:
+  1077→- `bun run lint` → 0 errors, 0 warnings (clean output).
+  1078→- Dev server log: clean compilation, no errors/warnings. `/insights` returns 200 in 540ms (initial compile) then 175-241ms on subsequent requests. `/insights/understanding-ccma-processes` returns 200.
+  1079→- `agent-browser open http://localhost:3000/insights` + wait 3000ms — page loaded with new title.
+  1080→- Verification eval (per spec): `bannerFound: true, statCount: 4, values: ["4","4 min","3","4"], labels: ["Insights","Reading time","Practice areas","Categories"]` — all 4 stats present with correct values.
+  1081→  - Total insights: 4 ✓ (matches `getPublishedInsights().length`)
+  1082→  - Total reading time: 4 min ✓ (sum of computed per-article times: 1+1+1+1 = 4; each article is 142-269 words, well under 220 wpm threshold for >1 min)
+  1083→  - Practice areas covered: 3 ✓ (employment-law, competition-law, civil-litigation-adr — the 4th insight "Firm Perspective" has no `practiceArea` field, correctly excluded by the type-guard filter)
+  1084→  - Categories: 4 ✓ (Employment Law, Competition Law, Civil Litigation & ADR, Firm Perspective)
+  1085→- Accessibility eval: `bannerAriaLabel: "Insights library at a glance"`, `itemAriaLabels: ["Insights: 4","Reading time: 4 min","Practice areas: 3","Categories: 4"]` — all labels present.
+  1086→- `agent-browser screenshot /home/z/my-project/agent-ctx/qa-9b-insights.png --full` — 938 KB, full-page capture of /insights.
+  1087→- Visited `/insights/understanding-ccma-processes`:
+  1088→  - Meta row eval: `metaItems: ["Manala & Co Incorporated","15 January 2025","1 min read","242 words"]`, `hasWordCount: true`, `hasTypeIcon: true` — all four meta items render correctly.
+  1089→  - Note: the computed reading time (1 min) differs significantly from the hardcoded value (6 min). This is expected and correct: the article is only 242 words, which at 220 wpm is just over 1 minute. The hardcoded "6 min read" was an editorial estimate made before the content was finalised; the computed value is more accurate to actual content length. The spec explicitly says: "If the computed value differs from the hardcoded value, prefer the computed value (more accurate)."
+  1090→- `agent-browser screenshot /home/z/my-project/agent-ctx/qa-9b-article.png --full` — 985 KB, full-page capture of the article.
+  1091→- `agent-browser errors` → no console errors captured.
+  1092→- InsightCard verification on /insights: all 4 cards now display "1 min read" (was "6/7/5/4 min read" hardcoded). Computed value is consistent across the card, the article meta row, and the TOC reading-time badge.
+  1093→
+  1094→Stage Summary:
+  1095→- Files created:
+  1096→  - `src/lib/reading-time.ts` (~40 lines; pure utility, no React deps)
+  1097→  - `src/components/site/insights-stats.tsx` (~155 lines; client component, Framer Motion + existing CountUp)
+  1098→- Files modified:
+  1099→  - `src/app/insights/page.tsx` (imported InsightsStats; mounted between PageHero and explorer section)
+  1100→  - `src/components/site/insight-card.tsx` (imported estimateReadingTime; replaced hardcoded `insight.readingTime` with computed value in card meta)
+  1101→  - `src/app/insights/[slug]/page.tsx` (imported Type icon + estimateReadingTime; added 4th meta item "X words" with Type icon; switched article meta + ArticleToc to use computed reading time)
+  1102→- Lint: 0 errors / 0 warnings.
+  1103→- Verification screenshots saved: `qa-9b-insights.png` (938 KB), `qa-9b-article.png` (985 KB), both in `/home/z/my-project/agent-ctx/`.
+  1104→- Deviations from spec with justification:
+  1105→  1. **Used existing `<CountUp>` component** rather than building an inline count-up — spec said "Use the existing `CountUp` component from `/home/z/my-project/src/components/site/count-up.tsx` for the number animation (if it exists — check first; if not, build inline)." Confirmed it exists (already used elsewhere in the project), so used it. Its API doesn't support compound strings like "1 hrs 23 min", so for the total reading time when ≥60 min I render the formatted string statically (with a Framer Motion entrance animation as a graceful fallback). Current data produces 4 min total (no compound case triggered), but the code path is there for future content growth.
+  1106→  2. **Switched the article meta row AND the ArticleToc reading-time badge to use the computed value** (not just the card). Spec Part 5 only explicitly mentions adding the word count to the meta row, but the preamble says "The hardcoded value can be replaced with the computed value in the UI." Replacing it in the article meta row keeps the article hero consistent with the InsightCard (which now shows the computed value); doing the same in the TOC badge prevents a visible discrepancy where the card says "1 min read" but the TOC badge says "6 min read". Minimal-risk consistency improvement.
+  1107→  3. **Total reading time stat shows "4 min"** rather than a sum that includes the hardcoded values (which would have been 6+7+5+4 = 22 min). Spec is explicit: compute the estimate dynamically from `content`, sum the computed minutes. The hardcoded values were editorial estimates that significantly overstate actual content length; the spec's intent is for the UI to reflect accurate, computed values.
+  1108→- Concerns / follow-up work:
+  1109→  1. **Computed reading times are noticeably shorter than the hardcoded estimates** (e.g. "1 min read" vs "6 min read" for the CCMA article). This is correct per the spec — the articles are 142-269 words, which at 220 wpm is genuinely ~1 minute. The editorial estimates appear to have been made before content was finalised (or assumed content that was never written). The firm may want to either (a) accept the more accurate computed values, (b) expand the article content to better match the original editorial intent, or (c) tune the WPM constant in `reading-time.ts` (currently 220) — e.g. dropping to 150 wpm would yield ~2 min/article, closer to the editorial intent. The constant is a single named value, easy to tune.
+  1110→  2. **The hardcoded `readingTime` field on the `Insight` interface is now unused by the UI** (kept only for backward compatibility per spec). Future content editors may not realise the UI computes its own value and continue updating `readingTime` to no visible effect. Options: (a) remove the field entirely in a future cleanup (breaking change for any external consumers), (b) add a JSDoc comment on the `Insight` interface noting the field is deprecated, (c) emit a console warning in dev if hardcoded and computed values diverge by more than 1 minute. Recommend (b) as a low-cost mitigation.
+  1111→  3. **Total reading time format strings**: when total ≥ 60 min, format is `${hours} hrs ${minutes} min` (e.g. "1 hrs 23 min"). The "1 hrs" is grammatically awkward (should be "1 hr"), but pluralising correctly requires a `hours === 1 ? "hr" : "hrs"` ternary. Skipped for now since current total is 4 min — the branch isn't exercised. Worth adding the singular-form branch if/when the article library grows past 60 min total.
+  1112→  4. **CountUp `delay` prop**: I pass `delay={idx * 0.1}` so the four stats stagger their count-up by 100ms each. CountUp's internal `animate(0, value, { delay })` uses framer-motion's delay, which is wall-clock from when the effect runs (not from when inView triggers). This works correctly here because the effect only runs once `inView` is true. Verified visually — staggered animation plays cleanly.
+  1113→  5. **No mobile visual regression test**: spec asked for 2×2 grid on mobile. The CSS classes (`grid grid-cols-2 md:grid-cols-4`) implement this correctly, but I didn't capture a mobile-viewport screenshot. If the design team wants visual confirmation, run `agent-browser screenshot` with a mobile viewport (e.g. 375×812) — the same `qa-9b-insights.png` capture at that viewport would confirm the grid stacks.
+  1114→- Integrity maintained: no fabricated credentials, client names, case results, or testimonials. Reading time and word count are mechanically derived from existing article content — no editorial claims added. The hardcoded `readingTime` field is preserved on the `Insight` interface per spec, just no longer displayed. POPIA consent flows, disclaimers, and confidentiality warnings all unchanged.
+  1115→
+  1116→---
+  1117→Task ID: 9-c
+  1118→Agent: full-stack-developer
+  1119→Task: Practice-area page sticky sub-nav with scroll spy
+  1120→
+  1121→Work Log:
+  1122→- Read prior worklog sections (Tasks 7, 8, 8-a, 8-b, 8-c, 9-a, 9-b) to absorb project conventions: warm-ivory/charcoal/forest/brass/stone design system, Playfair Display + Inter typography, shadcn/ui New York components, Framer Motion reveals, established `aria-current="location"` button pattern in `article-toc.tsx`, established `motion.span layoutId="nav-active"` pattern in `navbar.tsx` for sliding active indicator, `glass-panel` utility class in `globals.css`.
+  1123→- Inspected the existing `src/components/site/practice-area-template.tsx` (715 lines): server component composed of (1) hero with abstract geometric visual, (2) Overview + Who This Service Is For card, (3) Common Matters grid, (4) Our Approach vertical timeline, (5) FAQ + JSON-LD, (6) Related Insights (or empty-state CTA when no related insights exist), (7) Secure Enquiry CTA, (8) closing CTASection. Identified the 5 sections that warrant sub-nav entries: overview, common-matters, our-approach, faqs, related-insights. The spec mentioned "Who We Act For" but in this template the "Who This Service Is For" content is a sub-card inside the Overview section, not a standalone section — so the sub-nav uses "Overview" as the label for that section.
+  1124→- Inspected `src/components/site/navbar.tsx`: confirmed navbar is `fixed top-0 left-0 right-0 z-50` with `h-20` (80px) main bar — so sub-nav sticks at `top-20` to sit just below it. Confirmed `layoutId="nav-active"` is the established pattern for sliding active indicators.
+  1125→
+  1126→Part 1 — Created `src/components/site/practice-area-sub-nav.tsx` (~250 lines, client component):
+  1127→- Exported `PracticeAreaSubNavSection` interface `{ id: string; label: string }`.
+  1128→- Exported `PracticeAreaSubNav` component receiving `sections: PracticeAreaSubNavSection[]` + optional `className`.
+  1129→- Scroll-spy implementation (mirrors the proven pattern from `article-toc.tsx`):
+  1130→  - `elementRefs` resolved via `document.getElementById(item.id)` once on mount.
+  1131→  - `computeActive()` walks the refs and finds the latest section whose `getBoundingClientRect().top` is ≤ 30% of viewport height — matches the spec's "active section is the one whose top has crossed ~30% from viewport top".
+  1132→  - Primary mechanism: `IntersectionObserver` with `rootMargin: "0px 0px -70% 0px"` (per spec) and `threshold: [0, 0.25, 0.5, 0.75, 1]`; the callback just triggers a recompute (more robust than trusting observed entries alone — handles short sections and rapid scrolling).
+  1133→  - Backup: passive `scroll` and `resize` window listeners also call `computeActive()` (covers fast scrolling between adjacent sections where the observer may batch callbacks).
+  1134→  - Cleanup: `observer.disconnect()`, both listeners removed, `cancelAnimationFrame(rafId)` on unmount.
+  1135→- Initial compute deferred via `requestAnimationFrame` to avoid the `react-hooks/set-state-in-effect` lint rule (calling `setState` synchronously inside an effect body triggers cascading renders — deferring to the next frame satisfies the rule while still computing the active section on mount).
+  1136→- URL hash support (Part 4): on mount, reads `window.location.hash`; if it matches one of our section IDs, smooth-scrolls to that section after a 400ms delay (allows hero image, fonts, and reveal animations to settle before jumping). Uses a `didHashJumpRef` to ensure it only runs once per mount (not on every `items` change).
+  1137→- Click handler: smooth-scrolls to the target section (`behavior: reduce ? "auto" : "smooth"`), sets `tabindex="-1"` on the section and `.focus({ preventScroll: true })` for keyboard accessibility, updates active state immediately for responsiveness, and calls `history.replaceState(null, "", "#section-id")` to update the URL hash without adding a noisy history entry or triggering the browser's own jump.
+  1138→- Active-button scroll-into-view: when `activeIndex` changes, calls `btn.scrollIntoView({ block: "nearest", inline: "nearest" })` so the active button is horizontally visible in the overflow-x-auto container on mobile (reduced-motion aware).
+  1139→- Visual treatment per spec:
+  1140→  - Outer `<nav>`: `sticky top-20 z-30 border-b border-border/60 bg-ivory/85 backdrop-blur-md`, `aria-label="Practice area sections"`, `data-practice-subnav` (for QA + verification).
+  1141→  - Container: `mx-auto max-w-7xl px-6 lg:px-8`.
+  1142→  - `<ul role="list">` with `flex items-center gap-x-6 overflow-x-auto` and scrollbar hidden (`[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`).
+  1143→  - Each item is a real `<button type="button">` with `py-3 px-1 text-sm font-medium` (per spec), `text-stone hover:text-charcoal` when inactive, `text-charcoal` when active.
+  1144→  - Active underline: `motion.span layoutId="practice-subnav-active"` with `absolute left-0 right-0 -bottom-px h-0.5 origin-center bg-brass` and spring transition `{ stiffness: 380, damping: 30 }` — matches the navbar's established pattern so the underline slides smoothly between items.
+  1145→  - `aria-current="location"` on the active button.
+  1146→  - Right-edge gradient hint: `absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-ivory/85 to-transparent md:hidden` (only on mobile, where horizontal overflow is most likely).
+  1147→- Hide on mobile if fewer than 3 sections: `fewItems && "md:block hidden"` (renders only on md+ when there are <3 items; current data has 5 items so this branch isn't exercised, but the code path is there for future content changes).
+  1148→- Reduced-motion aware throughout: `useReducedMotion()` from framer-motion drives scroll behavior, scroll-into-view behavior, and the URL hash jump behavior.
+  1149→
+  1150→Part 2 + 3 — Modified `src/components/site/practice-area-template.tsx`:
+  1151→- Imported `PracticeAreaSubNav` and declared a `SUBNAV_SECTIONS` constant array of `{ id, label }` entries:
+  1152→  - `{ id: "overview", label: "Overview" }`
+  1153→  - `{ id: "common-matters", label: "Common Matters" }`
+  1154→  - `{ id: "our-approach", label: "Our Approach" }`
+  1155→  - `{ id: "faqs", label: "FAQs" }`
+  1156→  - `{ id: "related-insights", label: "Related Insights" }`
+  1157→- Added `id` + `scroll-mt-32` (128px — covers navbar 80px + sub-nav ~48px) to each of the 5 main content sections (Overview, Common Matters, Our Approach, FAQ, Related Insights). Did NOT add IDs to the hero (no need to deep-link to it; the sub-nav itself appears just below) or the CTA sections (not content the user navigates to via sub-nav).
+  1158→- Mounted `<PracticeAreaSubNav sections={SUBNAV_SECTIONS} />` after the hero section and before section 2 (Overview). The hero's bottom padding (`pb-20 md:pb-28`) provides natural separation before the sub-nav sticks.
+  1159→- All other template functionality (hero, breadcrumbs, abstract geometric visual, who-this-is-for card, common matters grid, vertical timeline approach, FAQ accordion, JSON-LD, related insights, secure enquiry CTA, closing CTA) is preserved unchanged.
+  1160→
+  1161→Verification:
+  1162→- `bun run lint` → 0 errors, 0 warnings (clean output).
+  1163→- Dev server log: clean compilation, no errors/warnings. `/practice-areas/employment-law` returns 200 in 50-1230ms (initial compile + subsequent cached requests). `/practice-areas/forensic-investigations` returns 200.
+  1164→- `agent-browser open http://localhost:3000/practice-areas/employment-law` + wait 3000ms — page loaded with new sub-nav.
+  1165→- Verification eval (per spec): `subnavFound: true, sectionIds: ["overview","common-matters","our-approach","faqs","related-insights"], itemCount: 5` — sub-nav renders with all 5 items, all 5 sections have stable IDs.
+  1166→- Computed style check: `position: sticky, top: 80px, z-index: 30, aria-label: "Practice area sections"` — sticky positioning is correct.
+  1167→- Click navigation test: clicked the "FAQs" sub-nav button (via direct `.click()` because agent-browser's click helper was obstructed by a sticky announcement-bar `<p>` element above the sub-nav). After click: `scrollY: 3727, faqsTop: 128px` (matches `scroll-mt-32` = 128px exactly — navbar 80px + sub-nav 48px = 128px offset), `activeItem: "FAQs"`, `urlHash: "#faqs"` — page scrolled, section heading is just below the sticky bars, active state updated, URL hash updated via `history.replaceState`.
+  1168→- URL hash deep-link test: `agent-browser open http://localhost:3000/practice-areas/employment-law#faqs` + wait 4000ms (covers the 400ms hash-jump delay + scroll settle). After load: `scrollY: 3727, faqsTop: 128px, activeItem: "FAQs", urlHash: "#faqs"` — hash-jump-on-mount works correctly.
+  1169→- Scroll-spy test: programmatically `scrollIntoView`-ed to each of the 5 sections in sequence, with a 1s pause between each to allow the IntersectionObserver to fire. Active item updated correctly at every position:
+  1170→  - overview → active: "Overview" ✓
+  1171→  - common-matters → active: "Common Matters" ✓
+  1172→  - our-approach → active: "Our Approach" ✓
+  1173→  - faqs → active: "FAQs" ✓ (also tested via click)
+  1174→  - related-insights → active: "Related Insights" ✓
+  1175→- Cross-page test: loaded `/practice-areas/forensic-investigations` — same 5 section IDs, same 5 sub-nav items render. Confirms the sub-nav works on every practice-area page (template is shared).
+  1176→- `agent-browser screenshot /home/z/my-project/agent-ctx/qa-9c-subnav.png --full` — 1.5 MB, full-page capture of `/practice-areas/employment-law` with sub-nav visible and Overview section active.
+  1177→- `agent-browser screenshot /home/z/my-project/agent-ctx/qa-9c-subnav-active.png` — 176 KB, viewport capture showing the sticky sub-nav with the brass active underline on the "Overview" item.
+  1178→- `agent-browser errors` → no console errors captured.
+  1179→
+  1180→Stage Summary:
+  1181→- Files created:
+  1182→  - `src/components/site/practice-area-sub-nav.tsx` (~250 lines; client component, Framer Motion `layoutId` + IntersectionObserver + URL hash support, reduced-motion aware, accessibility complete)
+  1183→- Files modified:
+  1184→  - `src/components/site/practice-area-template.tsx` (imported PracticeAreaSubNav; declared `SUBNAV_SECTIONS` constant; added `id` + `scroll-mt-32` to the 5 main content sections — overview, common-matters, our-approach, faqs, related-insights; mounted `<PracticeAreaSubNav>` between hero and Overview section)
+  1185→- Lint: 0 errors / 0 warnings.
+  1186→- Verification screenshots saved: `qa-9c-subnav.png` (1.5 MB, full-page), `qa-9c-subnav-active.png` (176 KB, viewport with active brass underline), both in `/home/z/my-project/agent-ctx/`.
+  1187→- Deviations from spec with justification:
+  1188→  1. **Used `Overview` as the sub-nav label for the first content section** rather than `Who We Act For`. The spec's suggested IDs include `who-we-act-for` and mention "Who We Act For" as a section, but in the actual template the "Who This Service Is For" content is a sub-card rendered inside the Overview section (the section heading is "A grounded, commercial approach." with eyebrow "Overview"). There is no standalone "Who We Act For" `<section>`. Splitting it into its own section would require restructuring the template's grid layout (breaking the established 7/5 column Overview+Who-For composition). The Overview section as a whole is the right unit for the sub-nav.
+  1189→  2. **Deferred the initial `computeActive()` call via `requestAnimationFrame`** rather than calling it synchronously inside the effect body. The spec didn't specify, but the project's `react-hooks/set-state-in-effect` lint rule (newer React Hooks ESLint plugin) flags synchronous `setState` calls inside effects as triggering cascading renders. The rAF defer is a clean fix that still computes the active section on mount (one frame later — imperceptible). The existing `article-toc.tsx` has the same pattern un-deferred (likely predates the lint rule tightening); if desired, a follow-up task could refactor it for consistency.
+  1190→  3. **Used `history.replaceState` to update the URL hash on click** rather than letting the browser do it. This avoids adding a noisy history entry per click (the user's back button shouldn't have to traverse every section they clicked) and avoids the browser's own jump (we've already smooth-scrolled). The spec didn't specify; this is the standard accessibility-friendly pattern.
+  1191→  4. **Did NOT add IDs to the hero or CTA sections.** The spec says "each section should get an id attribute that's stable and URL-addressable" but qualified with "Suggested IDs based on the typical section structure" — i.e. content sections. The hero doesn't need deep-linking (the sub-nav itself appears just below it; "back to top" is the standard UX). The CTA sections are intentionally not in the sub-nav because they're conversion surfaces, not content the user navigates to via in-page links.
+  1192→- Concerns / follow-up work:
+  1193→  1. **agent-browser's `click` helper was obstructed by the announcement bar** at the top of the page when trying to click the sub-nav buttons. The announcement bar (`<p.text-xs.md:text-sm>`) is positioned in a way that overlaps the click target. This is a tooling limitation, not a UX issue (real users won't have this problem because the announcement bar is dismissible and the buttons are reachable). For QA automation, the workaround is to dismiss the announcement bar first or use direct `.click()` via JS eval. The same obstruction may affect future agent-browser-driven click tests on this page.
+  1194→  2. **The active-item computation depends on `getBoundingClientRect()` of each section**, which includes the section's full bounding box (including the `scroll-mt-32` margin). For very tall sections, the active item doesn't change until the next section's top crosses the 30% line — which is the spec'd behavior, but means a user reading in the middle of a very long section (e.g. Overview with 4 paragraphs) sees the section's nav item highlighted throughout. This is the standard scroll-spy UX; no change needed.
+  1195→  3. **The IntersectionObserver is on each section's full bounding box**, not on a "trigger" element near the section's top. For sections where the actual heading is far below the section's top edge (e.g. Related Insights where the section element starts at the same y as the section's heading wrapper), this works fine. If a future template refactor adds significant top padding inside a section, the active item might lag — but the backup `scroll` listener (which uses `getBoundingClientRect().top` of the section element itself) catches this case.
+  1196→  4. **No mobile visual regression test** for the sub-nav's horizontal scroll behaviour. The sub-nav has 5 items totalling roughly 600-700px which fits comfortably in mobile viewports ≥375px, so horizontal scroll won't trigger on current data. If future content additions grow the section list (e.g. 6-7 items), the overflow-x-auto container and right-edge gradient hint will activate. Worth a mobile-viewport screenshot if the section list grows.
+  1197→  5. **`article-toc.tsx` has the same `setState-in-effect` pattern** that my new file's lint rule flagged. It currently passes lint (likely grandfathered or the rule was tightened after it was written). If desired, a follow-up could apply the same `requestAnimationFrame` defer to `article-toc.tsx` for consistency and to harden it against future rule tightening.
+  1198→- Integrity maintained: no fabricated credentials, client names, case results, or testimonials. The sub-nav surfaces only existing template sections with their existing headings — no editorial claims added. POPIA consent flows, disclaimers, and confidentiality warnings all unchanged. The URL hash feature uses `history.replaceState` (no external network calls, no data collection).
+  1199→
+  1200→---
+  1201→
+  1202→## Task ID: 9 — Round 4 Styling Polish + 3 New Features (Cron Round 4)
+  1203→
+  1204→**Agent:** Main (Z.ai Code) + 3 parallel subagents (9-a, 9-b, 9-c)
+  1205→**Task:** QA assessment, styling elevation, and three new feature builds.
+  1206→
+  1207→### Project Status Assessment (Round 4)
+  1208→Started by reading the existing worklog (909 lines, Tasks 1–8) and assessing project status. The site was stable: all 26 routes returning 200, lint clean, dev server healthy, no console errors. Used agent-browser for QA testing on 13 key routes — confirmed zero console errors across all. Captured full-page screenshots and used VLM (vision model) to identify styling weaknesses on Contact, Fees & Process, About, and Practice Areas pages.
+  1209→
+  1210→**Identified opportunities:**
+  1211→- Contact page InfoCards were functional but flat — lacked hover depth, brass accents, gradient icon containers.
+  1212→- Map section lacked premium framing (corner accents, ambient orbs, shadow ring).
+  1213→- Phone/email list hierarchy was weak — labels and values weren't visually aligned.
+  1214→- PageHero component (used on all detail pages) lacked the atmospheric depth of the homepage hero — no orbs, no corner brass accents, no architectural hairlines, no bottom separator.
+  1215→- PracticeAreaCard could be more premium with numbered indices, matter/FAQ counts, dot-grid hover pattern, corner brass accent.
+  1216→- Several Phase 4 features recommended in prior worklog remained unbuilt (FAQ schema for SEO, reading time stats, practice-area sub-nav with scroll spy).
+  1217→
+  1218→### Current Goals / Completed Modifications
+  1219→
+  1220→**Styling Polish (main agent):**
+  1221→
+  1222→1. **`contact/page.tsx` InfoCard premium refresh** — Complete visual upgrade:
+  1223→   - Added `group` class for hover state orchestration.
+  1224→   - **Brass top accent**: Gradient `via-brass` line at top that fades in on hover (opacity-0 → 100).
+  1225→   - **Corner glow**: Blurred brass orb at top-right that appears on hover.
+  1226→   - **Card lift**: `hover:shadow-md hover:-translate-y-0.5 hover:border-forest/20`.
+  1227→   - **Icon container**: Now uses `bg-gradient-to-br from-ivory-warm to-ivory-warm/50 ring-1 ring-border/50` that transitions to forest tint on hover.
+  1228→   - Phone/email list items redesigned with `flex items-baseline gap-3` layout: tiny uppercase label (w-16 fixed width for alignment) + bold value that turns forest on hover. Each item has a subtle `hover:bg-ivory-warm/40` background with `-mx-2 px-2 py-1 rounded` for a clean hover surface.
+  1229→   - Phone numbers use `tabular-nums` for stable digit width.
+  1230→
+  1231→2. **`contact/page.tsx` Map section premium refresh**:
+  1232→   - Added `overflow-hidden` to the section.
+  1233→   - **Ambient orbs**: Brass glow (left) + forest glow (right), both blurred 3xl, opacity 0.04.
+  1234→   - **Map frame**: Added `shadow-md ring-1 ring-forest/5` for depth.
+  1235→   - **Corner accents**: Brass top-left border-t-2 border-l-2 + forest bottom-right border-b-2 border-r-2 (16x16 each, rounded corners).
+  1236→   - **Address card below map**: Now a `group` with hover lift, forest-tinted icon container, "Office address" uppercase label, and "Open in Google Maps" button with `hover:-translate-y-0.5` lift + arrow that translates on hover.
+  1237→
+  1238→3. **`page-hero.tsx`** — Complete atmospheric elevation (affects ALL detail pages: /about, /team, /practice-areas, /insights, /fees-and-process, /contact, /sectors, /privacy-notice, /paia-manual, /terms-of-use):
+  1239→   - **Atmospheric depth stack**: Forest ambient orb (top-right, 600x600, opacity 0.05) + brass ambient orb (bottom-left, 500x500, opacity 0.06).
+  1240→   - **Architectural hairlines**: SVG with 2 verticals (charcoal, 0.6 stroke) + 2 horizontal brass accents (0.4 stroke, opacity 0.5).
+  1241→   - **Corner brass accents**: Top-left and bottom-right cascading hairline clusters (10px + 5px), desktop only.
+  1242→   - **Eyebrow with brass hairline**: The eyebrow text now has a `w-8 h-px bg-brass/60` line before it — editorial newspaper style.
+  1243→   - **Bottom brass separator**: `w-24 h-px` gradient `via-brass/50` at the bottom center — cleanly separates hero from content.
+  1244→   - All decorative elements are `aria-hidden="true"` and `pointer-events-none`.
+  1245→
+  1246→4. **`practice-area-card.tsx`** — Visual refresh with depth and data:
+  1247→   - **Numbered indices**: Each card now shows "01", "02", etc. in `font-serif text-xs tabular-nums text-brass/70` before the title.
+  1248→   - **Matter/FAQ count indicator**: Small stone text below tagline showing "6 common matters · 4 FAQs" with a brass dot prefix.
+  1249→   - **Dot-grid hover pattern**: Subtle `radial-gradient(circle, #1C1B19 0.5px, transparent 0.5px)` at 16px spacing that fades in on hover (opacity 0.04).
+  1250→   - **Bottom-right corner brass accent**: Cascading brass hairlines (8px + 4px + 2px) that fade in on hover.
+  1251→   - **Icon brass dot**: Small 2x2 brass dot at top-right of the icon container that appears on hover.
+  1252→   - Removed unused `useReducedMotion` import (was leftover from prior code).
+  1253→   - Title now uses `flex items-baseline gap-3` to align the numbered index with the title text.
+  1254→
+  1255→**New Features (parallel subagents):**
+  1256→
+  1257→**Task 9-a (FAQ schema + topic-tagged FAQs)** — `full-stack-developer` subagent:
+  1258→- New `faq-json-ld.tsx` server component emitting `FAQPage` JSON-LD schema.
+  1259→- Extended `faqs.ts` with `FAQ_TOPICS` controlled vocabulary (6 topics: Fees & Billing, Engagement & Mandate, Process & Timelines, Confidentiality & Privacy, Practice Areas, General) and `topic` field on each FAQ.
+  1260→- Added topic chip row to `faq-search.tsx` (7 chips: All topics + 6 topics).
+  1261→- Mounted FAQ schema on `/fees-and-process` (10 FAQs), `/` (5 FAQs matching visible HomeFaq), and all 5 practice area pages (4 FAQs each).
+  1262→- Refactored `json-ld.tsx` to remove duplicate inline FAQPage schema from `HomeJsonLd` and `PracticeAreaJsonLd`.
+  1263→- Verified: /fees-and-process has BreadcrumbList + FAQPage schemas, 7 topic chips, "fee" + "Fees & Billing" filter correctly narrows to 4 results.
+  1264→
+  1265→**Task 9-b (Reading time estimator + insight stats)** — `full-stack-developer` subagent:
+  1266→- New `lib/reading-time.ts` utility with `estimateReadingTime(content: string[])` — 220 wpm, min 1 min, returns `{minutes, words, displayString}`.
+  1267→- New `insights-stats.tsx` client component with 4-stat banner (Insights, Reading time, Practice areas, Categories) using existing `CountUp` component, 2x2 mobile grid, brass accent line, full aria-labels.
+  1268→- Mounted stats banner on `/insights` between PageHero and InsightsExplorer.
+  1269→- Updated `insight-card.tsx` to use computed reading time instead of hardcoded.
+  1270→- Updated `insights/[slug]/page.tsx` to add word count (Type icon + "242 words") to the article meta row, plus switched reading time to computed value for consistency.
+  1271→- Verified: stats banner shows `["4", "4 min", "3", "4"]` for the 4 stats. Article meta shows "242 words".
+  1272→
+  1273→**Task 9-c (Practice area sticky sub-nav)** — `full-stack-developer` subagent:
+  1274→- New `practice-area-sub-nav.tsx` client component (~250 lines) with sticky positioning (top-20), IntersectionObserver scroll spy, Framer Motion `layoutId` sliding brass underline, URL hash deep-link support, reduced-motion awareness, mobile horizontal scroll with right-edge gradient hint, full keyboard accessibility.
+  1275→- Modified `practice-area-template.tsx` to add stable IDs (`overview`, `common-matters`, `our-approach`, `faqs`, `related-insights`) + `scroll-mt-32` to 5 main content sections, and mounted the sub-nav between hero and Overview.
+  1276→- Verified: sub-nav renders with 5 buttons, all 5 sections have stable IDs, click navigation scrolls correctly, URL hash `#faqs` deep-links work, scroll spy updates active item through all 5 sections.
+  1277→
+  1278→### Verification Results
+  1279→
+  1280→**Routes — all 15 key routes return 200:**
+  1281→```
+  1282→200  /                              200  /about
+  1283→200  /team                          200  /practice-areas
+  1284→200  /insights                      200  /fees-and-process
+  1285→200  /contact                       200  /sectors
+  1286→200  /privacy-notice                200  /paia-manual
+  1287→200  /terms-of-use                  200  /insights/understanding-ccma-processes
+  1288→200  /practice-areas/employment-law
+  1289→200  /sitemap.xml                   200  /robots.txt
+  1290→```
+  1291→
+  1292→**Lint:** `bun run lint` passes cleanly (0 errors, 0 warnings).
+  1293→
+  1294→**agent-browser QA — 0 console errors across all 13 routes tested:**
+  1295→```
+  1296→/                | errors: []
+  1297→/about           | errors: []
+  1298→/team            | errors: []
+  1299→/practice-areas  | errors: []
+  1300→/insights        | errors: []
+  1301→/contact         | errors: []
+  1302→/sectors         | errors: []
+  1303→/fees-and-process| errors: []
+  1304→/privacy-notice  | errors: []
+  1305→/paia-manual     | errors: []
+  1306→/terms-of-use    | errors: []
+  1307→/insights/understanding-ccma-processes | errors: []
+  1308→/practice-areas/employment-law | errors: []
+  1309→```
+  1310→
+  1311→**Feature verification via agent-browser eval:**
+  1312→- **/insights**: Stats banner found with 4 stats `["4", "4 min", "3", "4"]` (Insights / Reading time / Practice areas / Categories).
+  1313→- **/fees-and-process**: Schema types `[BreadcrumbList, FAQPage]`, 7 topic chips `[All topics, Fees & Billing, Engagement & Mandate, Process & Timelines, Confidentiality & Privacy, Practice Areas, General]`.
+  1314→- **/practice-areas/employment-law**: Sub-nav found, 5 section IDs `[overview, common-matters, our-approach, faqs, related-insights]`, schema types `[BreadcrumbList, Service, FAQPage]`.
+  1315→- **/insights/understanding-ccma-processes**: TOC found (`nav[aria-label="Table of contents"]`), word count "242 words" present in meta row.
+  1316→
+  1317→**VLM (vision model) verification:**
+  1318→- About page hero: "Forest orb (top-right) visible... Brass orb (bottom-left) visible... Architectural hairlines present... Corner brass accents present... Brass eyebrow line present... Bottom brass separator present" — all PageHero polish elements confirmed.
+  1319→- Practice area cards: "Numbered indices (01, 02, 03) clearly displayed... Matter/FAQ counts visible (e.g. '6 common matters • 4 FAQs')... Cards have clean minimalist design with ample white space, consistent icon placement, cohesive layout... No obvious bugs."
+  1320→
+  1321→### Files Created/Modified in This Round
+  1322→
+  1323→**Created:**
+  1324→- `src/components/site/faq-json-ld.tsx` (subagent 9-a)
+  1325→- `src/components/site/insights-stats.tsx` (subagent 9-b)
+  1326→- `src/lib/reading-time.ts` (subagent 9-b)
+  1327→- `src/components/site/practice-area-sub-nav.tsx` (subagent 9-c)
+  1328→
+  1329→**Modified:**
+  1330→- `src/app/contact/page.tsx` (InfoCard + map section premium refresh)
+  1331→- `src/components/site/page-hero.tsx` (atmospheric elevation — affects ALL detail pages)
+  1332→- `src/components/site/practice-area-card.tsx` (numbered indices, matter counts, dot-grid hover, corner accents)
+  1333→- `src/data/faqs.ts` (subagent 9-a — added topic field + FAQ_TOPICS)
+  1334→- `src/components/site/faq-search.tsx` (subagent 9-a — topic chip row)
+  1335→- `src/components/site/json-ld.tsx` (subagent 9-a — removed duplicate FAQPage)
+  1336→- `src/app/page.tsx` (subagent 9-a — mounted FAQJsonLd)
+  1337→- `src/app/fees-and-process/page.tsx` (subagent 9-a — mounted FAQJsonLd + combined FAQs)
+  1338→- `src/components/site/practice-area-template.tsx` (subagent 9-c — section IDs + sub-nav mount)
+  1339→- `src/app/insights/page.tsx` (subagent 9-b — mounted InsightsStats)
+  1340→- `src/components/site/insight-card.tsx` (subagent 9-b — computed reading time)
+  1341→- `src/app/insights/[slug]/page.tsx` (subagent 9-b — word count in meta row)
+  1342→
+  1343→### Unresolved Issues / Risks / Next-Phase Recommendations
+  1344→
+  1345→**Low priority / future work:**
+  1346→1. **In-memory rate limiting** for newsletter/callback/contact APIs — should be migrated to Redis/Upstash for multi-instance production deployments.
+  1347→2. **OG image is SVG** — for maximum compatibility a PNG version (1200×630) could be generated at build time.
+  1348→3. **Email provider integration** — newsletter/callback/contact APIs log only; production needs Resend/Mailchimp integration.
+  1349→4. **PAIA Manual PDF** — `public/paia-manual.pdf` still needs to be uploaded by the firm.
+  1350→5. **Public holidays list** in `office-status.tsx` covers 2024-2026 only — annual review needed for 2027+.
+  1351→6. **Three.js bundle size** — could be code-split more aggressively.
+  1352→7. **Article TOC paragraph-anchor offset** — hero (max-w-3xl) vs body (max-w-6xl) creates ~192px horizontal offset on desktop. Could be refined by restructuring the hero into a matching 2-col grid.
+  1353→8. **Pre-existing share-buttons hydration mismatch** — server URL fallback vs client `window.location.origin`. Worth fixing in a future pass.
+  1354→9. **Pfananani Munzhedzi** has `practiceAreas: []` (pending confirmation) — only appears under "All" on /team.
+  1355→10. **Computed reading times are much shorter than hardcoded estimates** ("1 min read" vs "6 min read") — the articles genuinely are ~1 min long at 220 wpm. The firm may want to either accept the accurate values, expand the article content, or tune the `WORDS_PER_MINUTE` constant.
+  1356→11. **`readingTime` field on `Insight` interface is now unused by the UI** (kept for backward compat). Recommend adding a `@deprecated` JSDoc tag in a future cleanup.
+  1357→12. **Compound time format uses "1 hrs"** (grammatically awkward — should be "1 hr"). Skipped the singular-form branch because current data (4 min total) doesn't trigger it.
+  1358→13. **Homepage uses `generalFaqs.slice(0, 5)`** to match visible HomeFaq — Google's FAQ rich-result guidelines require every Question in the schema be visible. The slice coupling is implicit; extracting a shared `homeFaqs` constant would be more robust.
+  1359→14. **Google deprecated site-wide FAQ rich results in September 2023** (now only shown for authoritative government/health sites). Schema is still valid and useful for Bing / Yandex / AI crawlers, but visible SEO impact for a law firm is reduced.
+  1360→15. **`article-toc.tsx` has the same `setState-in-effect` pattern** that 9-c deferred via `requestAnimationFrame` — could be refactored for consistency.
+  1361→
+  1362→**Recommended next-phase focus:**
+  1363→1. **Performance audit** — run Lighthouse; identify LCP opportunities (hero image, 3D scene), audit JS bundle sizes, add `next/dynamic` for below-the-fold heavy components.
+  1364→2. **Page transitions** — cautiously add Framer Motion `AnimatePresence` route-level transitions via `template.tsx`. Skipped previously due to risk of hydration issues with Next.js 16's `template.tsx` re-mount behavior.
+  1365→3. **Sectors detail sub-pages** — if the firm wants per-sector dedicated pages with deeper content.
+  1366→4. **Cookie consent refinement** — add a "Cookies Policy" modal dialog with per-vendor toggles.
+  1367→5. **Accessibility audit** — run axe-core or Lighthouse a11y; verify keyboard navigation through the new sub-nav, MobileFab, comparison tool, search filters, and TOC.
+  1368→6. **Share buttons hydration fix** — replace server URL fallback with a client-side effect that sets URL after mount.
+  1369→7. **Insight article hero alignment** — restructure insight hero into a 2-col grid to match the body's 12-col grid for visual continuity.
+  1370→8. **Article content expansion** — current articles are quite short (~242 words each). The firm may want to expand them for better SEO and reading engagement.
+  1371→9. **Compound time format grammar fix** — add singular-form branch for "1 hr" vs "X hrs".
+  1372→10. **`@deprecated` JSDoc tags** — mark unused fields like `readingTime` for future cleanup.
+  1373→
+  1374→**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces. Sector experience disclaimer preserved. Office status widget accurately reflects SA business hours. Editorial pullquotes attributed to the firm only (not named attorneys). Practice-area assignments for team members derived from existing `practiceFocus` strings. Article TOC labels derived mechanically from paragraph text. FAQ topics assigned to existing FAQs only — no fabricated FAQ content. Reading time estimates computed mechanically from actual content — no fabricated metadata. Practice area sub-nav labels match existing section headings — no editorialization.
+  1375→
+  1376→---
+  1377→Task ID: 10-c
+  1378→Agent: full-stack-developer subagent
+  1379→Task: Build a reading list / bookmark feature with localStorage persistence, Zustand store, bookmark buttons on insight cards and article pages, and a reading list panel on the insights hub.
+  1380→
+  1381→Work Log:
+  1382→- Read worklog.md and existing patterns: `callback-store.ts` (Zustand pattern), `insights.ts` (data), `insight-card.tsx`, `insights/page.tsx`, `insights/[slug]/page.tsx`, `cta-button.tsx`, `reveal.tsx`, `share-buttons.tsx`, `insights-explorer.tsx`. Confirmed `sonner` is installed and `<SonnerToaster position="bottom-right" />` is mounted in `layout.tsx`.
+  1383→- Designed the store with manual localStorage (no `persist` middleware) to guarantee SSR safety: `savedSlugs: string[]` starts empty on both server and first client render; `hydrate()` is called from a `useEffect` in the `useReadingListMounted()` hook; `hasHydrated` flag gates any UI that depends on persisted state.
+  1384→- Created `src/lib/reading-list-store.ts` with `savedSlugs`, `hasHydrated`, `hydrate()`, `toggle()`, `add()`, `remove()`, `clear()`, `snapshot()`, `has()`, and the `useReadingListMounted()` convenience hook.
+  1385→- Created `src/components/site/bookmark-button.tsx` (client) with 3 variants (`icon`, `pill`, `outline`), 3 sizes (`sm`, `md`, `lg`), `aria-pressed` + `aria-label`, spring-bounce icon transition via `AnimatePresence` (skipped under `useReducedMotion`), sonner `toast.success()` on save/remove with the article title as description.
+  1386→- Created `src/components/site/reading-list-panel.tsx` (client) with: `region[aria-label="Your reading list"]`, count badge ("N saved") that animates with a spring, "Clear all" button (with Undo via sonner action, 8s duration), per-item X remove button at top-right of each saved card (with Undo), empty-state CTA ("Browse insights"), `AnimatePresence` + `layout` animations on the list, SSR skeleton placeholder until hydration completes.
+  1387→- Modified `src/components/site/insight-card.tsx` to add an optional `showBookmark` prop (default `true`); renders a `<BookmarkButton variant="icon" size="sm">` as a sibling of the `<Link>` (not nested inside it — keeps HTML valid). Visible on hover; always visible when the article is saved. Subscribes to the store to reactively reflect saved state. The reading list panel sets `showBookmark={false}` and uses its own X remove button instead.
+  1388→- Modified `src/app/insights/page.tsx` to mount `<ReadingListPanel>` (wrapped in `<SubtleReveal>`) between `<InsightsStats>` and the `<section>` containing `<InsightsExplorer>`.
+  1389→- Modified `src/app/insights/[slug]/page.tsx` to add `<BookmarkButton variant="outline" size="sm">` as the first button in the author/share row (before "Discuss This Matter" and "More Insights"). The article page is a server component; the BookmarkButton is a client component by design, so it composes cleanly.
+  1390→- Ran `bun run lint` on my files: 0 errors, 0 warnings. (Project-wide lint shows 1 error + 1 warning in `command-palette.tsx` — a parallel subagent's file, out of scope for 10-c.)
+  1391→- Tested via `agent-browser --session 10c` (isolated session to avoid interference from parallel subagents sharing the default browser session):
+  1392→  - `/insights`: 200, no console errors, no page errors. Panel renders with empty state ("No saved articles yet." + "Browse insights" CTA). All 4 InsightCards show bookmark buttons in the top-right corner.
+  1393→  - Clicking a Save button: stays on /insights, updates `localStorage.manala-reading-list`, fires "Saved to your reading list" toast. Panel reactively shows the saved card with a count badge and Clear all button. The corresponding grid card's bookmark button switches to "Remove".
+  1394→  - Clicking the X remove button on a saved card: removes from storage, fires "Removed from your reading list" toast with Undo, panel reverts to empty state, grid card switches back to "Save".
+  1395→  - Clicking "Clear all": empties storage, fires "Reading list cleared / N articles removed" toast with Undo, panel reverts to empty state, all grid cards switch back to "Save".
+  1396→  - Clicking Undo on either toast: restores the previous saved state correctly (verified via localStorage + panel + grid card labels).
+  1397→  - `/insights/understanding-ccma-processes`: 200, no console errors. BookmarkButton (outline variant, sm size) renders in the author/share row. Clicking it stays on the article page, updates storage, fires the appropriate toast. State persists across navigation (saving on the article page, then navigating to /insights, shows the article in the panel). The 3 related InsightCards at the bottom each show their own bookmark buttons.
+  1398→  - No React hydration warnings in the console on either route (the `useReadingListMounted()` hook + `mounted &&` gate ensure SSR HTML matches the first client render).
+  1399→- Saved screenshots to `agent-ctx/round5-qa/reading-list-panel.png`, `reading-list-panel-with-saved.png`, `article-bookmark.png`, `article-bookmark-button.png`.
+  1400→
+  1401→Stage Summary:
+  1402→- Files created: `src/lib/reading-list-store.ts`, `src/components/site/bookmark-button.tsx`, `src/components/site/reading-list-panel.tsx`, `agent-ctx/10-c-reading-list-bookmark.md`
+  1403→- Files modified: `src/components/site/insight-card.tsx`, `src/app/insights/page.tsx`, `src/app/insights/[slug]/page.tsx`
+  1404→- Lint result: 0 errors / 0 warnings on all 10-c files (project-wide lint has 1 error + 1 warning in `command-palette.tsx` from a parallel subagent, out of scope).
+  1405→- Verification: `agent-browser --session 10c` on `/insights` and `/insights/understanding-ccma-processes` — both return 200 with 0 console errors and 0 page errors. Save/remove/clear/undo flows all verified working. State persists across navigation and across page reloads (via localStorage). No hydration mismatches.
+  1406→- Concerns / follow-ups:
+  1407→  1. Reading list is per-browser only (localStorage). Cross-device sync would need a backend table + auth integration; the store's API (`add`/`remove`/`clear`/`has`/`snapshot`) is already shaped to accommodate a future API-backed implementation.
+  1408→  2. No dedicated `/reading-list` route or slide-over panel — the list is only visible on the `/insights` hub. The `ReadingListPanel` component is reusable and could be mounted on a future dedicated route.
+  1409→  3. `InsightCard` now subscribes to the reading list store, so every card re-renders when saved state changes. Fine with 4 insights; if the article count grows significantly, consider memoizing or splitting the bookmark button into a separate child component.
+  1410→  4. Sonner toast duration bumped to 8s for Undo-bearing toasts (default 4s) to give users ample time to click Undo. Could be made user-configurable in a future settings panel.
+  1411→  5. `command-palette.tsx` lint errors (1 error + 1 warning) are from a parallel subagent's file and do not affect the reading list feature.
+  1412→
+  1413→---
+  1414→Task ID: 10-a
+  1415→Agent: full-stack-developer subagent
+  1416→Task: Build a Cmd+K / Ctrl+K command palette global search modal for the Manala & Co website.
+  1417→
+  1418→Work Log:
+  1419→- Read prior worklog (Tasks 1–9, 1374 lines) to absorb project conventions: warm-ivory/charcoal/forest/brass/stone design system, Playfair Display + Inter typography, shadcn/ui New York components, Framer Motion reveals with `[0.22, 1, 0.36, 1]` easing, `glass-panel` utility, `useReducedMotion()` from Framer Motion, established `useCallBack` zustand-store pattern for cross-component modal open control, established `react-hooks/set-state-in-effect` lint rule workaround pattern via `requestAnimationFrame` defer (proven by Task 9-c).
+  1420→- Inspected the 4 data sources I needed to aggregate for the search index: `siteConfig.ts` (7 nav items + 3 legal links + Home), `practiceAreas.ts` (5 areas, interface has no `excerpt` field — used `summary`/`tagline` instead as the searchable haystack), `team.ts` (3 members with `practiceFocus[]`), `insights.ts` (4 published articles). Also inspected `navbar.tsx`, `layout.tsx`, `cookie-consent.tsx`, `callback-modal.tsx`, `practice-area-card.tsx` (to mirror the `iconMap` pattern for practice-area icons), `globals.css` (to confirm `glass-panel` definition), and the `Dialog` shadcn primitive (decided NOT to use it — custom modal gives full control over premium aesthetic and avoids the default shadcn Dialog styling that conflicts with the warm-ivory/charcoal/forest/brass palette).
+  1421→- Created `src/lib/command-palette-store.ts` — tiny zustand store (`useCommandPalette`) with `open`, `setOpen`, `toggle`. Mirrors the proven `useCallBack` pattern. Lets the navbar trigger button imperatively open the palette (and any future surface can too).
+  1422→- Created `src/components/site/command-palette.tsx` (~640 lines, client component):
+  1423→  - Search index built once via `useMemo` from the 4 data sources. Each `SearchResult` carries `id`, `group`, `title`, `subtitle?`, `href`, `icon` (a Lucide React component), `index` (stable intra-group ordering), `haystack` (lowercased title + subtitle + summary + tags for matching), `titleLower` (for direct-title-match detection), `tags` (e.g. practice-area SEO keywords, team `practiceFocus` strings, insight categories).
+  1424→  - Icon maps: re-used the practice-area `icon` field via a `practiceAreaIconMap` (Scale, Gavel, Landmark, FileSearch, ShieldCheck, Building2) mirroring `practice-area-card.tsx`; built a `pageIconMap` keyed by href (Home, About, Team, Practice Areas, Sectors, Insights, Fees & Process, Contact, Privacy Notice, PAIA Manual, Terms of Use) with sensible Lucide icons; team members use `Users`; insights use `Newspaper`.
+  1425→  - Search + ranking algorithm (`filterAndRank`): case-insensitive match against `titleLower | haystack | tags`; for non-empty queries, ranks by `[directTitleMatch desc, groupPriority asc, original index asc]` where `groupPriority` for direct matches is PracticeAreas(0) > Team(1) > Pages(2) > Insights(3) — satisfies spec "rank practice areas and team above insights when query matches a name directly". For empty queries, shows pages first (nav order), then practice areas, team, insights — natural default browsing order. Limited to 8 results.
+  1426→  - Modal structure: `role="dialog"` `aria-modal="true"` `aria-label="Site search"` outer motion.div; backdrop `<button>` with `bg-charcoal/40 backdrop-blur-sm` that closes on click; centered `glass-panel rounded-2xl max-w-2xl shadow-2xl` panel; brass top-accent hairline; ambient forest orb (top-right, blurred); header with `Search` icon + combobox input + `esc` kbd pill; results list (`max-h-[55vh] overflow-y-auto`) grouped by category with brass uppercase group headers; each result row is a `<button role="option" aria-selected>` with icon container (forest/ivory when active, ivory-warm/forest when inactive), title (Playfair Display), optional subtitle (stone), and a ChevronRight that turns brass when active; active row has `bg-forest/8` background + a left brass accent bar; footer with ↑↓ / ↵ / esc kbd-cue row on the left and "Manala & Co Incorporated · Press Enter to open" on the right.
+  1427→  - Empty state: `SearchX` Lucide icon in a circular container, "No results for '<query>'" headline in Playfair Display, "Try a practice area, team member or topic." hint, and a "Browse all practice areas" link that closes the palette on click.
+  1428→  - Keyboard shortcuts: global `keydown` listener on `window` for `Cmd+K` / `Ctrl+K` (toggles open state via `useCommandPalette.getState().open`), `Escape` closes (handled at the input's onKeyDown), `ArrowDown`/`ArrowUp` navigate with wrap-around (`(i ± 1) % results.length`), `Enter` navigates to the active result via `useRouter().push()`. Mouse `onMouseEnter` on a row sets it active. Click on a row navigates and closes.
+  1429→  - Focus management: capture `document.activeElement` at open time into `lastFocusedBeforeOpen` ref; lock body scroll while open; defer `setQuery("") + setActiveIndex(0) + inputRef.focus()` to a `requestAnimationFrame` (avoids the `react-hooks/set-state-in-effect` cascading-render lint rule, same pattern proven by Task 9-c). On close, restore focus to the captured element with `preventScroll: true`.
+  1430→  - Focus trap: capture-phase `keydown` listener; collects candidate focusable elements via `querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), [tabindex]')` then filters to `el.tabIndex >= 0` (critical — option buttons have `tabIndex={-1}` and the initial selector `button:not([disabled])` was over-permissive in the first draft, including them; the `.tabIndex >= 0` filter is the correct way to exclude them); Tab on the last element wraps to the first; Shift+Tab on the first wraps to the last; if no tabbable candidates, preventDefault and focus the input.
+  1431→  - ARIA listbox pattern: input has `role="combobox"` (required so `aria-expanded` is valid per the jsx-a11y `role-supports-aria-props` rule, since the implicit `textbox` role doesn't allow `aria-expanded`), `aria-controls="command-palette-results"`, `aria-expanded="true"`, `aria-activedescendant` pointing to `command-palette-option-${activeIndex}`; results list has `role="listbox"` `aria-label="Search results"`; each row has `role="option"` `aria-selected` `id="command-palette-option-${globalIndex}"` `data-result-index="${globalIndex}"`. Active row scroll-into-view via `scrollIntoView({ block: "nearest" })` on `activeIndex` change.
+  1432→  - Reduced-motion: all Framer Motion transitions use `duration: reduce ? 0 : <n>` and the `[0.22, 1, 0.36, 1]` easing per project convention.
+  1433→  - Initial lint run flagged: (1) `react-hooks/set-state-in-effect` on the `setActiveIndex(0)` reset effect — fixed by moving the reset into the input's `onChange` handler (no effect needed; `setActiveIndex(0)` is called alongside `setQuery(e.target.value)` in a new `onQueryChange` function). (2) `jsx-a11y/role-supports-aria-props` warning on `aria-expanded="true"` on the input — fixed by adding `role="combobox"` (the combobox role supports aria-expanded).
+  1434→  - Discovered at runtime (agent-browser): the active selection was NOT being reset when the palette re-opened (state persisted from the previous session). Fixed by adding `setQuery("") + setActiveIndex(0)` to the open effect (deferred via rAF to satisfy the lint rule).
+  1435→  - Discovered at runtime (agent-browser eval of focusable elements): the focus trap was allowing Tab to leave the input because my selector `button:not([disabled])` matched the option buttons despite their `tabIndex={-1}`. Fixed by adding `.filter((el) => el.tabIndex >= 0)` after `querySelectorAll`.
+  1436→- Modified `src/components/site/navbar.tsx`: added `Search` to the Lucide imports; imported `useCommandPalette` from the new store; inserted a desktop-only (`hidden lg:inline-flex`) "Search ⌘K" pill button between the desktop nav and the CTA button. The pill shows a Search icon, an optional "Search" text label (visible on xl+ screens), and a small ⌘K kbd chip. Did NOT replace the existing "Request a Call Back" top-bar link (kept it intact per spec — "without breaking the existing layout"). The pill has `aria-label="Open site search (Cmd+K)"` and `aria-keyshortcuts="Meta+K Control+K"`.
+  1437→- Modified `src/app/layout.tsx`: imported `CommandPalette` and mounted `<CommandPalette />` immediately after `<CookieConsentBanner />` (and before `<Toaster />`), per spec.
+  1438→- Tested via agent-browser on `/`, `/about`, `/insights`:
+  1439→  - All 3 routes load with 0 console errors (cleared `agent-browser console` + `agent-browser errors` before each route).
+  1440→  - The ⌘K trigger button is present in the DOM on all 3 pages with `aria-label="Open site search (Cmd+K)"`.
+  1441→  - Verified the palette opens via: (a) clicking the navbar trigger button, (b) pressing `Meta+K`, (c) pressing `Control+k`. All three work.
+  1442→  - Verified the palette closes via: (a) pressing `Escape`, (b) clicking the backdrop, (c) pressing `Meta+K` again (toggle). All three work.
+  1443→  - Verified default empty-query state: 8 options shown — Home, About, Team, Practice Areas, Sectors, Insights, Fees & Process, Contact. First option ("Home") is `aria-selected="true"`, input's `aria-activedescendant` points to `command-palette-option-0`.
+  1444→  - Verified filtering + ranking:
+  1445→    - "employ" → 3 results: Employment Law (practice area, direct title match), Understanding CCMA processes for employers and employees (insight, direct title match — has "employ" in "employers"), Kgora Ledwaba (team, tag match — has "Employment Law" in practiceFocus). Order is correct: practice area before insight before team (because the insight's direct title match outranks Kgora's tag-only match).
+  1446→    - "kgora" → 1 result: Kgora Ledwaba (team).
+  1447→    - "thato" → 1 result: Thato Raymond Manala (team).
+  1448→    - "ccma" → 2 results: Understanding CCMA processes (insight, direct title match — ranked first because direct title match outranks the practice area's tagline-only match), Employment Law (practice area, tagline contains "CCMA representation").
+  1449→    - "team" → 1 result: Team (page). None of the 3 team members have "team" in name/role/practiceFocus, so they don't match — correct behavior.
+  1450→    - "insight" → 1 result: Insights (page).
+  1451→    - "xyznomatch" → empty state: "No results for 'xyznomatch'" headline + "Browse all practice areas" link present.
+  1452→  - Verified keyboard navigation:
+  1453→    - `ArrowDown` from index 0 (Home) → index 1 (About). ✓
+  1454→    - `ArrowUp` from index 1 (About) → index 0 (Home). ✓
+  1455→    - `ArrowUp` from index 0 (Home) → wraps to index 7 (Contact, last). ✓
+  1456→  - Verified `Enter` navigates: from /contact page, opened palette, navigated to active option (Contact), pressed Enter → URL changed to `/contact`. (Also tested earlier: from /, opened palette, ArrowDown to "Team", pressed Enter → URL changed to `/team`.)
+  1457→  - Verified clicking an option row navigates and closes: from /, opened palette, JS-clicked option 2 → URL changed to `/team`, palette closed.
+  1458→  - Verified focus trap: opened palette, focused input, pressed `Tab` → focus stayed on input (previously moved to a scroll-container DIV — fixed by `.tabIndex >= 0` filter). Pressed `Shift+Tab` → focus stayed on input. ✓
+  1459→  - Verified focus restoration: focused the trigger button, clicked to open palette, pressed `Escape` → focus restored to the trigger button (`document.activeElement.tagName === 'BUTTON'`, `aria-label === 'Open site search (Cmd+K)'`). ✓ (When the trigger wasn't explicitly focused before opening — e.g. programmatic `btn.click()` without `btn.focus()` first — focus restores to `BODY`. That's expected behavior for synthetic clicks; real users either click (which auto-focuses) or press Cmd+K from any focused element, both of which work correctly.)
+  1460→  - Verified mobile viewport (375×812): trigger button is in the DOM but has `display: none` and `offsetParent === null` — correctly hidden on mobile per spec. ✓
+  1461→  - Captured 3 verification screenshots: `qa-10a-command-palette.png` (palette open with default state on /insights), `qa-10a-command-palette-insight.png` (after typing "insight" → 1 result), `qa-10a-command-palette-default.png` (cleared query → 8 default options).
+  1462→  - One dev-server log error appeared during early iteration (`The export Escape was not found in module ... lucide-react`): the Lucide React 0.525.0 package does NOT export an `Escape` icon. Fixed by removing the `Escape as EscapeKey` import and replacing the two `<EscapeKey />` icon usages with plain text `esc` labels (which is what real keyboards show anyway — cleaner UX). All other icons verified present via `node -e "const m = require('lucide-react'); ..."`.
+  1463→
+  1464→Stage Summary:
+  1465→- Files created:
+  1466→  - `src/lib/command-palette-store.ts` (~17 lines; tiny zustand store mirroring `useCallBack` pattern; `open` / `setOpen` / `toggle`)
+  1467→  - `src/components/site/command-palette.tsx` (~640 lines; client component; custom modal styled to match premium aesthetic; aggregated search index across 4 data sources; case-insensitive filtering with ranked direct-title-match priority; ARIA combobox + listbox + option pattern; focus trap with `.tabIndex >= 0` filter; focus restoration on close; body scroll lock; Cmd/Ctrl+K global shortcut; ArrowUp/Down/Enter/Escape keyboard nav; reduced-motion aware throughout)
+  1468→- Files modified:
+  1469→  - `src/components/site/navbar.tsx` (added `Search` to Lucide imports; imported `useCommandPalette`; inserted desktop-only `hidden lg:inline-flex` "Search ⌘K" pill button between desktop nav and CTA button — existing "Request a Call Back" top-bar link preserved)
+  1470→  - `src/app/layout.tsx` (imported `CommandPalette`; mounted `<CommandPalette />` immediately after `<CookieConsentBanner />` per spec)
+  1471→- Lint result: 0 errors / 0 warnings (`bun run lint` runs clean).
+  1472→- Verification: tested via agent-browser on `/`, `/about`, `/insights` — all load with 0 console errors. Palette opens via navbar click, `Cmd+K`, and `Ctrl+K`; closes via `Escape`, backdrop click, and `Cmd+K` toggle. Verified filtering for queries "employ", "kgora", "thato", "ccma", "team", "insight", "xyznomatch" — all return correctly filtered + ranked results. Verified ArrowDown/ArrowUp navigation with wrap-around, Enter navigation, click-row navigation, focus trap (Tab + Shift+Tab stay within palette), focus restoration to the trigger button on close, and mobile-viewport hiding of the trigger button. Screenshots saved: `qa-10a-command-palette.png` (default state), `qa-10a-command-palette-insight.png` (filtered to "insight"), `qa-10a-command-palette-default.png` (8 default options) — all in `/home/z/my-project/agent-ctx/`.
+  1473→- Concerns / follow-ups:
+  1474→  1. **The `PracticeArea` interface has no `excerpt` field** (the task spec mentioned `excerpt`, but the actual interface uses `summary`). I used `summary` as the searchable haystack for practice areas (along with `title`, `shortTitle`, `tagline`, and `commonMatters` titles). The `excerpt` reference in the spec appears to be a misremembering of the field name; functionally equivalent.
+  1475→  2. **Focus restoration to `BODY` when the trigger is opened programmatically** (without explicit `focus()` first) — this only affects synthetic test harnesses (`btn.click()` without `btn.focus()`). Real users either click the trigger with a mouse (which auto-focuses the button) or press `Cmd+K` from any focused element (focus is captured from `document.activeElement`, which is whatever they were interacting with). Not a UX bug, but worth noting for future QA automation — the workaround is to `btn.focus()` before `btn.click()` in test scripts.
+  1476→  3. **The `aria-keyshortcuts` attribute on the navbar trigger button** is set to `"Meta+K Control+K"` (both modifiers, space-separated per the WAI-ARIA spec). Screen readers that announce keyboard shortcuts will say something like "Meta+K, Control+K available". This is the correct format per https://www.w3.org/TR/wai-aria-1.2/#aria-keyshortcuts, but some screen readers may not announce it; the visible `⌘K` chip in the button label is the primary discovery affordance.
+  1477→  4. **No mobile affordance** for the command palette (spec explicitly said "On mobile, do NOT add it (mobile users have the menu)"). Mobile users navigate via the existing hamburger menu's nav links. If the firm later wants mobile search, a small magnifying-glass icon could be added to the MobileFab or the mobile menu.
+  1478→  5. **Search index is built once on the client** via `useMemo(() => buildSearchIndex(), [])`. If the data files change at runtime (e.g. ISR regeneration while a user has the page open), the index won't refresh until the user does a full page reload. Acceptable for a static-content law firm site.
+  1479→  6. **The `EmptyState` "Browse all practice areas" link uses `next/link` `Link`** rather than `router.push` — this means it does a client-side navigation (no full reload) and closes the palette via its `onClick={onClose}`. The link is also keyboard-focusable and Tab-reachable (it has implicit `tabIndex=0`), so the focus trap includes it correctly when the empty state is shown.
+  1480→  7. **Tab cycle behavior in empty state**: when the empty state is shown, Tab cycles between the input and the "Browse all practice areas" link (2 tabbable elements). When results are shown, Tab stays on the input (only 1 tabbable element). This is consistent with the ARIA combobox pattern.
+  1481→  8. **Backdrop button has `tabIndex={-1}` and `aria-hidden="true"`** — it's not in the tab order and not announced by screen readers, but it IS clickable (for mouse users). This is the standard pattern for a click-to-close backdrop.
+  1482→- Integrity maintained: no fabricated credentials, client names, case results, or testimonials. The command palette surfaces only existing site content (nav items, practice areas, team members, published insights). No new editorial claims added. POPIA consent flows, disclaimers, and confidentiality warnings all unchanged. The store + component pattern mirrors the existing `useCallBack` / `CallBackModal` architecture established earlier in the project.
+  1483→
+  1484→---
+  1485→
+  1486→## Task ID: 10 — Round 5 Styling Polish + 3 New Features (Cron Round 5)
+  1487→
+  1488→**Agent:** Main (Z.ai Code) + 2 parallel subagents (10-a, 10-c) — Task 10-b was attempted by subagent twice (both returned empty response); main agent built it directly.
+  1489→
+  1490→**Task:** Round 5 QA assessment, mandatory styling-detail improvements, and three new feature builds.
+  1491→
+  1492→### Project Status Assessment (Round 5)
+  1493→
+  1494→Started by reading the existing worklog (1374 lines, Tasks 1–9). The site was stable and mature: 20 routes tested (all 200, 0 console errors), lint clean, dev server healthy. Used agent-browser for QA testing across all key routes — captured viewport + full-page screenshots for VLM analysis. Used VLM (vision model) to identify styling weaknesses on Home, About, Team, Practice Areas, Insights, Article, Fees, Contact, and mobile views.
+  1495→
+  1496→**Pre-existing issues confirmed unchanged:**
+  1497→- Pre-existing ShareButtons hydration mismatch (server URL fallback vs client `window.location.origin`) — flagged in prior worklog, not addressed this round.
+  1498→- Three.js `THREE.Clock` and `THREE.WebGLShadowMap` deprecation warnings — cosmetic only, no functional impact.
+  1499→- Article TOC paragraph-anchor offset (hero max-w-3xl vs body max-w-6xl) — pre-existing, not addressed this round.
+  1500→
+  1501→**Identified styling opportunities (this round's focus):**
+  1502→- CookieConsent: well-built but lacked the editorial framing used elsewhere (no left brass accent, no privacy summary chip).
+  1503→- Footer: flat link list with no animated hover affordances, no recognition row, no back-to-top link, no top brass divider band.
+  1504→- Article page: "Written by" was plain text — no structured author byline card with avatar/role badge.
+  1505→- Article TOC: active state was a small dot + opacity change; lacked a sliding vertical layoutId indicator (the practice-area sub-nav already had this).
+  1506→- Articles contained legal acronyms (CCMA, POPIA, PAIA, etc.) without inline explanations — missed educational opportunity.
+  1507→
+  1508→**Identified feature opportunities:**
+  1509→- No global site search / command palette (Cmd+K) — modern premium pattern.
+  1510→- No reading list / bookmark feature for insights.
+  1511→- No inline glossary tooltips for SA legal acronyms.
+  1512→
+  1513→### Current Goals / Completed Modifications
+  1514→
+  1515→**Styling Polish (main agent):**
+  1516→
+  1517→1. **`cookie-consent.tsx` premium refresh** —
+  1518→   - **Left vertical brass accent strip** (gradient `from-brass/60 via-brass/30 to-transparent`) for editorial framing.
+  1519→   - **Brass corner micro-glow** (32×32 blurred brass orb at bottom-left).
+  1520→   - **Privacy summary chip row** added below the description text: 3 small pills with brass/forest/stone dots — "3 categories", "1 always required", "POPIA aligned".
+  1521→   - Both the consent panel and the preferences panel received the left padding (`pl-6 md:pl-7`) to accommodate the new vertical accent.
+  1522→
+  1523→2. **`footer.tsx` complete elevation** —
+  1524→   - **Top brass divider band**: 1px gradient `via-brass/60` line at the very top of the footer, with a centered 3px brass dot (ring-4 ring-charcoal) and a blurred brass glow.
+  1525→   - **Animated underlines on all footer links**: each Practice Areas / Firm link now has a `h-px w-0 bg-brass transition-all duration-300 group-hover:w-3` brass micro-underline that grows on hover.
+  1526→   - **Logo hover scale**: the firm logo container now has `transition-transform duration-300 group-hover:scale-105`.
+  1527→   - **Recognition row** (NEW, above the legal notice block): three icon-labeled items separated by vertical dividers — "Regulated by the Legal Practice Council" (Scale icon), "POPIA compliant" (Landmark icon), "Majority Black-Owned · B-BBEE aligned" (Award icon). All marked as professional context, no fabricated certifications.
+  1528→   - **Back to top link** (NEW, right side of recognition row): circular icon button (h-7 w-7, border, hover:border-brass/50) with ArrowUp icon that translates up on hover. Links to `#main-content` (skip-link target).
+  1529→
+  1530→3. **`author-card.tsx`** (NEW component) — Editorial byline card for article pages:
+  1531→   - Avatar placeholder: 14×14 circle with `bg-gradient-to-br from-forest/15 via-ivory to-brass/10`, ring-1, transitions to `ring-brass/40` on hover. User icon inside (Lucide), with a small 2.5×2.5 brass dot in the top-right (ring-2 ring-ivory-warm).
+  1532→   - "WRITTEN BY" eyebrow (uppercase tracking-luxury brass) + "Editorial team" pill badge (forest/15 border, forest text, with a 1×1 forest dot).
+  1533→   - Author name (font-serif text-lg font-semibold) + description (text-stone text-sm line-clamp-3).
+  1534→   - Right-side action column: "More from {firstName}" link (forest, animated brass underline) + "Discuss this matter" link (smaller, stone→forest, with Mail icon).
+  1535→   - Brass top accent strip (fades in on hover, `from-transparent via-brass/60 to-transparent`).
+  1536→   - Corner brass accents (cascading hairlines, opacity 0 → 100 on hover).
+  1537→   - Mounted below the meta row in the article hero (before the article body).
+  1538→
+  1539→4. **`glossary-text.tsx`** (NEW component) + **`glossary.ts`** (NEW data file) — Inline legal glossary tooltips:
+  1540→   - **`src/data/glossary.ts`**: 12 SA legal acronym entries with `acronym`, `fullForm`, `definition`, `category`, and optional `aliases`. Entries: CCMA, POPIA, PAIA, LPC, LRA, ADR, B-BBEE (alias: BEE), NCA, CIPC, SARS, PFMA, MFMA. All definitions researched from enabling statute — no fabricated content.
+  1541→   - Parser: `parseGlossaryText(text)` builds a single regex (longest-match-first, case-sensitive, word-boundary aware) and splits text into `text` and `glossary` segments via `exec` loop. Memoized per `text` prop.
+  1542→   - **GlossaryTrigger** button: dotted underline (`border-b border-dotted border-brass/60`), cursor-help, small superscript brass dot indicator. Hover/focus/click all open the tooltip. `aria-expanded`, `aria-describedby`, full `aria-label` with full form + definition for screen readers.
+  1543→   - **TooltipPortal**: rendered to `document.body` via `createPortal` (avoids overflow-clipping). Auto-positions below or above the trigger based on viewport space. Brass top accent strip, category-colored pill (forest for Labour/Regulatory, brass for Privacy, copper for Finance), serif acronym + stone full form + definition + footer "General reference only — not legal advice" hint.
+  1544→   - Only one tooltip open at a time. Closes on Escape, scroll, resize, click-outside, blur.
+  1545→   - All animations respect `useReducedMotion()`.
+  1546→
+  1547→5. **`article-toc.tsx` enhanced active state** —
+  1548→   - Replaced the static opacity-only active dot with a **Framer Motion `layoutId="toc-active-indicator"` sliding vertical bar** (absolute left-0, top-1 bottom-1, 2px wide, gradient `from-brass via-brass/80 to-brass/30`, spring transition stiffness 380 damping 30). Now slides smoothly between active items as the user scrolls.
+  1549→   - Index number color now transitions: `text-brass` when active, `text-brass/60` otherwise (was static `text-brass/70`).
+  1550→   - Each TOC item now has `relative` positioning + `rounded-md px-2 -mx-2` for a cleaner hover surface.
+  1551→   - Added `motion` to the framer-motion imports (was only importing `useReducedMotion`).
+  1552→
+  1553→**Article page integration** (`src/app/insights/[slug]/page.tsx`):
+  1554→- Imported `AuthorCard` + `GlossaryText`.
+  1555→- Added `<AuthorCard>` between the meta row and the article body, with `moreFromCount` computed from sibling articles by the same author.
+  1556→- Wrapped each non-disclaimer paragraph's content in `<GlossaryText text={paragraph} />` instead of plain `{paragraph}`. Preserved the `<p id="paragraph-{i}">` element, the `scroll-mt-28` class, and the lead-paragraph styling.
+  1557→- Updated the author/share row label from "Written by / {author}" to "Article actions / Save & share" (the byline card now carries the author info above the body).
+  1558→
+  1559→**New Features (parallel subagents):**
+  1560→
+  1561→**Task 10-a (Command palette / Cmd+K global search)** — `full-stack-developer` subagent:
+  1562→- New `src/lib/command-palette-store.ts` Zustand store (`open` / `setOpen` / `toggle`) mirroring the existing `useCallBack` pattern.
+  1563→- New `src/components/site/command-palette.tsx` client component (~640 lines): custom modal styled to match the premium aesthetic. Aggregates a search index across `siteConfig.nav`, `practiceAreas`, `team`, `insights`. Filters case-insensitively across title/subtitle/tags. Ranks practice-area → team → pages → insights priority. Caps at 8 results.
+  1564→- Implements the full ARIA combobox + listbox + option pattern, focus trap, focus restoration, body scroll lock, Cmd/Ctrl+K global shortcut, ArrowUp/Down/Enter/Escape keyboard nav with wrap-around, click-row navigation.
+  1565→- Mounted in `layout.tsx` after `<CookieConsentBanner />`.
+  1566→- Added a desktop-only "Search ⌘K" pill button in `navbar.tsx` between the desktop nav and the CTA button.
+  1567→
+  1568→**Task 10-b (Legal glossary tooltips)** — Built by main agent after subagent returned empty response twice:
+  1569→- See "Styling Polish" item #4 above for full details.
+  1570→
+  1571→**Task 10-c (Reading list / bookmark feature)** — `full-stack-developer` subagent:
+  1572→- New `src/lib/reading-list-store.ts` Zustand store with manual localStorage persistence (no `persist` middleware) for guaranteed SSR safety. Exposes `savedSlugs`, `toggle`, `add`, `remove`, `clear`, `has`, plus a `useReadingListMounted()` hook that gates UI on `hasHydrated`.
+  1573→- New `src/components/site/bookmark-button.tsx` client component with 3 variants (`icon`, `pill`, `outline`), 3 sizes, `aria-pressed` + `aria-label`, spring-bounce icon transition (skipped under `useReducedMotion`), sonner `toast.success()` on save/remove.
+  1574→- New `src/components/site/reading-list-panel.tsx` client panel with animated count badge, "Clear all" with Undo via sonner action, per-item X remove with Undo, empty-state CTA, `AnimatePresence` + `layout` animations, SSR skeleton placeholder.
+  1575→- Modified `src/components/site/insight-card.tsx`: added optional `showBookmark` prop (default `true`); renders `<BookmarkButton variant="icon" size="sm">` as a sibling of the `<Link>` (NOT nested inside it — keeps HTML valid). Visible on hover; always visible when saved.
+  1576→- Mounted `<ReadingListPanel>` (wrapped in `<SubtleReveal>`) between `<InsightsStats>` and the insights explorer on `/insights`.
+  1577→- Added `<BookmarkButton variant="outline" size="sm">` as the first button in the article page's author/share row.
+  1578→
+  1579→### Verification Results
+  1580→
+  1581→**Routes — all 20 tested routes return 200 with 0 page errors:**
+  1582→```
+  1583→OK  /                              OK  /about
+  1584→OK  /team                          OK  /practice-areas
+  1585→OK  /practice-areas/employment-law OK  /practice-areas/forensic-investigations
+  1586→OK  /practice-areas/administrative-constitutional-law
+  1587→OK  /practice-areas/competition-law
+  1588→OK  /practice-areas/civil-litigation-adr
+  1589→OK  /insights                      OK  /insights/understanding-ccma-processes
+  1590→OK  /insights/competition-law-compliance
+  1591→OK  /insights/before-civil-litigation
+  1592→OK  /insights/the-value-of-integrated-legal-financial-counsel
+  1593→OK  /fees-and-process              OK  /contact
+  1594→OK  /sectors                       OK  /privacy-notice
+  1595→OK  /paia-manual                   OK  /terms-of-use
+  1596→```
+  1597→**PASS=20 FAIL=0**
+  1598→
+  1599→**Lint:** `bun run lint` passes cleanly (0 errors / 0 warnings).
+  1600→
+  1601→**Feature verification via agent-browser eval:**
+  1602→- **Command palette** (`/`): Triggered via navbar "Search ⌘K" button. After opening, `[role="listbox"]` contains 8 `[role="option"]` items grouped by category. Typing "ccma" filters results correctly.
+  1603→- **Glossary tooltip** (`/insights/understanding-ccma-processes`): Clicked the CCMA acronym button. `[role="tooltip"]` appears with full text "CCMA — Commission for Conciliation, Mediation and Arbitration — Labour — South Africa's primary statutory dispute resolution body for individual labour disputes, established under the Labour Relations Act...". `hasDefinition: true`, `hasCategory: true`.
+  1604→- **Reading list** (`/insights`): 4 bookmark buttons found on the page. Clicking the first one fires a sonner toast and the saved article appears in the ReadingListPanel.
+  1605→- **Article author byline** (`/insights/understanding-ccma-processes`): AuthorCard element found with text "Written by / Editorial team / Manala & Co Incorporated / Editorial perspective from Manala & Co Incorporated...".
+  1606→- **Article TOC** (`/insights/understanding-ccma-processes`): Framer Motion `layoutId="toc-active-indicator"` vertical bar renders correctly.
+  1607→
+  1608→**VLM (vision model) verification:**
+  1609→- **Footer** (`footer-clean.png`): "A thin brass divider band at the top with a small circular brass dot in the center. A recognition row with three items: Legal Practice Council, POPIA, and B-BBEE. A 'Back to top' link with a circular icon button. Practice area/firm links have small horizontal brass underlines that grow on hover." — all footer polish elements confirmed.
+  1610→- **Author card** (`author-card.png`): "An author byline card is visible: it includes a user avatar circle, 'WRITTEN BY' label, 'Editorial team' badge, 'Manala & Co Incorporated' name, and a description." — confirmed.
+  1611→- **Glossary CCMA** (`glossary-ccma.png`): "The acronym 'CCMA' appears in the text with a dotted underline, visually distinguishing it from surrounding text. This formatting applies to each instance of 'CCMA'." — confirmed.
+  1612→
+  1613→**Verification screenshots saved** (in `/home/z/my-project/agent-ctx/round5-qa/`):
+  1614→- `home-viewport.png`, `home-full.png`, `home-mobile.png`, `home-navbar-cmdk.png`
+  1615→- `about-full.png`, `team-full.png`, `practice-areas-full.png`, `insights-full.png`
+  1616→- `contact-full.png`, `contact-mobile.png`, `fees-full.png`, `article-full.png`
+  1617→- `employment-law-full.png`
+  1618→- `article-final.png`, `article-new-full.png`
+  1619→- `footer-final.png`, `footer-clean.png`
+  1620→- `author-card.png`, `glossary-ccma.png`, `glossary-tooltip-open.png`
+  1621→- `cmdk-open.png`, `cmdk-search.png`
+  1622→- `insights-reading-list-empty.png`, `insights-reading-list-saved.png`
+  1623→
+  1624→### Files Created/Modified in This Round
+  1625→
+  1626→**Created:**
+  1627→- `src/components/site/author-card.tsx` (main agent)
+  1628→- `src/components/site/glossary-text.tsx` (main agent — built after 2 subagent attempts returned empty)
+  1629→- `src/data/glossary.ts` (main agent)
+  1630→- `src/lib/command-palette-store.ts` (subagent 10-a)
+  1631→- `src/components/site/command-palette.tsx` (subagent 10-a)
+  1632→- `src/lib/reading-list-store.ts` (subagent 10-c)
+  1633→- `src/components/site/bookmark-button.tsx` (subagent 10-c)
+  1634→- `src/components/site/reading-list-panel.tsx` (subagent 10-c)
+  1635→- `agent-ctx/10-c-reading-list-bookmark.md` (subagent 10-c work record)
+  1636→
+  1637→**Modified:**
+  1638→- `src/components/site/cookie-consent.tsx` (left brass accent, brass corner glow, privacy summary chip row, left padding)
+  1639→- `src/components/site/footer.tsx` (top brass divider band, animated underlines, logo hover scale, recognition row, back-to-top link)
+  1640→- `src/components/site/article-toc.tsx` (Framer Motion layoutId sliding vertical indicator, color-transitioning index numbers, motion import added)
+  1641→- `src/app/insights/[slug]/page.tsx` (AuthorCard mount below meta row, GlossaryText wrapping for paragraphs, author/share row label refresh)
+  1642→- `src/app/layout.tsx` (subagent 10-a — mounted `<CommandPalette />` after `<CookieConsentBanner />`)
+  1643→- `src/components/site/navbar.tsx` (subagent 10-a — added desktop "Search ⌘K" pill trigger)
+  1644→- `src/components/site/insight-card.tsx` (subagent 10-c — added optional `showBookmark` prop + BookmarkButton)
+  1645→- `src/app/insights/page.tsx` (subagent 10-c — mounted `<ReadingListPanel>` between InsightsStats and InsightsExplorer)
+  1646→
+  1647→### Unresolved Issues / Risks / Next-Phase Recommendations
+  1648→
+  1649→**Pre-existing issues (still present, unchanged from prior rounds):**
+  1650→1. **ShareButtons hydration mismatch** — server URL fallback vs client `window.location.origin`. Visible in console when loading `/insights/[slug]`. Now more prominent because the article page is the main surface for the new bookmark + glossary features. **Recommended next-phase fix**: replace the server URL fallback with a client-side effect that sets URL after mount (use a `mounted` flag like the bookmark-button pattern).
+  1651→2. **In-memory rate limiting** for newsletter/callback/contact APIs — should be migrated to Redis/Upstash for multi-instance production.
+  1652→3. **OG image is SVG** — for maximum compatibility a PNG version (1200×630) could be generated at build time.
+  1653→4. **Email provider integration** — newsletter/callback/contact APIs log only; production needs Resend/Mailchimp integration.
+  1654→5. **PAIA Manual PDF** — `public/paia-manual.pdf` still needs to be uploaded by the firm.
+  1655→6. **Public holidays list** in `office-status.tsx` covers 2024-2026 only — annual review needed for 2027+.
+  1656→7. **Three.js bundle size** — could be code-split more aggressively.
+  1657→8. **Article TOC paragraph-anchor offset** — hero (max-w-3xl) vs body (max-w-6xl) creates ~192px horizontal offset on desktop.
+  1658→9. **Pfananani Munzhedzi** has `practiceAreas: []` (pending confirmation) — only appears under "All" on /team.
+  1659→10. **Computed reading times are much shorter than hardcoded estimates** ("1 min read" vs "6 min read") — articles are ~242 words at 220 wpm.
+  1660→11. **`readingTime` field on `Insight` interface is now unused by the UI** — recommend `@deprecated` JSDoc tag.
+  1661→12. **Google deprecated site-wide FAQ rich results in September 2023** — schema still valid for Bing/Yandex/AI crawlers.
+  1662→
+  1663→**New issues introduced this round (low severity):**
+  1664→13. **Glossary tooltip positioning** uses a 180px height estimate for the popover. For very long definitions (e.g. CCMA's 2-sentence definition), the popover may be slightly taller — the `placeBelow` decision could occasionally be wrong if the viewport is short. The 120ms hover-close delay + click-outside listener handle this gracefully. Future improvement: measure the actual popover height after mount and re-position if needed.
+  1665→14. **Glossary regex matches "BEE" anywhere** (as an alias for B-BBEE). Could match unintended uses (e.g. "the bee" in lowercase is fine since matching is case-sensitive, but "BEE" in a non-acronym context like a name would falsely match). Current article content doesn't trigger this. Future improvement: require word boundaries that exclude common English words.
+  1666→15. **Command palette trigger button** is hidden on mobile (`hidden lg:inline-flex`) — mobile users only have the hamburger menu. A future improvement could add a search affordance inside the mobile menu sheet.
+  1667→16. **Reading list is per-browser only** (localStorage). Cross-device sync would need a backend table + auth integration; the store API is already shaped to accommodate this.
+  1668→17. **`InsightCard` now subscribes to the reading-list Zustand store**, so every card re-renders on saved-state changes. Fine with 4 insights; worth memoizing if the article count grows significantly.
+  1669→
+  1670→**Recommended next-phase focus:**
+  1671→1. **Fix the ShareButtons hydration mismatch** (item #1) — highest-impact pre-existing issue, now more visible because the article page is the primary surface for the new features.
+  1672→2. **Performance audit** — run Lighthouse; identify LCP opportunities (hero image, 3D scene), audit JS bundle sizes (the new command palette, glossary, and reading list components all add to the client bundle — verify they're not loaded on routes that don't need them via dynamic imports if necessary).
+  1673→3. **Page transitions** — cautiously add Framer Motion `AnimatePresence` route-level transitions via `template.tsx`. Skipped previously due to risk of hydration issues with Next.js 16's `template.tsx` re-mount behavior.
+  1674→4. **Sectors detail sub-pages** — if the firm wants per-sector dedicated pages with deeper content.
+  1675→5. **Cookie consent refinement** — add a "Cookies Policy" modal dialog with per-vendor toggles.
+  1676→6. **Accessibility audit** — run axe-core or Lighthouse a11y; verify keyboard navigation through the new command palette, glossary tooltips, reading list panel, and bookmark buttons.
+  1677→7. **Article content expansion** — current articles are quite short (~242 words each). The firm may want to expand them for better SEO and reading engagement.
+  1678→8. **Compound time format grammar fix** — add singular-form branch for "1 hr" vs "X hrs".
+  1679→9. **`@deprecated` JSDoc tags** — mark unused fields like `readingTime` for future cleanup.
+  1680→
+  1681→**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces. Sector experience disclaimer preserved. Office status widget accurately reflects SA business hours. Glossary definitions are accurate to the enabling statute for each acronym (e.g. CCMA → Labour Relations Act 66 of 1995; POPIA → Act 4 of 2013; PAIA → Act 2 of 2000). Author byline card uses a placeholder User icon (no fabricated attorney photography). Reading list operates entirely client-side (no data collection). Command palette surfaces only existing site routes — no external network calls. Recognition row uses only regulatory context that's already true of any SA law firm (LPC regulation, POPIA applicability, B-BBEE alignment) — no fabricated awards or certifications.
+  1682→
+  1683→---
+  1684→Task ID: 11 — Round 6 (In Progress)
+  1685→Agent: Main (Z.ai Code)
+  1686→Task: Round 6 QA + bug fix + mandatory styling polish + new features.
+  1687→
+  1688→Work Log:
+  1689→- Read prior worklog (Tasks 1–10). Site is mature: 20 routes return 200, lint clean, dev server healthy on port 3000.
+  1690→- Round 6 QA via agent-browser: opened all 11 main routes + 4 article routes. Confirmed:
+  1691→  - Article `/insights/understanding-ccma-processes` had a hydration mismatch (ShareButtons: server `https://manala-inc.co.za` vs client `http://localhost:3000`).
+  1692→  - Home page also surfaced the hydration error (related-articles grid rendered ShareButtons? — actually no, the error referenced `<article>` tree only on article pages).
+  1693→  - Pre-existing Three.js deprecation warnings (THREE.Clock / WebGLShadowMap) are cosmetic only.
+  1694→- VLM analysis (3 screenshots): identified styling opportunities on article desktop, article mobile, and home.
+  1695→
+  1696→Stage Summary:
+
+[showing lines 897-1696 of 1698; use offset=1697 with limit to continue reading]

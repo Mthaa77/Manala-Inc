@@ -5,6 +5,7 @@ import { practiceAreas } from "@/data/practiceAreas";
 import { LegalNoticeBlock } from "./legal-notice-block";
 import { NewsletterSignup } from "./newsletter-signup";
 import { OfficeStatus } from "./office-status";
+import { CookiePolicyLink } from "./cookie-policy-link";
 
 export function Footer() {
   return (
@@ -240,6 +241,8 @@ export function Footer() {
                 </Link>
               </span>
             ))}
+            <span className="text-ivory/20">·</span>
+            <CookiePolicyLink className="text-ivory/50 hover:text-brass" withIcon={false} />
           </div>
         </div>
 
