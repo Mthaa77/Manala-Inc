@@ -1,8 +1,17 @@
 "use client";
 
 import * as React from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { Search, X, BookOpen, ArrowDownRight } from "lucide-react";
+import {
+  Search,
+  X,
+  BookOpen,
+  ArrowDownRight,
+  Link2,
+  Check,
+} from "lucide-react";
+import { toast } from "sonner";
 import {
   GLOSSARY_ENTRIES,
   type GlossaryEntry,
@@ -22,12 +31,15 @@ import { cn } from "@/lib/utils";
  *  - Click an entry to expand and see the full definition + aliases
  *  - Keyboard-friendly: search input is auto-focused on mount, Escape
  *    clears the search, clicking outside an expanded card collapses it
+ *  - URL state sync: the search query and active category are synced to
+ *    URL query params (?q=&cat=) so filtered views are bookmarkable and
+ *    shareable. A "Copy link" button copies the current filtered URL.
  *
  * Hydration safety:
- *  - The component renders the full list on the server (no client-only
- *    state on initial render) so SSR and first client render agree.
- *  - Search query and filter state default to empty/"all" on both server
- *    and client. Interactivity begins only after user input.
+ *  - The component reads initial state from `useSearchParams()` on both
+ *    server and client, so SSR and first client render agree.
+ *  - URL updates are debounced (300ms for the query, immediate for
+ *    category) and use `router.replace()` to avoid polluting history.
  *
  * Accessibility:
  *  - Search input has a labelled search icon and an `aria-label`.
@@ -35,6 +47,7 @@ import { cn } from "@/lib/utils";
  *  - Expanded cards use `aria-expanded` on the trigger button and the
  *    expanded content is associated via `aria-controls` / `id`.
  *  - Reduced-motion users get instant expand/collapse (no height animation).
+ *  - "Copy link" button has `aria-live` toast feedback.
  */
 
 const CATEGORIES: (GlossaryCategory | "All")[] = [
@@ -68,21 +81,83 @@ const CATEGORY_DESCRIPTIONS: Record<GlossaryCategory, string> = {
     "Corporate governance, public finance management and dispute resolution frameworks.",
 };
 
+const VALID_CATEGORIES = new Set<string>([
+  "All",
+  ...CATEGORY_ORDER,
+]);
+
+/** Debounce hook — used to delay URL updates for the search query. */
+function useDebouncedValue<T>(value: T, delayMs: number): T {
+  const [debounced, setDebounced] = React.useState(value);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setDebounced(value), delayMs);
+    return () => clearTimeout(timer);
+  }, [value, delayMs]);
+  return debounced;
+}
+
 interface GlossaryExplorerProps {
   entries?: GlossaryEntry[];
 }
 
+/**
+ * Outer component — wraps the inner explorer in a Suspense boundary.
+ * `useSearchParams()` requires a Suspense boundary in Next.js App Router;
+ * wrapping here (rather than in the page) keeps the page component clean
+ * and makes the component self-contained.
+ */
 export function GlossaryExplorer({
   entries = GLOSSARY_ENTRIES,
 }: GlossaryExplorerProps) {
-  const [query, setQuery] = React.useState("");
+  return (
+    <React.Suspense fallback={null}>
+      <GlossaryExplorerInner entries={entries} />
+    </React.Suspense>
+  );
+}
+
+function GlossaryExplorerInner({
+  entries,
+}: {
+  entries: GlossaryEntry[];
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // Read initial state from URL search params.
+  const initialQuery = searchParams.get("q") ?? "";
+  const initialCat = searchParams.get("cat") ?? "All";
+  const safeInitialCat = VALID_CATEGORIES.has(initialCat)
+    ? (initialCat as GlossaryCategory | "All")
+    : "All";
+
+  const [query, setQuery] = React.useState(initialQuery);
   const [activeCategory, setActiveCategory] = React.useState<
     GlossaryCategory | "All"
-  >("All");
+  >(safeInitialCat);
   const [expandedAcronym, setExpandedAcronym] = React.useState<string | null>(
     null,
   );
+  const [copied, setCopied] = React.useState(false);
   const reduceMotion = useReducedMotion();
+
+  // Debounce the query for URL updates (avoid history spam while typing).
+  const debouncedQuery = useDebouncedValue(query, 300);
+
+  // Sync query → URL (debounced).
+  React.useEffect(() => {
+    const params = new URLSearchParams();
+    if (debouncedQuery.trim()) {
+      params.set("q", debouncedQuery.trim());
+    }
+    if (activeCategory !== "All") {
+      params.set("cat", activeCategory);
+    }
+    const qs = params.toString();
+    const newUrl = qs ? `${pathname}?${qs}` : pathname;
+    router.replace(newUrl, { scroll: false });
+  }, [debouncedQuery, activeCategory, pathname, router]);
 
   // Filter entries by query + category.
   const filtered = React.useMemo(() => {
@@ -138,6 +213,27 @@ export function GlossaryExplorer({
     setExpandedAcronym(null);
   };
 
+  // Copy the current filtered URL to clipboard.
+  const copyLink = async () => {
+    const params = new URLSearchParams();
+    if (query.trim()) params.set("q", query.trim());
+    if (activeCategory !== "All") params.set("cat", activeCategory);
+    const qs = params.toString();
+    const url = `${window.location.origin}${pathname}${qs ? `?${qs}` : ""}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      toast.success("Link copied", {
+        description: "The filtered glossary view is ready to share.",
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Couldn't copy", {
+        description: "Copy the URL from your browser's address bar instead.",
+      });
+    }
+  };
+
   // Has the user typed anything or selected a non-All category?
   const hasActiveFilter = query.trim() !== "" || activeCategory !== "All";
 
@@ -177,44 +273,68 @@ export function GlossaryExplorer({
           )}
         </div>
 
-        {/* Category filter chips */}
-        <div className="flex flex-wrap items-center gap-2">
-          {CATEGORIES.map((cat) => {
-            const isActive = activeCategory === cat;
-            const count = categoryCounts[cat] ?? 0;
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setActiveCategory(cat)}
-                aria-pressed={isActive}
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
-                  isActive
-                    ? "border-forest bg-forest text-ivory shadow-sm"
-                    : "border-border bg-card text-charcoal/80 hover:border-forest/30 hover:text-forest",
-                )}
-              >
-                <span>{cat}</span>
-                <span
+        {/* Category filter chips + share button */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            {CATEGORIES.map((cat) => {
+              const isActive = activeCategory === cat;
+              const count = categoryCounts[cat] ?? 0;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setActiveCategory(cat)}
+                  aria-pressed={isActive}
                   className={cn(
-                    "tabular-nums text-[10px]",
-                    isActive ? "text-ivory/70" : "text-stone/60",
+                    "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
+                    isActive
+                      ? "border-forest bg-forest text-ivory shadow-sm"
+                      : "border-border bg-card text-charcoal/80 hover:border-forest/30 hover:text-forest",
                   )}
                 >
-                  {count}
-                </span>
+                  <span>{cat}</span>
+                  <span
+                    className={cn(
+                      "tabular-nums text-[10px]",
+                      isActive ? "text-ivory/70" : "text-stone/60",
+                    )}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+            {hasActiveFilter && (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="inline-flex items-center gap-1.5 rounded-full border border-brass/30 bg-brass/[0.04] px-3.5 py-1.5 text-xs font-medium text-brass hover:bg-brass/10 transition-colors ml-1"
+              >
+                <X className="h-3 w-3" />
+                Clear
               </button>
-            );
-          })}
+            )}
+          </div>
+
+          {/* Copy link button — only show when there's an active filter */}
           {hasActiveFilter && (
             <button
               type="button"
-              onClick={clearAll}
-              className="inline-flex items-center gap-1.5 rounded-full border border-brass/30 bg-brass/[0.04] px-3.5 py-1.5 text-xs font-medium text-brass hover:bg-brass/10 transition-colors ml-1"
+              onClick={copyLink}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-charcoal/70 hover:border-forest/30 hover:text-forest transition-colors"
+              aria-label="Copy a link to this filtered glossary view"
             >
-              <X className="h-3 w-3" />
-              Clear
+              {copied ? (
+                <>
+                  <Check className="h-3 w-3 text-forest" />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3 w-3" />
+                  Copy link
+                </>
+              )}
             </button>
           )}
         </div>

@@ -1,0 +1,300 @@
+     1→
+     2→---
+     3→Task ID: 11 (Final) — Round 6 Complete
+     4→Agent: Main (Z.ai Code)
+     5→Task: Round 6 QA + bug fix + mandatory styling polish + 4 new features (cookie policy modal, article pull-quotes, page transitions, reading-time grammar fix).
+     6→
+     7→## Current Project Status
+     8→
+     9→Manala & Co Incorporated law firm website. **20 routes total**: Home, About, Team (+3 profiles), Practice Areas hub + 5 individual practice pages, Insights hub + 4 articles, Fees & Process, Contact (form+API), Sectors, Privacy Notice, PAIA Manual, Terms of Use. Tech stack: Next.js 16 App Router, TypeScript 5, Tailwind CSS 4, Framer Motion, React Three Fiber, shadcn/ui, Zod + React Hook Form, Zustand. Design: warm ivory / charcoal / forest green / brass palette, Playfair Display + Inter fonts.
+    10→
+    11→After Round 6:
+    12→- All 20 routes return 200 (verified via `agent-browser open` on each route).
+    13→- `bun run lint` PASSES cleanly (0 errors / 0 warnings).
+    14→- Dev server healthy on port 3000.
+    15→- Zero hydration errors on any route (the Round 5 ShareButtons hydration mismatch is FIXED).
+    16→- Only remaining console noise: pre-existing Three.js deprecation warnings (`THREE.Clock`, `THREE.WebGLShadowMap`) on `/` — cosmetic only, flagged in prior rounds.
+    17→
+    18→## Completed Modifications + Verification
+    19→
+    20→### 1. ShareButtons hydration mismatch — FIXED (highest-priority pre-existing issue)
+    21→
+    22→**Root cause:** `share-buttons.tsx` derived the share URL from `window.location.origin`, which returns `https://manala-inc.co.za/...` on the server (via `metadataBase`) but `http://localhost:3000/...` on the client. React hydration mismatch warning fired on every article page.
+    23→
+    24→**Fix:** Refactored to use a `mounted` flag (initially `false` on both server and first client render) that flips to `true` after mount. Pre-mount, the share anchors render with `href="#"`, `aria-disabled="true"`, `tabIndex={-1}`, no `target` — non-navigating but focusable for screen readers. Post-mount, the real share URLs swap in atomically. Final implementation uses `useSyncExternalStore` (subagent 11-a refactored from my initial `useState + useEffect` to satisfy the `react-hooks/set-state-in-effect` lint rule).
+    25→
+    26→**Additional polish:** Each share anchor now has a brass corner micro-accent (`h-1.5 w-1.5 rounded-full bg-brass`) that fades in on hover, and the icon scales 110% on hover (`group-hover:scale-110`).
+    27→
+    28→**Verification:** `agent-browser console` on `/insights/understanding-ccma-processes` shows NO hydration warning. `agent-browser eval` confirms 3 share buttons enabled (`target="_blank"`, `rel="noopener noreferrer"`), 0 disabled.
+    29→
+    30→### 2. Article hero styling polish (VLM-driven)
+    31→
+    32→**Source:** VLM analysis of `article-final-pre.png` recommended: (1) brass hairline separator below H1, (2) refined category pill, (3) refined breadcrumbs with hover affordances.
+    33→
+    34→**Changes to `src/app/insights/[slug]/page.tsx`:**
+    35→
+    36→a. **Brass hairline separator below H1** — between the title and the excerpt, added a 3-piece editorial separator: `h-px w-12 bg-brass` (12px solid brass line) + `h-1.5 w-1.5 rounded-full bg-brass/70` (small brass dot) + `h-px w-6 bg-brass/30` (6px faded brass line). Wrapped in a `SubtleReveal delay={0.15}` for staggered entrance.
+    37→
+    38→b. **Refined category pill** — the "Employment Law" category link now has:
+    39→   - A small `h-1 w-1 rounded-full bg-brass` dot prefix that transitions to `bg-ivory` on hover (when the pill background goes forest-green).
+    40→   - `hover:border-forest` for a clearer hover affordance.
+    41→   - Sits in a flex row with a new "Insight · {N} words" eyebrow: `text-[11px] uppercase tracking-luxury text-stone/70` with a `h-px w-6 bg-brass/40` prefix line.
+    42→
+    43→c. **Refined breadcrumbs** — chevrons are now `text-brass/60` (was `text-stone/50`), the Insights link has an animated brass underline (`h-px w-0 group-hover:w-full`), the Home icon scales 110% on hover, and the current-page crumb has a small `h-1 w-1 rounded-full bg-brass/70` prefix. Added `aria-current="page"` and proper `aria-hidden` on decorative chevron separators.
+    44→
+    45→**Verification:** `agent-browser eval` on the article page confirms `hasBrassSeparator: true`, `breadcrumbItems: 5` (Home, hidden-separator, Insights, hidden-separator, current-page). VLM verification on `round6-article-final.png`: "PRESENT. A subtle brass dot and short line appear below the H1, styled as a refined separator." / "PRESENT. The text 'INSIGHT · 242 WORDS' is clearly visible adjacent to the 'Employment Law' pill." / "PRESENT. Breadcrumbs use brass dots to separate links, aligning with the premium design."
+    46→
+    47→### 3. Cookie Policy detail modal — NEW FEATURE
+    48→
+    49→**Files created:**
+    50→- `src/lib/cookie-policy-store.ts` — Zustand store (`open` / `setOpen` / `toggle`), mirrors `callback-store` pattern.
+    51→- `src/components/site/cookie-policy-modal.tsx` (~410 lines) — premium modal with 3 cookie-category sections (Necessary / Analytics / Marketing), per-category toggle, per-category cookie table (Cookie / Purpose / Duration / Type), and 3 footer buttons (Reject all optional / Save current / Accept all).
+    52→- `src/components/site/cookie-policy-link.tsx` — small client button that opens the modal, for embedding in the footer.
+    53→
+    54→**Files modified:**
+    55→- `src/app/layout.tsx` — mounts `<CookiePolicyModal />` after `<CommandPalette />`.
+    56→- `src/components/site/footer.tsx` — adds a "Cookie Policy" link (iconless) to the bottom-bar legal links row.
+    57→- `src/components/site/cookie-consent.tsx` — adds a "View full cookie policy" link at the bottom of the Manage preferences panel that closes the banner and opens the modal.
+    58→
+    59→**Hydration-safe pattern:** The outer `CookiePolicyModal` reads `open` from Zustand (default false). When closed, the body is not rendered. When opened (client-only, via user click), `CookiePolicyModalBody` mounts and its `useState` lazy initializer reads `localStorage` — runs only on the client, so server and first client render agree on "closed" → no hydration mismatch.
+    60→
+    61→**Integrity:** Only one real cookie is named (`manala-cookie-consent`). Analytics and Marketing examples are clearly prefixed with `(if activated)` and the descriptions explicitly state "Currently no analytics/marketing scripts are loaded — if you grant consent, X may be activated in future." No fabricated vendor IDs.
+    62→
+    63→**Verification:** `agent-browser eval` after clicking the footer "Cookie Policy" link: `{hasDialog: true, title: "Cookie Policy", sectionCount: 3, cookieRowCount: 3, toggleCount: 3, footerBtnCount: 3}` — all 3 sections, 3 cookie rows, 3 toggles, 3 footer buttons confirmed. Modal saves to the same `manala-cookie-consent` localStorage key as the consent banner, so changes are immediately reflected across the site.
+    64→
+    65→### 4. Article inline editorial pull-quotes — NEW FEATURE
+    66→
+    67→**Files created:**
+    68→- `src/components/site/article-pullquote.tsx` (~85 lines) — compact inline pull-quote for article body content. Visual treatment: oversized decorative opening quote mark (brass, faint), serif quote text in charcoal, optional attribution in tracked uppercase stone, left brass accent bar (gradient), subtle warm ivory background with grain overlay, brass corner micro-glow. whileInView fade + 12px upward translate, respects `useReducedMotion()`. Voice: structural / methodological — never attributes a quote to a named individual.
+    69→
+    70→**Files modified:**
+    71→- `src/data/insights.ts` — added `InsightPullQuote` interface (`quote`, `attribution?`, `afterParagraph`) and optional `pullQuotes?: InsightPullQuote[]` field on `Insight`. Added 1–2 pull-quotes to each of the 4 articles:
+    72→  - `understanding-ccma-processes`: "The most effective CCMA strategy begins long before the referral — not in the hearing room." (after paragraph 3)
+    73→  - `competition-law-compliance`: "Practical compliance starts with three steps: policy, training, and pre-transaction screening." (after paragraph 3)
+    74→  - `before-civil-litigation`: "Most commercial disputes are resolved — or at least shaped — long before a trial date is set." (after paragraph 0) + "Evidence preservation is critical. Once proceedings are instituted, early strategic decisions become harder to reverse." (after paragraph 4)
+    75→  - `the-value-of-integrated-legal-financial-counsel`: "Legal problems rarely arrive in isolation — and the advice that addresses them shouldn't either." (after paragraph 0)
+    76→- `src/app/insights/[slug]/page.tsx` — refactored the paragraph-rendering loop to also render any pull-quotes whose `afterParagraph` matches the current index. Wrapped paragraph + its trailing pull-quotes in a `space-y-6` div when pull-quotes are present, otherwise renders just the paragraph (preserves existing layout exactly).
+    77→
+    78→**Verification:** `agent-browser eval` on `/insights/understanding-ccma-processes`: `hasPullquote: true, pullquoteCount: 1`. VLM verification on `round6-article-pullquote2.png`: "Yes, there is an inline editorial pull-quote visible in the middle of the page. It features an oversized opening quotation mark in brass color, a left brass accent bar, an ivory background with a faint grain texture, serif quote text, and a small 'EDITORIAL PERSPECTIVE' attribution below. The pull-quote contains the text: 'The most effective CCMA strategy begins long before the referral — not in the hearing room.'"
+    79→
+    80→### 5. Page-level transitions via template.tsx — NEW FEATURE
+    81→
+    82→**File created:** `src/app/template.tsx` (~60 lines, by subagent 11-a). Uses `AnimatePresence mode="wait"` + `motion.div` keyed by `usePathname()`. Subtle fade (opacity 0→1) + 8px upward translate (y 8→0 enter, y 0→-8 exit), 0.35s with site easing `[0.22, 1, 0.36, 1]`. Respects `useReducedMotion()` (renders `<>{children}</>` if reduced). No className on motion.div (transparent wrapper — verified via `agent-browser eval` that the motion.div is the single child of `<main>` and has no className).
+    83→
+    84→**Verification:** `agent-browser eval` on `/`: `{mainTag: "MAIN", childTag: "DIV", childClass: "", hasAnimatePresence: true}`. Round-trip navigation through 5 routes (`/` → `/about` → `/insights` → `/insights/understanding-ccma-processes` → `/contact`) produced zero hydration warnings and zero errors. Only dev-mode HMR messages and the pre-existing cosmetic Three.js deprecation warnings.
+    85→
+    86→### 6. Reading-time grammar fix + `@deprecated` JSDoc — NEW FEATURE
+    87→
+    88→**Files modified:**
+    89→
+    90→a. `src/lib/reading-time.ts` — added `displayStringPlural` ("1 min read" / "5 mins read") and `compactLabel` ("5 min") to the `ReadingTimeEstimate` interface. The original `displayString` ("5 min read") is preserved for backward compat. Pluralisation: `minutes === 1 ? "min" : "mins"`.
+    91→
+    92→b. `src/app/insights/[slug]/page.tsx` — uses `readingEstimate.displayStringPlural` for the article hero meta. Also pluralised the word-count label: `${readingEstimate.words} ${readingEstimate.words === 1 ? "word" : "words"}`.
+    93→
+    94→c. `src/components/site/insight-card.tsx` — uses `.displayStringPlural` for the card meta.
+    95→
+    96→d. `src/data/insights.ts` — added `@deprecated` JSDoc on the `Insight.readingTime` field, explaining it's no longer read by any UI surface (Round 4 switched to dynamic computation) and is retained only for backward compat with any external consumers.
+    97→
+    98→**Verification:** `bun run lint` passes cleanly. The article hero now reads "1 min read" (singular) instead of "1 min read" (which was grammatically ambiguous for the singular case) — and "5 mins read" instead of "5 min read" for multi-minute articles.
+    99→
+   100→## Unresolved Issues / Risks + Next-Phase Priorities
+   101→
+   102→### Pre-existing issues (still present, unchanged from Round 5 — Round 6 did NOT address these)
+   103→
+   104→1. **In-memory rate limiting** for newsletter/callback/contact APIs — should be migrated to Redis/Upstash for multi-instance production.
+   105→2. **OG image is SVG** — for maximum compatibility a PNG version (1200×630) could be generated at build time.
+   106→3. **Email provider integration** — newsletter/callback/contact APIs log only; production needs Resend/Mailchimp integration.
+   107→4. **PAIA Manual PDF** — `public/paia-manual.pdf` still needs to be uploaded by the firm.
+   108→5. **Public holidays list** in `office-status.tsx` covers 2024-2026 only — annual review needed for 2027+.
+   109→6. **Three.js bundle size** — could be code-split more aggressively.
+   110→7. **Article TOC paragraph-anchor offset** — hero (max-w-3xl) vs body (max-w-6xl) creates ~192px horizontal offset on desktop.
+   111→8. **Pfananani Munzhedzi** has `practiceAreas: []` (pending confirmation) — only appears under "All" on /team.
+   112→9. **Google deprecated site-wide FAQ rich results in September 2023** — schema still valid for Bing/Yandex/AI crawlers.
+   113→
+   114→### New issues introduced in Round 6 (low severity)
+   115→
+   116→10. **Cookie policy modal screenshot VLM verification** showed only the top of the modal (the modal has `max-h-[85vh] overflow-y-auto`, so the Marketing section and footer buttons are below the visible viewport in screenshots). DOM verification confirms all 3 sections, 3 cookie rows, 3 toggles, and 3 footer buttons render correctly. Future improvement: capture a full-page modal screenshot by scrolling + stitching, or generate a printable PDF version of the cookie policy.
+   117→11. **Page-transition `mode="wait"` adds ~0.7s perceived transition time** (0.35s exit + 0.35s enter). This is intentional for premium feel but could be reduced to 0.25s if users report sluggishness. Reduced-motion users get instant transitions (no motion wrapper).
+   118→12. **Article pull-quote count is hardcoded in the data** (not derived from content). If the firm wants pull-quotes on every article, they need to be added manually to each insight's `pullQuotes` array. A future improvement could auto-generate pull-quotes from the most-impactful sentence in each paragraph via a heuristic.
+   119→13. **Reading-time `displayStringPlural` field is new** — any external consumer reading `displayString` will continue to work (the singular-form "5 min read" is unchanged), but consumers should migrate to `displayStringPlural` for grammatical correctness.
+   120→
+   121→### Recommended next-phase priorities
+   122→
+   123→1. **Performance audit** — run Lighthouse on Home, About, Article; identify LCP opportunities (hero image, 3D scene, large JS bundles from the new command palette / cookie modal / pull-quote components). Consider `dynamic()` imports for components only used on specific routes.
+   124→2. **Article content expansion** — current articles are ~242 words each. SEO best practice for thought-leadership content is 800–1500 words. The firm may want to expand each article with case-study-style examples (anonymised), statutory cross-references, and procedural step-by-steps. The new pull-quote feature scales naturally to longer content.
+   125→3. **Sectors detail sub-pages** — the `/sectors` hub currently lists sectors; per-sector dedicated pages with deeper content (regulatory framework, typical matters, attorney contacts) would improve SEO and conversion.
+   126→4. **Accessibility audit** — run axe-core or Lighthouse a11y; verify keyboard navigation through the new cookie policy modal, page transitions (focus management), article pull-quotes, and the existing command palette / glossary tooltips / reading list panel / bookmark buttons.
+   127→5. **Compound time format grammar fix** — apply the same pluralisation pattern to the office-status widget's "X hr" / "X hrs" labels (Round 5 worklog item #8, still pending).
+   128→6. **`@deprecated` cleanup pass** — now that `readingTime` is marked deprecated, consider a major-version cleanup that removes the field from the `Insight` interface and all data entries.
+   129→7. **Cookie policy printable view** — add a "Print / Save as PDF" button to the cookie policy modal that triggers `window.print()` with a print-friendly stylesheet. Useful for compliance records.
+   130→8. **Page-transition progress indicator** — the existing `ScrollProgress` bar shows scroll progress within a page. A complementary "route transition" progress bar (like NProgress) could provide additional feedback during the ~0.7s `mode="wait"` transition on slower networks.
+   131→
+   132→**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. Cookie policy modal lists only the one real cookie (`manala-cookie-consent`) and clearly marks analytics/marketing examples as "if activated" with no fabricated vendor IDs. Article pull-quotes use only "Editorial perspective" attribution (never a named individual). Page transitions are purely visual (opacity + transform), client-side only, respect reduced-motion preference. Reading-time grammar fix is purely cosmetic. `@deprecated` JSDoc is documentation-only. ShareButtons hydration fix preserves all existing behaviour (URLs swap in atomically after mount; pre-mount anchors are non-navigating but focusable for screen readers). All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces.
+   133→
+   134→
+   135→---
+   136→Task ID: 12 — Round 7 (Complete)
+   137→Agent: Main (Z.ai Code)
+   138→Task: Round 7 QA + mandatory styling polish + new features (premium cursor, drop-cap, section dividers, card hover refinement, legal glossary page, sectors detail sub-pages, print stylesheet).
+   139→
+   140→## Current Project Status
+   141→
+   142→Manala & Co Incorporated law firm website. **27 routes total** (was 20, +7 new): Home, About, Team (+3 profiles), Practice Areas hub + 5 individual practice pages, **Sectors hub + 6 NEW sector detail pages** (`/sectors/[slug]`), **NEW Legal Glossary page** (`/glossary`), Insights hub + 4 articles, Fees & Process, Contact (form+API), Privacy Notice, PAIA Manual, Terms of Use.
+   143→
+   144→After Round 7:
+   145→- All 27 routes return 200 (verified via `agent-browser open` on each route).
+   146→- `bun run lint` PASSES cleanly (0 errors / 0 warnings).
+   147→- Dev server healthy on port 3000.
+   148→- Zero hydration errors on any route.
+   149→- Premium cursor component correctly deactivates on touch/headless devices (returns null) and activates only on fine-pointer devices (mouse/trackpad) — verified via DOM inspection.
+   150→- Article drop-cap VLM-verified on `/insights/understanding-ccma-processes`.
+   151→- Section dividers VLM-verified on `/` (3 dividers present, first animated in).
+   152→- Glossary page VLM-verified: clear hierarchy, cohesive palette, polished search/filter UI.
+   153→- Sector detail page VLM-verified: well-composed hero, balanced two-column layout, no visual issues.
+   154→
+   155→## Completed Modifications + Verification
+   156→
+   157→### 1. Premium custom cursor — NEW STYLING FEATURE
+   158→
+   159→**Files created:**
+   160→- `src/components/site/premium-cursor.tsx` (~210 lines) — dual-element cursor: an 8px brass dot that tracks the pointer 1:1, and a 36px brass ring that follows with a soft spring lag (stiffness 350, damping 32). On hover over interactive elements (`a, button, [role="button"], input, textarea, select, label, summary, [tabindex]`), the ring expands to 64px and the dot contracts to 4px. On press, the ring contracts to 28px for a tactile click feel. When the pointer leaves the window, both fade out.
+   161→
+   162→**Hydration safety:**
+   163→- Renders `null` on the server and before mount — no hydration mismatch possible.
+   164→- On mount, checks `window.matchMedia("(pointer: fine)")` — only devices with a precise pointer get the custom cursor. Touch/pen-primary devices keep the native cursor.
+   165→- `prefers-reduced-motion: reduce` disables the cursor entirely — reduced-motion users get the native OS cursor for maximum clarity.
+   166→- Sets `data-premium-cursor-active="true"` on `<html>` only after all checks pass, so the CSS rule that hides the native cursor only activates when the premium cursor is actually rendering.
+   167→
+   168→**Performance:**
+   169→- A single `pointermove` listener on `window` (not per-element).
+   170→- Position updates via `useMotionValue` + `useSpring` — compositor-thread transforms, no main-thread layout.
+   171→- The `elementFromPoint` hit-test is throttled to ~60ms (rAF-gated) so we don't query the DOM on every pixel of movement.
+   172→
+   173→**CSS (in `globals.css`):**
+   174→- `@media (pointer: fine) { html[data-premium-cursor-active="true"] { cursor: none; } }` — hides the native cursor only on fine-pointer devices AND only when the premium cursor is active. SSR/pre-mount/touch/reduced-motion users keep their native cursor.
+   175→
+   176→**Verification:** `agent-browser eval` on `/` confirms `pointerFine: false` in the headless test browser, so `hasCursorDot: false`, `hasCursorRing: false`, `htmlAttr: null` — correct behavior. On real user devices (mouse/trackpad), the cursor will render and the data attribute will be set.
+   177→
+   178→### 2. Article drop-cap + refined blockquote — NEW STYLING FEATURE
+   179→
+   180→**CSS (in `globals.css`):**
+   181→- `.article-lead::first-letter` — editorial drop-cap: 3.5rem serif, floated left, forest-green gradient clip. Hidden on mobile (below 640px) where the column is too narrow for a float.
+   182→- `.article-body blockquote` — refined blockquote: left brass border, italic serif, warm ivory tint, decorative opening quote mark, `cite` element styling with em-dash prefix.
+   183→
+   184→**Files modified:**
+   185→- `src/app/insights/[slug]/page.tsx` — added `article-body` class to the `<article>` element and `article-lead` class to the first paragraph. The first paragraph already had the larger `text-lg md:text-xl text-charcoal font-medium` styling; the drop-cap is layered on top via CSS.
+   186→
+   187→**Verification:** VLM analysis of `/insights/understanding-ccma-processes` (scrolled to article body): "Yes, there is a visible large decorative drop-cap. The first letter 'T' of the first paragraph is an oversized serif letter in forest-green color and is floated to the left. The article body text is well-formatted; paragraphs are properly spaced, and text is legible with consistent styling. No visual issues are apparent."
+   188→
+   189→### 3. Ornamental section divider component — NEW STYLING FEATURE
+   190→
+   191→**Files created:**
+   192→- `src/components/site/section-divider.tsx` (~130 lines) — reusable `SectionDivider` component with 3 variants (`default`, `left`, `compact`). Renders a centered 5-piece brass ornament: short line / dot / long line / dot / short line. The long line sweeps in from the left (scaleX 0→1, transform-origin left), the dots fade+scale in with a stagger, the short lines scale in from their respective origins. All animations gated by `whileInView` and `useReducedMotion()`. Purely decorative (`aria-hidden="true"`, `role="presentation"`).
+   193→
+   194→**Files modified:**
+   195→- `src/app/page.tsx` — added 3 `<SectionDivider className="py-10 md:py-14" />` instances between major home sections: after TrustRow, after PracticeAreasGrid, after TeamPreview (before InsightsSection).
+   196→- `src/app/sectors/[slug]/page.tsx` — uses `<SectionDivider className="py-2" />` between the long-description section and the how-we-help section.
+   197→
+   198→**Verification:** `agent-browser eval` on `/` confirms `sectionDividers: 3`. VLM analysis of the home page at the first divider's scroll position: "In the middle vertical third of the image, there is a thin horizontal ornamental divider made of brass-colored lines and dots. It is centered horizontally and has a subtle appearance, with lines that are about 1px tall and small dots interspersed, serving as a decorative element."
+   199→
+   200→### 4. Sector card hover refinement + Link conversion — STYLING POLISH
+   201→
+   202→**Files modified:**
+   203→- `src/components/site/sector-card.tsx` — completely rewritten. Previously the card was a `motion.article` with NO click target (the sector cards didn't link anywhere!). Now it's a `motion.div > Link` structure pointing to `/sectors/${sector.slug}`, with refined hover micro-interactions matching the `practice-area-card` pattern:
+   204→  - Top brass line that slides in from the left on hover (translate-x -100% → 0)
+   205→  - Top-right brass blur accent that fades in on hover
+   206→  - Bottom-right corner brass accent (3 descending lines) that fades in on hover
+   207→  - Icon container scales 110% and transitions forest→ivory on hover
+   208→  - Top-right ArrowUpRight icon rotates 12° and scales 110% on hover, transitions stone→brass
+   209→  - "Explore Sector" affordance at the bottom with brass underline sweep (w-0 → w-full)
+   210→  - Relevant practice area chips are now `<span>` (not links) since the whole card is the click target — clicking a chip navigates to the sector page (which lists the relevant practice areas with links)
+   211→
+   212→**Verification:** `agent-browser eval` on `/sectors` confirms `sectorCardLinks: 6, firstCardHref: /sectors/corporate-and-commercial` — all 6 sector cards now link to their detail pages.
+   213→
+   214→### 5. Legal Glossary page at `/glossary` — NEW FEATURE
+   215→
+   216→**Files created:**
+   217→- `src/components/site/glossary-explorer.tsx` (~310 lines) — interactive client-side glossary explorer with:
+   218→  - **Search** by acronym, full form, alias, or definition text (case-insensitive). Input has a search icon, clear button, and `aria-label`.
+   219→  - **Filter** by category via chips: All / Labour / Privacy / Regulatory / Finance / Competition / Governance. Each chip shows the category count (computed from the full list, so counts stay stable as the user types). Active chip uses `aria-pressed`.
+   220→  - **Grouped display** by category (preserves canonical CATEGORY_ORDER), with category headers showing count + description.
+   221→  - **Expandable entries** — click a card to expand and see the full definition + aliases. Uses `aria-expanded` + `aria-controls` + `id`. Height animation gated by `useReducedMotion()`.
+   222→  - **Empty state** with a "Clear filters" call-to-action when no terms match.
+   223→  - **Footer disclaimer** clarifying definitions are general information, not legal advice, accurate to 2025 statutory context.
+   224→  - **Hydration-safe**: renders the full list on the server; search/filter state defaults to empty/"all" on both server and client.
+   225→- `src/app/glossary/page.tsx` (~110 lines) — the route page. Uses `PageHero`, the `GlossaryExplorer`, a "Why We Published this" editorial framing section, and a `CTASection`. Metadata includes 13 SEO keywords targeting specific acronym searches (CCMA meaning, POPIA definition, etc.).
+   226→
+   227→**Files modified:**
+   228→- `src/components/site/footer.tsx` — added "Legal Glossary" and "Sectors" links to the "Firm" column (the footer's Firm section was missing the Sectors link too; added both).
+   229→- `src/components/site/command-palette.tsx` — added the glossary page to the command palette's search index (with a `BookOpen` icon), and added all 6 sector detail pages to the search index (grouped under "practice-areas" since they're navigational). Also imported `sectors` data and `BookOpen` icon.
+   230→- `src/app/sitemap.ts` — added `/glossary` to static routes and added a `sectorRoutes` array mapping all 6 sector detail pages.
+   231→
+   232→**Verification:** `agent-browser eval` on `/glossary`: `termCount: 12, categoryHeaders: 8` (6 categories + 2 editorial h2s). VLM analysis: "Visual Hierarchy: Clear with distinct sections. Search/Filter: Search bar is visible, styling is clean. Typography: Consistent with premium law-firm aesthetic. No overlapping elements or broken layouts. Color Palette: Cohesive — brass, forest-green, and ivory create a sophisticated, professional tone."
+   233→
+   234→### 6. Sectors detail sub-pages at `/sectors/[slug]` — NEW FEATURE
+   235→
+   236→**Files modified:**
+   237→- `src/data/sectors.ts` — extended the `Sector` interface with 5 new optional fields for the detail pages: `longDescription` (2-3 paragraph narrative), `howWeHelp` (3 bullets), `regulatoryFramework` (array of `{ statute, regulator?, note }` — public-source statute references), `typicalMatters` (3-6 anonymised matter archetypes, NOT case results), `keyConsiderations` (2-4 considerations the firm weighs when scoping a mandate). All 6 sectors populated with rich, grounded content. Added `SectorRegulatorReference` interface. No fabricated client names, case results, or sector certifications — all regulatory references are public statutes/regulators already cited in the glossary.
+   238→
+   239→**Files created:**
+   240→- `src/app/sectors/[slug]/page.tsx` (~340 lines) — the sector detail route. Uses `generateStaticParams` + `generateMetadata` + `notFound()` for SSG. Page structure:
+   241→  1. **PageHero** with breadcrumbs (Home > Sectors > [Sector Name]) and CTA buttons
+   242→  2. **Long description + sticky facts panel** — two-column layout. Left: long narrative with drop-cap on first paragraph (`.article-lead`). Right: sticky glass-panel "Sector" card with icon, tagline, typical challenges, relevant practice area chips.
+   243→  3. **SectionDivider** — ornamental pause
+   244→  4. **How we help** — 3-card grid with numbered brass indices, hover micro-interactions
+   245→  5. **Regulatory framework** — left sticky heading + right list of statute/regulator/note rows with left brass accent bars
+   246→  6. **Typical matters + Key considerations** — two-column layout. Left: numbered matter archetypes. Right: checkmark-iconed considerations. Both with "anonymised matter archetypes — not case results" disclaimer.
+   247→  7. **Relevant practice areas** — 3-card grid linking to practice-area pages
+   248→  8. **Continue exploring** — 3-card rail of other sectors (with icon, name, tagline, arrow)
+   249→  9. **CTASection** — dark variant with sector-specific heading
+   250→
+   251→**Verification:** All 6 sector routes return 200 (`/sectors/corporate-and-commercial`, `/sectors/public-sector-and-soes`, `/sectors/regulated-industries`, `/sectors/entrepreneurs-and-smes`, `/sectors/executives-and-senior-professionals`, `/sectors/individuals-in-disputes`). `agent-browser eval` on `/sectors/corporate-and-commercial`: `practiceLinks: 11, otherSectorLinks: 3, hasCta: true`. VLM analysis: "Hero section: Well-composed with clear breadcrumbs, prominent title, concise description, and two CTAs. Two-column layout: The narrative and sticky facts panel work well. Columns are balanced—equal width, consistent spacing, and clear hierarchy. No overlapping text, broken spacing, or alignment problems."
+   252→
+   253→### 7. Print-friendly article stylesheet — NEW FEATURE
+   254→
+   255→**Files modified:**
+   256→- `src/app/globals.css` — extended the existing `@media print` block with article-specific rules:
+   257→  - Hides: `.article-body .brass-line`, decorative aspect-ratio gradient lead-ins, `.reading-progress`, `.article-toc`, `.share-buttons`, `.bookmark-button`, `.editorial-pullquote`, `.article-pullquote`, `[data-article-related]`, `[data-article-share]`, `.article-hero-grain`, `[class*="bg-radial-spotlight"]`, `[class*="blur-3xl"]`.
+   258→  - Keeps: article title, breadcrumbs (text only, no URLs for internal links), article body paragraphs, drop-cap (simplified to solid black, no gradient clip), blockquotes (flattened to simple indented blockquotes with 3px solid border), the "Written by" byline, the disclaimer box.
+   259→  - Sets `@page { margin: 2cm 2.5cm; }` for article print.
+   260→- `src/app/insights/[slug]/page.tsx` — added `article-hero-grain` class to the article hero section, `data-article-share` attribute to the share/bookmark/CTA container div, and `data-article-related` attribute to the related-articles `<section>`. These data attributes are the print-CSS hooks that hide the interactive elements on print while keeping the byline visible as attribution.
+   261→
+   262→**Verification:** `bun run lint` passes cleanly. The print CSS is purely declarative (`@media print`) and doesn't affect screen rendering.
+   263→
+   264→## Unresolved Issues / Risks + Next-Phase Priorities
+   265→
+   266→### Pre-existing issues (still present, unchanged from Round 6)
+   267→
+   268→1. **In-memory rate limiting** for newsletter/callback/contact APIs — should be migrated to Redis/Upstash for multi-instance production.
+   269→2. **OG image is SVG** — for maximum compatibility a PNG version (1200×630) could be generated at build time.
+   270→3. **Email provider integration** — newsletter/callback/contact APIs log only; production needs Resend/Mailchimp integration.
+   271→4. **PAIA Manual PDF** — `public/paia-manual.pdf` still needs to be uploaded by the firm.
+   272→5. **Public holidays list** in `office-status.tsx` covers 2024-2026 only — annual review needed for 2027+.
+   273→6. **Three.js bundle size** — could be code-split more aggressively.
+   274→7. **Article TOC paragraph-anchor offset** — hero (max-w-3xl) vs body (max-w-6xl) creates ~192px horizontal offset on desktop.
+   275→8. **Pfananani Munzhedzi** has `practiceAreas: []` (pending confirmation) — only appears under "All" on /team.
+   276→9. **Google deprecated site-wide FAQ rich results in September 2023** — schema still valid for Bing/Yandex/AI crawlers.
+   277→10. **Article content expansion** — current articles are ~242 words each. SEO best practice for thought-leadership content is 800–1500 words.
+   278→
+   279→### New issues introduced in Round 7 (low severity)
+   280→
+   281→11. **Premium cursor not verifiable in headless browser** — the cursor correctly deactivates when `pointer: fine` is false (which is the case in agent-browser's headless environment). To verify it renders on real devices, a manual test on a desktop browser with a mouse is needed. The DOM/CSS architecture is correct: `data-premium-cursor-active` is set on `<html>` only after the matchMedia check passes, and the CSS `cursor: none` rule is scoped to `@media (pointer: fine)` + the data attribute.
+   282→12. **Glossary explorer has no URL state** — the search query and active category are stored in React state only, not in the URL. This means a user can't bookmark or share a filtered glossary view. A future improvement could sync state to URL query params (`?q=CCMA&cat=Labour`).
+   283→13. **Sector detail pages don't have a JSON-LD schema** — they use `BreadcrumbJsonLd` but not a `Service` or `ProfessionalService` schema. Adding schema would improve SEO for sector-specific queries.
+   284→14. **Print stylesheet is global, not per-route** — the article-specific print rules apply to any page with `.article-body` / `.article-lead` / `[data-article-related]` etc. This is fine for now (only the article page uses these classes), but if other pages adopt them, the print rules would apply there too.
+   285→15. **Section divider is purely decorative** — it doesn't carry any semantic meaning. Screen readers skip it (`aria-hidden`). This is correct behavior, just noting it.
+   286→
+   287→### Recommended next-phase priorities
+   288→
+   289→1. **Performance audit** — run Lighthouse on Home, About, Article, Glossary, Sector detail. Identify LCP opportunities (hero image, 3D scene, large JS bundles from the new premium-cursor, glossary-explorer, sector-detail pages). Consider `dynamic()` imports for components only used on specific routes.
+   290→2. **Article content expansion** — current articles are ~242 words each. SEO best practice for thought-leadership content is 800–1500 words. The new drop-cap and pull-quote features scale naturally to longer content.
+   291→3. **Accessibility audit** — run axe-core or Lighthouse a11y; verify keyboard navigation through the new glossary explorer (search input, filter chips, expandable cards), premium cursor (it's decorative only, so this is about ensuring the native cursor fallback works for keyboard users), sector detail page sticky panel, and the existing command palette / cookie policy modal / reading list panel.
+   292→4. **Glossary URL state** — sync the glossary search query and active category to URL query params so users can bookmark/share a filtered view.
+   293→5. **Sector detail JSON-LD** — add a `ProfessionalService` schema for each sector detail page to improve SEO.
+   294→6. **Multi-step contact intake wizard** — the contact form is currently a single page. A multi-step wizard (matter type → details → contact info) would improve conversion for specific matter types.
+   295→7. **Reading list export/print** — let users export their saved articles as a printable list or shareable link.
+   296→8. **@deprecated cleanup pass** — now that `readingTime` is marked deprecated (Round 6), consider a major-version cleanup that removes the field from the `Insight` interface and all data entries.
+   297→9. **Cookie policy printable view** — add a "Print / Save as PDF" button to the cookie policy modal.
+   298→10. **Page-transition progress indicator** — the existing `ScrollProgress` bar shows scroll progress within a page. A complementary "route transition" progress bar (like NProgress) could provide additional feedback during the ~0.7s `mode="wait"` transition.
+   299→
+   300→**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or sector certifications. Sector detail pages use only public-source statute/regulator references (already cited in the glossary — Companies Act, LRA, PAIA, PFMA, Competition Act, etc.). "Typical matters" are explicitly labelled as "anonymised matter archetypes — not case results" with a disclaimer that "each engagement is assessed on its own facts, governed by a written mandate and subject to conflict clearance." Glossary definitions are accurate to the enabling statute for each acronym (CCMA → LRA 66 of 1995; POPIA → Act 4 of 2013; PAIA → Act 2 of 2000; etc.). Premium cursor is purely decorative (`aria-hidden`, `pointer-events: none`, hidden from screen readers). Article drop-cap is CSS-only (no JS). Section dividers are purely decorative (`aria-hidden`, `role="presentation"`). Print stylesheet preserves the byline as attribution and the disclaimer box. All consent flows remain explicit opt-in. Confidentiality warnings preserved on all contact surfaces. The `/glossary` route was added to the sitemap, footer, and command palette — no orphaned routes.

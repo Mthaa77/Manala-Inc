@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { Check, ShieldCheck, BarChart3, Megaphone, ExternalLink } from "lucide-react";
+import { Check, ShieldCheck, BarChart3, Megaphone, ExternalLink, Printer } from "lucide-react";
 
 type CookieCategory = "necessary" | "analytics" | "marketing";
 
@@ -168,6 +168,119 @@ function CookiePolicyModalBody() {
       /* storage unavailable (private mode) — non-fatal */
     }
     setOpen(false);
+  };
+
+  // Open a clean printable window with the full cookie policy and trigger
+  // print. This gives users a "Save as PDF" option for their records —
+  // useful for POPIA compliance evidence and for offline reference.
+  const printPolicy = () => {
+    const consentState = CATEGORIES.map((cat) => {
+      const isOn = prefs[cat.key];
+      return `<tr>
+        <td>${cat.label}</td>
+        <td>${cat.locked ? "Always required" : isOn ? "Consented" : "Declined"}</td>
+      </tr>`;
+    }).join("");
+
+    const categoryHtml = CATEGORIES.map((cat) => {
+      const isOn = prefs[cat.key];
+      const cookieRows = cat.cookies
+        .map(
+          (c) => `<tr>
+            <td><code>${c.name}</code></td>
+            <td>${c.purpose}</td>
+            <td>${c.duration}</td>
+            <td>${c.type}</td>
+          </tr>`,
+        )
+        .join("");
+      return `<section class="category">
+        <h2>${cat.label} <span class="status ${cat.locked ? "locked" : isOn ? "on" : "off"}">${cat.locked ? "Always required" : isOn ? "On" : "Off"}</span></h2>
+        <p>${cat.description}</p>
+        <table>
+          <thead><tr><th>Cookie</th><th>Purpose</th><th>Duration</th><th>Type</th></tr></thead>
+          <tbody>${cookieRows}</tbody>
+        </table>
+      </section>`;
+    }).join("");
+
+    const dateStr = new Date().toLocaleDateString("en-ZA", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Manala & Co — Cookie Policy</title>
+<style>
+  @page { margin: 2cm 2.5cm; }
+  * { box-sizing: border-box; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #1C1B19; line-height: 1.6; max-width: 720px; margin: 0 auto; padding: 2rem 0; }
+  .masthead { border-bottom: 2px solid #2A3A2E; padding-bottom: 1rem; margin-bottom: 2rem; }
+  .masthead .firm { font-size: 1.5rem; font-weight: 700; color: #2A3A2E; margin: 0; }
+  .masthead .tagline { font-family: Arial, sans-serif; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: #A88A57; margin: 0.25rem 0 0; }
+  h1 { font-size: 1.6rem; margin: 0 0 0.5rem; }
+  .intro { font-size: 0.9rem; color: #4A463F; margin: 0 0 1.5rem; }
+  .consent-box { background: #F6F2EA; border: 1px solid #E5DDD0; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 2rem; }
+  .consent-box h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: #8C8579; margin: 0 0 0.5rem; font-family: Arial, sans-serif; }
+  .consent-box table { width: 100%; font-size: 0.85rem; }
+  .consent-box td { padding: 0.2rem 0; }
+  .consent-box td:first-child { font-weight: 600; width: 40%; }
+  .category { padding: 1.25rem 0; border-bottom: 1px solid #E5DDD0; break-inside: avoid; }
+  .category:last-of-type { border-bottom: none; }
+  .category h2 { font-size: 1.2rem; margin: 0 0 0.5rem; }
+  .category h2 .status { font-family: Arial, sans-serif; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 600; margin-left: 0.5rem; vertical-align: middle; }
+  .status.locked { background: #E5DDD0; color: #8C8579; }
+  .status.on { background: #DDE6DF; color: #2A3A2E; }
+  .status.off { background: #F0EBE0; color: #8C8579; }
+  .category p { font-size: 0.88rem; color: #4A463F; margin: 0 0 0.75rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th { text-align: left; font-family: Arial, sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8C8579; padding: 0.4rem 0.5rem; border-bottom: 1px solid #E5DDD0; }
+  td { padding: 0.4rem 0.5rem; border-bottom: 1px solid #F0EBE0; vertical-align: top; }
+  code { font-family: "Courier New", monospace; font-size: 0.78rem; color: #2A3A2E; }
+  .footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #E5DDD0; font-family: Arial, sans-serif; font-size: 0.7rem; color: #8C8579; }
+  .footer p { margin: 0.2rem 0; }
+  .no-print { text-align: center; margin-bottom: 2rem; }
+  .no-print button { font-family: Arial, sans-serif; background: #2A3A2E; color: #F6F2EA; border: none; padding: 0.6rem 1.5rem; border-radius: 999px; font-size: 0.85rem; cursor: pointer; }
+  @media print { body { padding: 0; } .no-print { display: none; } }
+</style>
+</head>
+<body>
+  <div class="no-print"><button onclick="window.print()">Print / Save as PDF</button></div>
+  <header class="masthead">
+    <p class="firm">Manala &amp; Co Incorporated</p>
+    <p class="tagline">Pretoria Multidisciplinary Law Firm</p>
+  </header>
+  <h1>Cookie Policy</h1>
+  <p class="intro">Detailed information about the cookies and similar technologies used on this website. This policy is aligned with POPIA (Protection of Personal Information Act 4 of 2013) and our Privacy Notice.</p>
+  <div class="consent-box">
+    <h2>Your current consent state</h2>
+    <table>${consentState}</table>
+    <p style="font-size: 0.75rem; color: #8C8579; margin: 0.5rem 0 0;">Recorded on ${dateStr}</p>
+  </div>
+  ${categoryHtml}
+  <div class="footer">
+    <p><strong>Manala &amp; Co Incorporated</strong> — Menlyn Maine, Pretoria</p>
+    <p>This cookie policy was generated on ${dateStr}. For the full privacy notice, visit manala-inc.co.za/privacy-notice</p>
+    <p>Changes to your consent can be made at any time via the cookie banner on this site.</p>
+  </div>
+  <script>window.addEventListener('load', function() { setTimeout(function() { window.print(); }, 300); });</script>
+</body>
+</html>`;
+
+    const printWindow = window.open("", "_blank", "width=720,height=900");
+    if (!printWindow) {
+      // Pop-up blocked — fall back to alerting the user.
+      alert("Please allow pop-ups to print the cookie policy.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
   };
 
   return (
@@ -354,13 +467,23 @@ function CookiePolicyModalBody() {
             Accept all
           </button>
         </div>
-        <a
-          href="/privacy-notice"
-          className="inline-flex items-center gap-1 text-xs text-stone hover:text-forest transition-colors"
-        >
-          Read full Privacy Notice
-          <ExternalLink className="h-3 w-3" />
-        </a>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
+          <button
+            type="button"
+            onClick={printPolicy}
+            className="inline-flex items-center gap-1.5 text-xs text-stone hover:text-forest transition-colors"
+          >
+            <Printer className="h-3 w-3" />
+            Print / Save as PDF
+          </button>
+          <a
+            href="/privacy-notice"
+            className="inline-flex items-center gap-1 text-xs text-stone hover:text-forest transition-colors"
+          >
+            Read full Privacy Notice
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
       </div>
     </>
   );

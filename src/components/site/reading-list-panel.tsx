@@ -1,7 +1,8 @@
 "use client";
 
+import * as React from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Bookmark, Trash2, X, BookmarkX } from "lucide-react";
+import { Bookmark, Trash2, X, BookmarkX, Copy, Printer, Check } from "lucide-react";
 import { toast } from "sonner";
 import { InsightCard } from "@/components/site/insight-card";
 import { CtaButton } from "@/components/site/cta-button";
@@ -23,12 +24,24 @@ import { cn } from "@/lib/utils";
  * hydrates). Once hydrated, the panel either shows the saved list or the
  * empty state, depending on whether anything is saved.
  */
+
+/** Escape HTML special characters for safe injection into the print window. */
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
 export function ReadingListPanel() {
   const mounted = useReadingListMounted();
   const savedSlugs = useReadingList((s) => s.savedSlugs);
   const remove = useReadingList((s) => s.remove);
   const clear = useReadingList((s) => s.clear);
   const reduce = useReducedMotion();
+  const [copied, setCopied] = React.useState(false);
 
   // Match saved slugs to insight records (in the order they were saved).
   // Slugs that don't correspond to any published insight are filtered out
@@ -38,6 +51,217 @@ export function ReadingListPanel() {
     .filter((i): i is NonNullable<typeof i> => i !== undefined);
 
   const hasSaved = savedInsights.length > 0;
+
+  // Copy the saved articles as a formatted plain-text list.
+  const copyList = async () => {
+    if (!hasSaved) return;
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://manala-inc.co.za";
+    const lines = [
+      "Manala & Co Incorporated — Reading List",
+      `${savedInsights.length} saved article${savedInsights.length === 1 ? "" : "s"}`,
+      "",
+      ...savedInsights.map((insight, i) => {
+        const url = `${origin}/insights/${insight.slug}`;
+        return `${i + 1}. ${insight.title}\n   ${insight.category} · ${insight.readingTime}\n   ${url}`;
+      }),
+      "",
+      "Saved at manala-inc.co.za/insights",
+    ];
+    const text = lines.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      toast.success("Reading list copied", {
+        description: `${savedInsights.length} article${savedInsights.length === 1 ? "" : "s"} ready to paste anywhere.`,
+      });
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Couldn't copy", {
+        description: "Your browser blocked clipboard access. Try the Print option instead.",
+      });
+    }
+  };
+
+  // Open a clean printable window with the reading list and trigger print.
+  const printList = () => {
+    if (!hasSaved) return;
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://manala-inc.co.za";
+
+    const articlesHtml = savedInsights
+      .map(
+        (insight, i) => `
+        <article class="article">
+          <div class="article-head">
+            <span class="num">${String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h2>${escapeHtml(insight.title)}</h2>
+              <p class="meta">${escapeHtml(insight.category)} &middot; ${escapeHtml(insight.readingTime)} &middot; ${escapeHtml(insight.date)}</p>
+            </div>
+          </div>
+          <p class="excerpt">${escapeHtml(insight.excerpt)}</p>
+          <p class="url">${origin}/insights/${insight.slug}</p>
+        </article>`,
+      )
+      .join("");
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Manala & Co — Reading List</title>
+<style>
+  @page { margin: 2cm 2.5cm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #1C1B19;
+    line-height: 1.6;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+  .masthead {
+    border-bottom: 2px solid #2A3A2E;
+    padding-bottom: 1rem;
+    margin-bottom: 2rem;
+  }
+  .masthead .firm {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2A3A2E;
+    margin: 0;
+  }
+  .masthead .tagline {
+    font-family: Arial, sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: #A88A57;
+    margin: 0.25rem 0 0;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 0.25rem;
+  }
+  .count {
+    font-family: Arial, sans-serif;
+    font-size: 0.8rem;
+    color: #8C8579;
+    margin: 0 0 2rem;
+  }
+  .article {
+    padding: 1.25rem 0;
+    border-bottom: 1px solid #E5DDD0;
+    break-inside: avoid;
+  }
+  .article:last-child { border-bottom: none; }
+  .article-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .num {
+    font-family: Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #A88A57;
+    flex-shrink: 0;
+  }
+  .article h2 {
+    font-size: 1.15rem;
+    margin: 0;
+    line-height: 1.3;
+  }
+  .meta {
+    font-family: Arial, sans-serif;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8C8579;
+    margin: 0.2rem 0 0;
+  }
+  .excerpt {
+    font-size: 0.92rem;
+    color: #4A463F;
+    margin: 0.5rem 0;
+  }
+  .url {
+    font-family: "Courier New", monospace;
+    font-size: 0.72rem;
+    color: #2A3A2E;
+    word-break: break-all;
+    margin: 0.5rem 0 0;
+  }
+  .footer {
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid #E5DDD0;
+    font-family: Arial, sans-serif;
+    font-size: 0.7rem;
+    color: #8C8579;
+    text-align: center;
+  }
+  .footer a { color: #2A3A2E; text-decoration: none; }
+  @media print {
+    body { padding: 0; }
+    .no-print { display: none; }
+  }
+  .no-print {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .no-print button {
+    font-family: Arial, sans-serif;
+    background: #2A3A2E;
+    color: #F6F2EA;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()">Print / Save as PDF</button>
+  </div>
+  <header class="masthead">
+    <p class="firm">Manala &amp; Co Incorporated</p>
+    <p class="tagline">Pretoria Multidisciplinary Law Firm</p>
+  </header>
+  <h1>Reading List</h1>
+  <p class="count">${savedInsights.length} saved article${savedInsights.length === 1 ? "" : "s"} &middot; Generated ${new Date().toLocaleDateString("en-ZA", { day: "numeric", month: "long", year: "numeric" })}</p>
+  ${articlesHtml}
+  <footer class="footer">
+    <p>Saved at <a href="${origin}/insights">manala-inc.co.za/insights</a></p>
+    <p>This reading list is for personal reference. Articles are general information and do not constitute legal advice.</p>
+  </footer>
+  <script>
+    // Auto-trigger print after the window loads.
+    window.addEventListener('load', function() {
+      setTimeout(function() { window.print(); }, 300);
+    });
+  </script>
+</body>
+</html>`;
+
+    const printWindow = window.open("", "_blank", "width=720,height=900");
+    if (!printWindow) {
+      toast.error("Pop-up blocked", {
+        description: "Allow pop-ups for this site to print your reading list.",
+      });
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(html);
+    printWindow.document.close();
+  };
 
   // Until the client has hydrated the store, render a neutral placeholder
   // matching the empty-state height so the page doesn't jump on hydration.
@@ -84,30 +308,59 @@ export function ReadingListPanel() {
           </div>
 
           {hasSaved && (
-            <button
-              type="button"
-              onClick={() => {
-                const snapshot = useReadingList.getState().snapshot();
-                clear();
-                toast("Reading list cleared", {
-                  description: `${snapshot.length} article${snapshot.length === 1 ? "" : "s"} removed`,
-                  duration: 8000,
-                  action: {
-                    label: "Undo",
-                    onClick: () => {
-                      snapshot.forEach((slug) =>
-                        useReadingList.getState().add(slug),
-                      );
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={copyList}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm text-charcoal/80 hover:text-forest hover:border-forest/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                aria-label="Copy reading list as text"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-forest" strokeWidth={1.75} />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    Copy list
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={printList}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm text-charcoal/80 hover:text-forest hover:border-forest/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                aria-label="Print or save reading list as PDF"
+              >
+                <Printer className="h-3.5 w-3.5" strokeWidth={1.75} />
+                Print / PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const snapshot = useReadingList.getState().snapshot();
+                  clear();
+                  toast("Reading list cleared", {
+                    description: `${snapshot.length} article${snapshot.length === 1 ? "" : "s"} removed`,
+                    duration: 8000,
+                    action: {
+                      label: "Undo",
+                      onClick: () => {
+                        snapshot.forEach((slug) =>
+                          useReadingList.getState().add(slug),
+                        );
+                      },
                     },
-                  },
-                });
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm text-stone hover:text-charcoal hover:border-charcoal/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
-              aria-label="Clear all saved articles"
-            >
-              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
-              Clear all
-            </button>
+                  });
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm text-stone hover:text-charcoal hover:border-charcoal/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
+                aria-label="Clear all saved articles"
+              >
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.75} />
+                Clear all
+              </button>
+            </div>
           )}
         </div>
 

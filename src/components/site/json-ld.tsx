@@ -1,5 +1,6 @@
 import { siteConfig } from "@/data/siteConfig";
 import { practiceAreas } from "@/data/practiceAreas";
+import { sectors } from "@/data/sectors";
 
 /**
  * LegalService structured data for the firm, mounted on the homepage.
@@ -106,6 +107,80 @@ export function BreadcrumbJsonLd({
       name: item.label,
       ...(item.href ? { item: `${siteConfig.url}${item.href}` } : {}),
     })),
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+    />
+  );
+}
+
+/**
+ * ProfessionalService structured data for a sector detail page.
+ *
+ * Each sector represents a distinct client segment the firm serves.
+ * Emitting a `ProfessionalService` schema per sector improves SEO for
+ * sector-specific queries (e.g. "lawyer for SOEs Pretoria") and gives
+ * search engines a machine-readable description of the service offering,
+ * the provider, and the regulatory framework that applies.
+ *
+ * The schema references the firm as the `provider` (a LegalService),
+ * lists the relevant practice areas as `hasOfferCatalog` entries, and
+ * includes the public-source regulatory framework as `knowsAbout` so
+ * search engines can associate the sector page with the statutes and
+ * regulators that govern it.
+ */
+export function SectorServiceJsonLd({ slug }: { slug: string }) {
+  const sector = sectors.find((s) => s.slug === slug);
+  if (!sector) return null;
+
+  const relevant = sector.relevantPractices
+    .map((s) => practiceAreas.find((p) => p.slug === s))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    name: `${sector.name} — Legal Services`,
+    description: sector.seoDescription,
+    url: `${siteConfig.url}/sectors/${sector.slug}`,
+    provider: {
+      "@type": "LegalService",
+      name: siteConfig.legalName,
+      url: siteConfig.url,
+      telephone: siteConfig.phone.primary,
+      email: siteConfig.email.general,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: siteConfig.address.line1,
+        addressLocality: siteConfig.address.line2,
+        addressRegion: siteConfig.address.province,
+        postalCode: siteConfig.address.postalCode,
+        addressCountry: "ZA",
+      },
+    },
+    areaServed: [
+      { "@type": "City", name: "Pretoria" },
+      { "@type": "Country", name: "South Africa" },
+    ],
+    serviceType: sector.name,
+    category: "Legal Services",
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: "Practice areas relevant to this sector",
+      itemListElement: relevant.map((area) => ({
+        "@type": "Offer",
+        itemOffered: {
+          "@type": "Service",
+          name: area.title,
+          description: area.summary,
+          url: `${siteConfig.url}/practice-areas/${area.slug}`,
+        },
+      })),
+    },
+    knowsAbout: sector.regulatoryFramework?.map((ref) => ref.statute) ?? [],
   };
 
   return (

@@ -7,6 +7,7 @@ import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import { CookieConsentBanner } from "@/components/site/cookie-consent";
 import { ScrollProgress } from "@/components/site/scroll-progress";
+import { RouteTransitionProgress } from "@/components/site/route-transition-progress";
 import { BackToTop } from "@/components/site/back-to-top";
 import { CallBackModal } from "@/components/site/callback-modal";
 import { MobileFab } from "@/components/site/mobile-fab";
@@ -107,6 +108,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <ScrollProgress />
+        <RouteTransitionProgress />
         <Navbar />
         <main id="main-content" className="min-h-screen">
           {children}

@@ -25,7 +25,7 @@ import {
   StaggerGroup,
   StaggerItem,
 } from "@/components/site/reveal";
-import { BreadcrumbJsonLd } from "@/components/site/json-ld";
+import { BreadcrumbJsonLd, SectorServiceJsonLd } from "@/components/site/json-ld";
 import { sectors, getSector, type SectorIcon } from "@/data/sectors";
 import { practiceAreas } from "@/data/practiceAreas";
 
@@ -102,6 +102,7 @@ export default async function SectorDetailPage({ params }: PageProps) {
           { label: sector.name, href: `/sectors/${sector.slug}` },
         ]}
       />
+      <SectorServiceJsonLd slug={sector.slug} />
 
       <PageHero
         eyebrow="Sector Profile"
