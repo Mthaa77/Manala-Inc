@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Phone, Mail, MapPin, X, ArrowUpRight } from "lucide-react";
+import { Menu, Phone, Mail, MapPin, X, ArrowUpRight, Search } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { siteConfig } from "@/data/siteConfig";
 import { useCallBack } from "@/lib/callback-store";
+import { useCommandPalette } from "@/lib/command-palette-store";
 import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
 
@@ -154,6 +155,20 @@ export function Navbar() {
 
               {/* CTA + mobile toggle */}
               <div className="flex items-center gap-3">
+                {/* Command palette trigger — desktop only (lg+) */}
+                <button
+                  type="button"
+                  onClick={() => useCommandPalette.getState().setOpen(true)}
+                  className="hidden lg:inline-flex h-10 items-center gap-2 rounded-full border border-border bg-ivory/40 pl-3 pr-2 text-sm text-stone transition-colors hover:border-forest/30 hover:bg-ivory-warm/60 hover:text-charcoal"
+                  aria-label="Open site search (Cmd+K)"
+                  aria-keyshortcuts="Meta+K Control+K"
+                >
+                  <Search className="h-4 w-4" strokeWidth={1.75} />
+                  <span className="hidden xl:inline">Search</span>
+                  <kbd className="inline-flex h-6 items-center gap-0.5 rounded-full border border-border bg-ivory-warm/80 px-1.5 text-[10px] font-medium tabular-nums text-stone/80">
+                    <span className="text-[10px]">⌘</span>K
+                  </kbd>
+                </button>
                 <CtaButton
                   href="/contact"
                   size="sm"

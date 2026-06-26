@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUp, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -322,20 +322,29 @@ export function ArticleToc({
           const isActive = idx === activeIndex;
           const num = String(idx + 1).padStart(2, "0");
           return (
-            <li key={entry.paragraphIndex}>
+            <li key={entry.paragraphIndex} className="relative">
               <button
                 type="button"
                 onClick={() => handleJump(idx)}
                 aria-current={isActive ? "location" : undefined}
                 className={cn(
-                  "group relative flex w-full items-start gap-2 py-1 text-left text-sm transition-colors duration-200",
+                  "group relative flex w-full items-start gap-3 py-1.5 text-left text-sm transition-colors duration-200 rounded-md",
                   isActive
                     ? "text-charcoal font-medium"
                     : "text-stone font-normal",
-                  "hover:text-forest focus-visible:text-forest focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brass/40 rounded-sm"
+                  "hover:text-forest focus-visible:text-forest focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-brass/40 px-2 -mx-2"
                 )}
               >
-                {/* Active indicator dot — appears to the left when active */}
+                {/* Active indicator — Framer Motion sliding vertical bar */}
+                {isActive && (
+                  <motion.span
+                    layoutId="toc-active-indicator"
+                    aria-hidden="true"
+                    className="absolute left-0 top-1 bottom-1 w-[2px] rounded-full bg-gradient-to-b from-brass via-brass/80 to-brass/30"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
+                {/* Active dot — appears at the indicator when active (legacy visual cue, kept for redundancy) */}
                 <span
                   aria-hidden="true"
                   className={cn(
@@ -346,7 +355,10 @@ export function ArticleToc({
                 {/* Index number — small serif brass numerals */}
                 <span
                   aria-hidden="true"
-                  className="mt-0.5 w-5 flex-shrink-0 font-serif text-xs tabular-nums text-brass/70"
+                  className={cn(
+                    "mt-0.5 w-5 flex-shrink-0 font-serif text-xs tabular-nums transition-colors",
+                    isActive ? "text-brass" : "text-brass/60"
+                  )}
                 >
                   {num}
                 </span>

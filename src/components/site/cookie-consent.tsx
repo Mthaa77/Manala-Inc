@@ -63,14 +63,24 @@ export function CookieConsentBanner() {
                 aria-hidden="true"
                 className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brass/70 to-transparent"
               />
+              {/* Left vertical brass accent — editorial framing */}
+              <div
+                aria-hidden="true"
+                className="absolute top-0 left-0 bottom-0 w-px bg-gradient-to-b from-brass/60 via-brass/30 to-transparent"
+              />
               {/* Forest corner watermark */}
               <div
                 aria-hidden="true"
                 className="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-forest/[0.04] blur-2xl pointer-events-none"
               />
+              {/* Brass corner micro-glow */}
+              <div
+                aria-hidden="true"
+                className="absolute -bottom-8 -left-8 w-32 h-32 rounded-full bg-brass/[0.05] blur-2xl pointer-events-none"
+              />
 
               {!showPrefs ? (
-                <div className="flex flex-col md:flex-row items-start md:items-center gap-5 p-5 md:p-6 relative">
+                <div className="flex flex-col md:flex-row items-start md:items-center gap-5 p-5 md:p-6 pl-6 md:pl-7 relative">
                   <div className="flex items-start gap-4 flex-1">
                     <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-forest/15 to-forest/5 flex-shrink-0 ring-1 ring-forest/10">
                       <Cookie className="h-5 w-5 text-forest" strokeWidth={1.6} />
@@ -79,7 +89,7 @@ export function CookieConsentBanner() {
                         className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-brass ring-2 ring-ivory"
                       />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <p
                         id="cookie-consent-title"
                         className="font-serif text-base md:text-lg font-semibold text-charcoal mb-1.5"
@@ -98,6 +108,21 @@ export function CookieConsentBanner() {
                         </a>{" "}
                         for details.
                       </p>
+                      {/* Privacy summary chip row */}
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-forest/15 bg-forest/[0.04] px-2.5 py-1 text-stone">
+                          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-forest/70" />
+                          3 categories
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-brass/20 bg-brass/[0.05] px-2.5 py-1 text-stone">
+                          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-brass" />
+                          1 always required
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-ivory-warm/60 px-2.5 py-1 text-stone">
+                          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-stone/50" />
+                          POPIA aligned
+                        </span>
+                      </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 flex-shrink-0 w-full md:w-auto">
@@ -135,7 +160,7 @@ export function CookieConsentBanner() {
                   </div>
                 </div>
               ) : (
-                <div className="p-5 md:p-6 relative">
+                <div className="p-5 md:p-6 pl-6 md:pl-7 relative">
                   <div className="flex items-center justify-between mb-5">
                     <div>
                       <p className="text-[10px] font-medium uppercase tracking-luxury text-brass mb-1">

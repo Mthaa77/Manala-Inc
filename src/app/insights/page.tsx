@@ -4,6 +4,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { CTASection } from "@/components/site/cta-section";
 import { InsightsExplorer } from "@/components/site/insights-explorer";
 import { InsightsStats } from "@/components/site/insights-stats";
+import { ReadingListPanel } from "@/components/site/reading-list-panel";
 import { AnimatedSectionHeading, SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { getPublishedInsights } from "@/data/insights";
@@ -41,6 +42,10 @@ export default function InsightsPage() {
       />
 
       <InsightsStats insights={published} />
+
+      <SubtleReveal>
+        <ReadingListPanel />
+      </SubtleReveal>
 
       <section className="py-20 md:py-28 bg-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">

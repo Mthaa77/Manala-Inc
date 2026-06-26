@@ -5,11 +5,14 @@ import { Clock, Calendar, ChevronRight, Home, Info, ArrowUpRight, Type } from "l
 import { CTASection } from "@/components/site/cta-section";
 import { InsightCard } from "@/components/site/insight-card";
 import { CtaButton } from "@/components/site/cta-button";
+import { BookmarkButton } from "@/components/site/bookmark-button";
 import { SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { ReadingProgress } from "@/components/site/reading-progress";
 import { ShareButtons } from "@/components/site/share-buttons";
 import { ArticleToc } from "@/components/site/article-toc";
+import { AuthorCard } from "@/components/site/author-card";
+import { GlossaryText } from "@/components/site/glossary-text";
 import { insights, getInsight } from "@/data/insights";
 import { estimateReadingTime } from "@/lib/reading-time";
 
@@ -177,6 +180,21 @@ export default async function InsightArticlePage({ params }: PageProps) {
               </span>
             </div>
           </SubtleReveal>
+
+          {/* Author byline card */}
+          <SubtleReveal delay={0.3}>
+            <div className="mt-8">
+              <AuthorCard
+                author={insight.author}
+                moreFromCount={Math.max(
+                  0,
+                  insights.filter(
+                    (i) => i.author === insight.author && i.slug !== insight.slug && i.published
+                  ).length
+                )}
+              />
+            </div>
+          </SubtleReveal>
         </div>
       </section>
 
@@ -248,7 +266,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                           id={`paragraph-${i}`}
                           className="text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty scroll-mt-28"
                         >
-                          {paragraph}
+                          <GlossaryText text={paragraph} />
                         </p>
                       </SubtleReveal>
                     );
@@ -260,7 +278,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                         id={`paragraph-${i}`}
                         className="text-base md:text-lg text-stone leading-relaxed text-pretty scroll-mt-28"
                       >
-                        {paragraph}
+                        <GlossaryText text={paragraph} />
                       </p>
                     </SubtleReveal>
                   );
@@ -302,6 +320,12 @@ export default async function InsightArticlePage({ params }: PageProps) {
                   <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                     <ShareButtons title={insight.title} slug={insight.slug} />
                     <div className="flex flex-wrap gap-3">
+                      <BookmarkButton
+                        slug={insight.slug}
+                        title={insight.title}
+                        variant="outline"
+                        size="sm"
+                      />
                       <CtaButton href="/contact" variant="outline" size="sm">
                         Discuss This Matter
                       </CtaButton>

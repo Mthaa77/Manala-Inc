@@ -10,6 +10,7 @@ import { ScrollProgress } from "@/components/site/scroll-progress";
 import { BackToTop } from "@/components/site/back-to-top";
 import { CallBackModal } from "@/components/site/callback-modal";
 import { MobileFab } from "@/components/site/mobile-fab";
+import { CommandPalette } from "@/components/site/command-palette";
 import { cn } from "@/lib/utils";
 
 const playfair = Playfair_Display({
@@ -113,6 +114,7 @@ export default function RootLayout({
         <MobileFab />
         <CallBackModal />
         <CookieConsentBanner />
+        <CommandPalette />
         <Toaster />
         <SonnerToaster position="bottom-right" />
       </body>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Phone, Mail, MapPin, Clock, ShieldCheck, ArrowUpRight } from "lucide-react";
+import { Phone, Mail, MapPin, Clock, ShieldCheck, ArrowUpRight, ArrowUp, Award, Landmark, Scale } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 import { practiceAreas } from "@/data/practiceAreas";
 import { LegalNoticeBlock } from "./legal-notice-block";
@@ -9,6 +9,12 @@ import { OfficeStatus } from "./office-status";
 export function Footer() {
   return (
     <footer className="mt-auto bg-charcoal text-ivory/80 grain-overlay">
+      {/* Top brass divider band — editorial accent */}
+      <div aria-hidden="true" className="relative h-px bg-gradient-to-r from-transparent via-brass/60 to-transparent">
+        <div className="absolute left-1/2 -translate-x-1/2 -top-1 h-3 w-3 rounded-full bg-brass/80 ring-4 ring-charcoal" />
+        <div className="absolute left-1/2 -translate-x-1/2 -top-1 h-3 w-3 rounded-full bg-brass/30 blur-sm" />
+      </div>
+
       <div className="relative mx-auto max-w-7xl px-6 lg:px-8 py-16 lg:py-20">
         {/* Newsletter band */}
         <div className="mb-12 lg:mb-16 pb-12 lg:pb-16 border-b border-ivory/10">
@@ -36,9 +42,9 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Firm */}
           <div className="lg:col-span-4">
-            <Link href="/" className="flex items-center gap-3 mb-6">
+            <Link href="/" className="flex items-center gap-3 mb-6 group" aria-label="Manala & Co Incorporated home">
               <div className="relative">
-                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-forest text-ivory font-serif text-xl font-semibold">
+                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-forest text-ivory font-serif text-xl font-semibold transition-transform duration-300 group-hover:scale-105">
                   M
                 </div>
                 <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-brass" />
@@ -72,8 +78,9 @@ export function Footer() {
                 <li key={area.slug}>
                   <Link
                     href={`/practice-areas/${area.slug}`}
-                    className="text-sm text-ivory/70 hover:text-brass transition-colors"
+                    className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors"
                   >
+                    <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
                     {area.title}
                   </Link>
                 </li>
@@ -97,27 +104,32 @@ export function Footer() {
             </h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/about" className="text-sm text-ivory/70 hover:text-brass transition-colors">
+                <Link href="/about" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
+                  <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/team" className="text-sm text-ivory/70 hover:text-brass transition-colors">
+                <Link href="/team" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
+                  <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
                   Our Team
                 </Link>
               </li>
               <li>
-                <Link href="/insights" className="text-sm text-ivory/70 hover:text-brass transition-colors">
+                <Link href="/insights" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
+                  <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
                   Insights
                 </Link>
               </li>
               <li>
-                <Link href="/fees-and-process" className="text-sm text-ivory/70 hover:text-brass transition-colors">
+                <Link href="/fees-and-process" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
+                  <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
                   Fees & Process
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-sm text-ivory/70 hover:text-brass transition-colors">
+                <Link href="/contact" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
+                  <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
                   Contact
                 </Link>
               </li>
@@ -171,6 +183,38 @@ export function Footer() {
             <div className="mt-5">
               <OfficeStatus variant="compact" />
             </div>
+          </div>
+        </div>
+
+        {/* Recognition row — professional context, no fabricated credentials */}
+        <div className="mt-12 pt-8 border-t border-ivory/10">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-ivory/50">
+              <span className="inline-flex items-center gap-2">
+                <Scale className="h-3.5 w-3.5 text-brass/70" />
+                Regulated by the Legal Practice Council
+              </span>
+              <span className="hidden md:inline-block h-3 w-px bg-ivory/15" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2">
+                <Landmark className="h-3.5 w-3.5 text-brass/70" />
+                POPIA compliant
+              </span>
+              <span className="hidden md:inline-block h-3 w-px bg-ivory/15" aria-hidden="true" />
+              <span className="inline-flex items-center gap-2">
+                <Award className="h-3.5 w-3.5 text-brass/70" />
+                Majority Black-Owned · B-BBEE aligned
+              </span>
+            </div>
+            <a
+              href="#main-content"
+              className="group inline-flex items-center gap-2 text-xs text-ivory/60 hover:text-brass transition-colors self-start md:self-auto"
+              aria-label="Back to top"
+            >
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-ivory/15 group-hover:border-brass/50 transition-colors">
+                <ArrowUp className="h-3 w-3 transition-transform group-hover:-translate-y-0.5" />
+              </span>
+              Back to top
+            </a>
           </div>
         </div>
 

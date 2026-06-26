@@ -5,18 +5,40 @@ import { motion } from "framer-motion";
 import { ArrowUpRight, Clock } from "lucide-react";
 import type { Insight } from "@/data/insights";
 import { estimateReadingTime } from "@/lib/reading-time";
+import { BookmarkButton } from "@/components/site/bookmark-button";
+import { useReadingList, useReadingListMounted } from "@/lib/reading-list-store";
+import { cn } from "@/lib/utils";
 
 interface InsightCardProps {
   insight: Insight;
   index?: number;
   compact?: boolean;
+  /**
+   * Whether to render the bookmark toggle in the top-right corner of the
+   * card's visual header. Defaults to `true`. Set to `false` when the
+   * card is rendered inside a context that provides its own remove
+   * affordance (e.g. the ReadingListPanel).
+   */
+  showBookmark?: boolean;
 }
 
-export function InsightCard({ insight, index = 0, compact = false }: InsightCardProps) {
+export function InsightCard({
+  insight,
+  index = 0,
+  compact = false,
+  showBookmark = true,
+}: InsightCardProps) {
   // Use the dynamically computed reading time (more accurate than the
   // hardcoded `readingTime` field on the Insight type, which is kept
   // only for backward compatibility with any consumers still reading it).
   const readingTime = estimateReadingTime(insight.content).displayString;
+
+  // Subscribe to the saved state so the bookmark button can stay visible
+  // when the article is already saved (otherwise it only shows on hover).
+  // Gated on `mounted` to match the SSR-rendered (not-saved) state.
+  const mounted = useReadingListMounted();
+  const isSavedRaw = useReadingList((s) => s.savedSlugs.includes(insight.slug));
+  const isSaved = mounted && isSavedRaw;
 
   return (
     <motion.article
@@ -24,7 +46,7 @@ export function InsightCard({ insight, index = 0, compact = false }: InsightCard
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.6, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-      className="group h-full"
+      className="group relative h-full"
     >
       <Link href={`/insights/${insight.slug}`} className="block h-full">
         {/* Visual header */}
@@ -96,6 +118,31 @@ export function InsightCard({ insight, index = 0, compact = false }: InsightCard
           </span>
         </div>
       </Link>
+
+      {/* Bookmark toggle — top-right corner of the visual header.
+          Rendered as a sibling of the Link (not inside it) to keep the
+          HTML valid (<button> cannot be nested in <a>). The button's
+          click handler calls `preventDefault` + `stopPropagation` so it
+          doesn't trigger card navigation. */}
+      {showBookmark && (
+        <div
+          className={cn(
+            "absolute top-3 right-3 z-10 transition-all duration-300",
+            // Visible on hover; always visible when the article is saved
+            // so the user has a persistent indicator of saved state.
+            isSaved
+              ? "opacity-100 scale-100"
+              : "opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 focus-within:opacity-100 focus-within:scale-100",
+          )}
+        >
+          <BookmarkButton
+            slug={insight.slug}
+            title={insight.title}
+            variant="icon"
+            size="sm"
+          />
+        </div>
+      )}
     </motion.article>
   );
 }
