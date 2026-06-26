@@ -45,13 +45,21 @@
   /* Brand tokens */
   --color-forest: var(--forest);
   --color-forest-light: var(--forest-light);
+  --color-forest-deep: var(--forest-deep);
+  --color-forest-mist: var(--forest-mist);
   --color-brass: var(--brass);
   --color-brass-light: var(--brass-light);
+  --color-brass-deep: var(--brass-deep);
+  --color-brass-pale: var(--brass-pale);
   --color-ivory: var(--ivory);
   --color-ivory-warm: var(--ivory-warm);
+  --color-ivory-deep: var(--ivory-deep);
   --color-charcoal: var(--charcoal);
+  --color-charcoal-soft: var(--charcoal-soft);
   --color-stone: var(--stone);
+  --color-stone-light: var(--stone-light);
   --color-copper: var(--copper);
+  --color-copper-deep: var(--copper-deep);
 }
 
 :root {
@@ -67,6 +75,47 @@
   --brass-light: #C2A679;    /* lighter brass for highlights */
   --stone: #8C8579;          /* stone grey neutral */
   --copper: #B07556;         /* warm copper accent (optional) */
+
+  /* Extended premium palette — Phase 12 additions for richer gradients + depth */
+  --forest-deep: #1A241D;    /* deepest forest, near-black green for contrast */
+  --forest-mist: #5C7264;    /* misty forest for soft accents */
+  --brass-deep: #7A6238;     /* deep brass for shadows/gradients */
+  --brass-pale: #E8D9B8;     /* pale brass for highlights */
+  --ivory-deep: #E5DDC8;     /* deeper ivory for section dividers */
+  --charcoal-soft: #2D2B27;  /* softer charcoal for dark sections */
+  --copper-deep: #8A553E;    /* deep copper for gradient endpoints */
+  --stone-light: #B5AE9F;    /* lighter stone for muted text */
+
+  /* Premium shadow system — layered, colored, depth-graded */
+  --shadow-xs: 0 1px 2px 0 rgba(28, 27, 25, 0.04);
+  --shadow-sm: 0 2px 8px -2px rgba(28, 27, 25, 0.08), 0 1px 3px -1px rgba(28, 27, 25, 0.04);
+  --shadow-md: 0 8px 24px -8px rgba(28, 27, 25, 0.12), 0 2px 6px -2px rgba(28, 27, 25, 0.06);
+  --shadow-lg: 0 20px 50px -16px rgba(28, 27, 25, 0.18), 0 6px 14px -6px rgba(28, 27, 25, 0.08);
+  --shadow-xl: 0 32px 80px -20px rgba(28, 27, 25, 0.24), 0 12px 28px -10px rgba(28, 27, 25, 0.12);
+  --shadow-2xl: 0 48px 120px -28px rgba(28, 27, 25, 0.32), 0 20px 48px -16px rgba(28, 27, 25, 0.16);
+  /* Colored shadows */
+  --shadow-forest: 0 20px 50px -16px rgba(42, 58, 46, 0.35), 0 6px 16px -6px rgba(42, 58, 46, 0.18);
+  --shadow-forest-lg: 0 32px 80px -20px rgba(42, 58, 46, 0.45), 0 12px 28px -10px rgba(42, 58, 46, 0.22);
+  --shadow-brass: 0 20px 50px -16px rgba(168, 138, 87, 0.32), 0 6px 16px -6px rgba(168, 138, 87, 0.18);
+  --shadow-brass-lg: 0 32px 80px -20px rgba(168, 138, 87, 0.42), 0 12px 28px -10px rgba(168, 138, 87, 0.22);
+  --shadow-copper: 0 20px 50px -16px rgba(176, 117, 86, 0.3);
+  --shadow-charcoal: 0 20px 50px -16px rgba(28, 27, 25, 0.4);
+  /* Inner glow — for inset highlights */
+  --shadow-inset-forest: inset 0 1px 0 0 rgba(168, 138, 87, 0.15), inset 0 0 0 1px rgba(42, 58, 46, 0.06);
+  --shadow-inset-brass: inset 0 1px 0 0 rgba(246, 242, 234, 0.4), inset 0 0 0 1px rgba(168, 138, 87, 0.12);
+
+  /* Premium gradient presets */
+  --gradient-forest-radial: radial-gradient(circle at 30% 20%, #3D5142 0%, #2A3A2E 50%, #1A241D 100%);
+  --gradient-forest-linear: linear-gradient(135deg, #2A3A2E 0%, #1A241D 100%);
+  --gradient-brass-radial: radial-gradient(circle at 50% 30%, #C2A679 0%, #A88A57 50%, #7A6238 100%);
+  --gradient-brass-linear: linear-gradient(135deg, #E8D9B8 0%, #C2A679 35%, #A88A57 65%, #7A6238 100%);
+  --gradient-ivory-linear: linear-gradient(180deg, #FDFBF7 0%, #F6F2EA 50%, #EFE9DD 100%);
+  --gradient-ivory-radial: radial-gradient(ellipse 80% 60% at 50% 0%, #FDFBF7 0%, #F6F2EA 60%, #EFE9DD 100%);
+  --gradient-charcoal-linear: linear-gradient(180deg, #1C1B19 0%, #15140F 100%);
+  --gradient-copper-linear: linear-gradient(135deg, #B07556 0%, #8A553E 100%);
+  --gradient-sunset: linear-gradient(120deg, #C2A679 0%, #A88A57 30%, #B07556 60%, #8A553E 100%);
+  /* Mesh gradient — for atmospheric backgrounds */
+  --gradient-mesh-warm: radial-gradient(at 20% 20%, rgba(168, 138, 87, 0.15), transparent 50%), radial-gradient(at 80% 30%, rgba(176, 117, 86, 0.1), transparent 50%), radial-gradient(at 50% 80%, rgba(42, 58, 46, 0.08), transparent 50%);
 
   /* Semantic tokens mapped to brand */
   --background: var(--ivory);
@@ -436,6 +485,135 @@
 }
 @utility font-mono-editorial {
   font-family: var(--font-plex-mono), ui-monospace, monospace;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Premium shadow utilities — layered, colored, depth-graded (Phase 12)        */
+/* -------------------------------------------------------------------------- */
+@utility shadow-premium-sm {
+  box-shadow: var(--shadow-sm);
+}
+@utility shadow-premium-md {
+  box-shadow: var(--shadow-md);
+}
+@utility shadow-premium-lg {
+  box-shadow: var(--shadow-lg);
+}
+@utility shadow-premium-xl {
+  box-shadow: var(--shadow-xl);
+}
+@utility shadow-premium-2xl {
+  box-shadow: var(--shadow-2xl);
+}
+@utility shadow-forest {
+  box-shadow: var(--shadow-forest);
+}
+@utility shadow-forest-lg {
+  box-shadow: var(--shadow-forest-lg);
+}
+@utility shadow-brass {
+  box-shadow: var(--shadow-brass);
+}
+@utility shadow-brass-lg {
+  box-shadow: var(--shadow-brass-lg);
+}
+@utility shadow-copper {
+  box-shadow: var(--shadow-copper);
+}
+@utility shadow-charcoal {
+  box-shadow: var(--shadow-charcoal);
+}
+@utility shadow-inset-brass {
+  box-shadow: var(--shadow-inset-brass);
+}
+@utility shadow-inset-forest {
+  box-shadow: var(--shadow-inset-forest);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Premium gradient utilities — atmospheric, layered, mesh (Phase 12)           */
+/* -------------------------------------------------------------------------- */
+@utility bg-gradient-forest {
+  background: var(--gradient-forest-linear);
+}
+@utility bg-gradient-forest-radial {
+  background: var(--gradient-forest-radial);
+}
+@utility bg-gradient-brass {
+  background: var(--gradient-brass-linear);
+}
+@utility bg-gradient-brass-radial {
+  background: var(--gradient-brass-radial);
+}
+@utility bg-gradient-ivory {
+  background: var(--gradient-ivory-linear);
+}
+@utility bg-gradient-ivory-radial {
+  background: var(--gradient-ivory-radial);
+}
+@utility bg-gradient-charcoal {
+  background: var(--gradient-charcoal-linear);
+}
+@utility bg-gradient-copper {
+  background: var(--gradient-copper-linear);
+}
+@utility bg-gradient-sunset {
+  background: var(--gradient-sunset);
+}
+@utility bg-mesh-warm {
+  background: var(--gradient-mesh-warm);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Premium text gradient utilities — for accent words in headings               */
+/* -------------------------------------------------------------------------- */
+@utility text-gradient-forest {
+  background: linear-gradient(135deg, #3D5142 0%, #2A3A2E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-copper {
+  background: linear-gradient(120deg, #B07556 0%, #8A553E 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-charcoal {
+  background: linear-gradient(180deg, #2D2B27 0%, #1C1B19 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Premium border utilities — gradient + glow (Phase 12)                       */
+/* -------------------------------------------------------------------------- */
+@utility border-gradient-brass {
+  border: 1px solid transparent;
+  background-image: linear-gradient(var(--card), var(--card)), linear-gradient(135deg, #C2A679 0%, #A88A57 50%, #7A6238 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+@utility border-glow-brass {
+  box-shadow: 0 0 0 1px rgba(168, 138, 87, 0.3), 0 0 24px -4px rgba(168, 138, 87, 0.4);
+}
+@utility border-glow-forest {
+  box-shadow: 0 0 0 1px rgba(42, 58, 46, 0.25), 0 0 24px -4px rgba(42, 58, 46, 0.35);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Premium hover lift — combined transform + shadow for editorial cards         */
+/* -------------------------------------------------------------------------- */
+@utility hover-lift-forest {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility hover-lift-forest-hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-forest-lg);
 }
 
 /* -------------------------------------------------------------------------- */

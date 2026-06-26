@@ -2627,3 +2627,216 @@ Site was stable from Phase 10 (all routes 200, lint clean, VLM 7-8/10). User req
 8. **Accessibility audit** — Verify screen reader experience for the marquee (currently `aria-label` on section, but marquee items may need `aria-hidden` or live region handling)
 
 **Integrity maintained:** No fabricated credentials, client names, or case results. All trust-row items are factual firm attributes. Fonts are open-source (Google Fonts). No external image dependencies added.
+
+---
+
+Task ID: 6-b
+Agent: general-purpose (FirmPositioning upgrade)
+Task: Upgrade firm-positioning.tsx with premium shadows, gradients, scroll-triggered counters, gradient mesh background
+
+Work Log:
+- Read worklog tail (Phase 11 context), the existing `firm-positioning.tsx`, `count-up.tsx`, and the Phase 12 premium utility definitions in `globals.css` (shadow-premium-*, shadow-forest-lg, shadow-brass-lg, bg-gradient-forest, bg-gradient-ivory, bg-mesh-warm, text-gradient-forest, new color tokens brass-pale/brass-deep/copper-deep/stone-light/ivory/forest-deep).
+- Confirmed `cn` helper at `@/lib/utils` and that all required color tokens resolve as Tailwind utilities.
+- Rewrote the right-side stat panel into premium alternating gradient cards (even index = `bg-gradient-forest` dark card, odd index = `bg-gradient-ivory` light card) preserving the existing `mt-8` staggered offset on odd cards.
+- Added layered shadow system: `shadow-premium-md` at rest, `shadow-forest-lg` on hover for dark cards and `shadow-brass-lg` on hover for light cards.
+- Added hover lift via Framer Motion `whileHover={{ y: -6 }}` (disabled under reduced motion), keeping the translateY -6px requirement exact.
+- Added a brass gradient hairline (`from-brass-deep via-brass to-copper-deep`, 2px) that draws across each card on scroll-into-view using `motion.div` with `initial={{ scaleX: 0 }}` → `whileInView={{ scaleX: 1 }}`, `transformOrigin: "left"`, staggered delay `0.3 + i * 0.1`.
+- Added a brass glow-pulse accent dot (top-right of each card) with infinite `opacity` + `scale` keyframe animation (2.6s, staggered delay), disabled under reduced motion; box-shadow tuned per dark/light card.
+- Added scroll-triggered CountUp (already imported) for all four numeric stats with per-card delay — preserved existing values/suffixes/labels/subs verbatim.
+- Switched stat numbers to Cormorant Garamond via inline `style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontSize: 'clamp(...)', fontWeight: 600, letterSpacing: '-0.02em' }}` (NOT `font-serif` / `var(--font-serif)` which resolves empty per the Phase 11 Tailwind 4 bug). Dark cards use `text-brass-pale`, light cards use `text-gradient-forest`.
+- Switched labels and sub-captions to IBM Plex Mono via inline `style={{ fontFamily: 'var(--font-plex-mono), ui-monospace, monospace' }}` with uppercase tracking on the label. Dark cards use `text-ivory` / `text-stone-light/80`, light cards use `text-charcoal` / `text-stone`.
+- Added a subtle gradient mesh background to the section: a full-bleed `bg-mesh-warm` layer at `opacity-[0.05]` (within the 0.04–0.06 spec).
+- Added a subtle dot-grid background pattern (radial-gradient dots, 26px grid, masked to a soft ellipse) at low effective opacity for architectural rhythm, alongside the preserved architectural SVG guide lines.
+- Kept all existing left-column editorial content verbatim: eyebrow ("Firm Positioning"), Cormorant Garamond headline with brass SVG underline on "Trusted for clarity.", animated vertical progress line, two body paragraphs, and the two CTA buttons (About the Firm / Meet Our Team). Upgraded the eyebrow + headline typography to Cormorant Garamond / IBM Plex Mono inline styles to match the new premium font system.
+- Preserved the top brass sweep divider, ambient forest/brass orbs, vignette, grain-overlay, and bottom divider.
+- Ensured `useReducedMotion` gates every animation: entrance (duration 0 / no delay), hover lift (undefined), brass hairline draw (instant), glow pulse (undefined). Content remains fully visible in all cases.
+- Verified no indigo/blue colors used; palette stays strictly within ivory/charcoal/forest/brass/stone/copper tokens.
+- Ran `bun run lint` → 0 errors, 0 warnings.
+- Hit homepage via curl → `GET / 200`, dev.log shows clean recompile (`✓ Compiled in ...`), no errors.
+
+Stage Summary:
+- Files modified: `src/components/home/firm-positioning.tsx` (full rewrite of right stat panel + section background layers + left-column font upgrades; content/data structure preserved).
+- Premium effects added: `shadow-premium-md` → `shadow-forest-lg`/`shadow-brass-lg` hover, alternating `bg-gradient-forest`/`bg-gradient-ivory` cards, `bg-mesh-warm` section mesh at 0.05 opacity, dot-grid pattern, brass gradient hairline draw-in (scaleX 0→1 origin-left), brass glow-pulse accent dot, Cormorant Garamond stat numbers + IBM Plex Mono labels, `text-gradient-forest` on light card numbers, `text-brass-pale` on dark card numbers, hover lift -6px, scroll-triggered CountUp, full `useReducedMotion` compliance.
+- Lint: PASSED (0 errors, 0 warnings). Dev server: clean compile, homepage 200.
+
+---
+Task ID: 6-a
+Agent: general-purpose (PracticeAreasGrid upgrade)
+Task: Upgrade practice-areas-grid.tsx + practice-area-card.tsx with premium shadows, gradients, spotlight cursor, 3D tilt
+
+Work Log:
+- Read last 250 lines of worklog.md to absorb Phase 11 (cinematic hero, magnetic value-proposition cards) and Phase 12 (premium shadow / gradient utilities in globals.css) context.
+- Inspected the existing practice-area-card.tsx and practice-areas-grid.tsx to inventory current functionality (Link wrapper, brass-line slide-in, hover gradient accent, dot grid, corner accents, common-matters count, "Explore Practice Area" CTA, charcoal CTA card with brass corner glow).
+- Studied value-proposition.tsx as the reference implementation for the magnetic 3D tilt + cursor spotlight pattern (cardRef + spotlightRef + handleMouseMove pattern, perspective 1000px, translateZ(40px) inner parallax, useReducedMotion gate).
+- Verified premium utility availability in globals.css: shadow-premium-md (var(--shadow-md)), shadow-forest-lg (var(--shadow-forest-lg)), bg-gradient-brass (brass linear gradient), bg-mesh-warm, plus the Cormorant Garamond / Plus Jakarta Sans / IBM Plex Mono font variables.
+- Rewrote src/components/site/practice-area-card.tsx:
+  • Added useRef + MouseEvent + useReducedMotion + Variants imports.
+  • Card wraps Link (kept) with ref={cardRef}, onMouseMove / onMouseLeave handlers, inline transition (transform 0.4s + box-shadow 0.5s + border-color 0.5s cubic-bezier(0.22,1,0.36,1)) and transformStyle: preserve-3d.
+  • 3D tilt: max ±3deg rotateX/rotateY, perspective(1000px), gated by reduce.
+  • Spotlight reveal: spotlightRef div with radial-gradient(circle 240px at x y, brass 0.14, transparent 60%) tracking cursor; transparent on leave; gated by reduce.
+  • Brass gradient hairline: replaced the slide-in brass-line with a 1px div using bg-gradient-brass utility, origin-left scale-x-0 → group-hover/card:scale-x-100 (scaleX 0→1) over 700ms.
+  • Premium shadows: shadow-premium-md at rest, hover:shadow-forest-lg on hover (replaces inline rgba shadow).
+  • Cormorant Garamond applied to h3 via inline style fontFamily: 'var(--font-cormorant), Georgia, serif'.
+  • IBM Plex Mono editorial label "01 · Employment" added above the title using area.shortTitle + padded index, inline style fontFamily: 'var(--font-plex-mono), ui-monospace, monospace'; paired with an animated brass divider hairline (w-6 → w-10 on hover).
+  • Subtle radial mesh overlay added inside the card (brass 0.06 top, forest 0.04 bottom-right) for atmospheric depth at all times.
+  • Staggered entrance: cardVariants with custom={index}, delay: i * 0.1 (was 0.08), duration 0.65s.
+  • Inner content uses translateZ(40px) parallax depth (disabled when reduce is true → "none").
+  • Preserved: icon + ring + brass dot, ArrowUpRight rotate-12, hover gradient accent, dot grid on hover, corner accents, matter-count indicator, "Explore Practice Area" animated underline CTA, featured card padding, Link to /practice-areas/[slug].
+- Rewrote src/components/home/practice-areas-grid.tsx:
+  • Added relative overflow-hidden positioning context to <section>.
+  • Added subtle gradient mesh background div (inline style) with three radial gradients: brass 0.04 (top-left), copper 0.03 (top-right), forest 0.03 (bottom-center) — overall effective opacity ~0.04 per the spec.
+  • Added a thin brass hairline accent at the top of the section (linear-gradient transparent → brass 0.3 → transparent) for editorial framing.
+  • Upgraded the CTA card with shadow-premium-md → hover:shadow-forest-lg transition and Cormorant Garamond inline style on the CTA heading.
+  • Preserved: AnimatedSectionHeading eyebrow/title/description, "All Practice Areas" CtaButton, 3-column grid mapping over practiceAreas with featured={i === 0}, charcoal CTA card content and "Discuss your matter" link.
+- Ran `bun run lint` — clean (0 errors, 0 warnings).
+- Verified dev.log: multiple "✓ Compiled" entries after the edits and `GET / 200` responses with no error traces.
+- Confirmed useReducedMotion gating: tilt handlers early-return when reduce is true; spotlight stays transparent; translateZ parallax disabled. Reduced-motion users see a static card with all content + hover color/shadow transitions (CSS-based, not motion-based).
+
+Stage Summary:
+- Files modified: src/components/site/practice-area-card.tsx (full rewrite, ~265 lines), src/components/home/practice-areas-grid.tsx (full rewrite, ~95 lines).
+- Premium utilities adopted: shadow-premium-md, shadow-forest-lg, bg-gradient-brass. Inline mesh gradient + brass hairline added.
+- Premium fonts: Cormorant Garamond on card + CTA titles; IBM Plex Mono on "01 · Employment" editorial labels (all via inline style, NOT Tailwind utilities, avoiding the @theme inline bug documented in Phase 11).
+- Interactivity added: 3D perspective tilt (±3deg), cursor-tracking spotlight reveal, scaleX brass gradient hairline, parallax depth (translateZ 40px), staggered entrance (0.1s/card).
+- Accessibility: useReducedMotion fully respected — all JS-driven motion disabled; CSS hover transitions remain.
+- Lint status: 0 errors, 0 warnings. Compile status: clean (no dev.log errors).
+- Integrity: no content, data structure, links, or CTAs removed. No indigo / blue colors introduced. All five practice areas + CTA card still rendered on the homepage.
+
+---
+
+## Phase 12 — Premium Shadows, Gradient Patterns, Navbar Mega-Menu & Hero Enhancement
+
+**Agent:** Main (Z.ai Code) + 2 subagents (6-a, 6-b)
+**Task ID:** 1 (main session)
+**Date:** 2025-06-26
+
+### Project Status Assessment
+Site was stable from Phase 11 (cinematic hero + premium fonts + interactive sections). User requested: upgrade hero section + navigation menu + typography/fonts/colours + add shadow effects + gradient patterns. Executed comprehensive premium enhancement across the entire visual system.
+
+### Completed Modifications
+
+**1. Extended Premium Color Palette (globals.css)**
+- Added 8 new color tokens for richer gradients + depth:
+  - `--forest-deep` (#1A241D) — deepest forest for gradient endpoints
+  - `--forest-mist` (#5C7264) — misty forest for soft accents
+  - `--brass-deep` (#7A6238) — deep brass for shadows
+  - `--brass-pale` (#E8D9B8) — pale brass for highlights
+  - `--ivory-deep` (#E5DDC8) — deeper ivory for dividers
+  - `--charcoal-soft` (#2D2B27) — softer charcoal for dark sections
+  - `--copper-deep` (#8A553E) — deep copper for gradients
+  - `--stone-light` (#B5AE9F) — lighter stone for muted text
+- Registered all new tokens in `@theme inline` so Tailwind generates `bg-forest-deep`, `text-brass-pale`, etc.
+
+**2. Premium Shadow System (globals.css)**
+- Added 6 neutral depth shadows: `--shadow-xs` through `--shadow-2xl` (layered, multi-layer)
+- Added 5 colored shadows: `--shadow-forest`, `--shadow-forest-lg`, `--shadow-brass`, `--shadow-brass-lg`, `--shadow-copper`, `--shadow-charcoal`
+- Added 2 inset glow shadows: `--shadow-inset-forest`, `--shadow-inset-brass`
+- Added 13 `@utility` classes: `shadow-premium-sm/md/lg/xl/2xl`, `shadow-forest`, `shadow-forest-lg`, `shadow-brass`, `shadow-brass-lg`, `shadow-copper`, `shadow-charcoal`, `shadow-inset-brass`, `shadow-inset-forest`
+
+**3. Premium Gradient System (globals.css)**
+- Added 9 gradient presets as CSS variables:
+  - `--gradient-forest-radial`, `--gradient-forest-linear`
+  - `--gradient-brass-radial`, `--gradient-brass-linear`
+  - `--gradient-ivory-linear`, `--gradient-ivory-radial`
+  - `--gradient-charcoal-linear`, `--gradient-copper-linear`
+  - `--gradient-sunset` (brass→copper→brass)
+  - `--gradient-mesh-warm` (3-point mesh for atmospheric backgrounds)
+- Added 10 `@utility` classes: `bg-gradient-forest`, `bg-gradient-forest-radial`, `bg-gradient-brass`, `bg-gradient-brass-radial`, `bg-gradient-ivory`, `bg-gradient-ivory-radial`, `bg-gradient-charcoal`, `bg-gradient-copper`, `bg-gradient-sunset`, `bg-mesh-warm`
+
+**4. Text Gradient + Border Glow Utilities (globals.css)**
+- `text-gradient-forest`, `text-gradient-copper`, `text-gradient-charcoal` — for accent words in headings
+- `border-gradient-brass` — gradient border via double background-clip
+- `border-glow-brass`, `border-glow-forest` — outer glow ring + box-shadow
+- `hover-lift-forest`, `hover-lift-forest-hover` — combined transform + shadow
+
+**5. Navbar Upgrade — Mega-Menu + Glass Morphism (src/components/site/navbar.tsx)**
+- **Mega-menu** for Practice Areas: hover reveals a 5-column dropdown with:
+  - Header strip with brass accent bar + "View all" link
+  - 5 practice area cards (icon, short title, tagline, animated brass underline)
+  - Footer strip with practice triage wizard CTA
+  - 180ms hover-delay to prevent flicker, invisible bridge element
+- **Scroll-aware shrink**: top utility bar collapses (h-9 → h-0), main bar compresses (h-20 → h-16), logo scales (h-11 → h-9)
+- **Glass morphism**: `bg-ivory/85 backdrop-blur-xl` when scrolled, `bg-ivory/40 backdrop-blur-md` at top
+- **Premium logo**: `bg-gradient-forest` background, Cormorant Garamond "M", brass accent dot with hover scale, brass ring on hover
+- **Top utility bar**: added Clock icon with office hours (Mon–Fri 08:00–17:00)
+- **Animated underline** on nav link hover (brass gradient, w-0 → w-full)
+- **Cormorant Garamond** on logo wordmark + "Menu" header, **Plus Jakarta Sans** on nav links, **IBM Plex Mono** on ⌘K kbd
+- **Mobile menu**: added quick practice area list (8 icons) below main nav, premium gradient background on footer
+- Mega-menu verified working via agent-browser (10 practice area links detected on hover)
+
+**6. Cinematic Hero Enhancement (src/components/home/cinematic-hero.tsx)**
+- Added 2 new atmospheric orbs:
+  - Deep forest-deep orb (top-right, 24s drift) for richer depth
+  - Brass-pale highlight orb (top-center, "key light" feel)
+- Added **premium gradient mesh overlay** (3-point mesh, mix-blend-soft-light, opacity 60%)
+- Added **cursor-following spotlight** (500px brass radial gradient that tracks mouse, fine-pointer only, reduced-motion safe)
+- Added **cinematic vignette** (radial gradient, transparent center → 55% charcoal edges) for depth shadow
+- Added **text shadow** on H1 headline: `0 2px 4px rgba(21,20,15,0.4), 0 12px 40px rgba(21,20,15,0.3)` for premium depth
+- Added `shadow-brass` to primary CTA + `hover:shadow-brass` to secondary CTA
+- Added `backdrop-blur-sm` to secondary CTA for glass effect
+
+**7. Site-Wide Section Heading Upgrade (src/components/site/reveal.tsx)**
+- `AnimatedSectionHeading` now uses:
+  - **Cormorant Garamond** for h2 titles (via inline style, avoiding Tailwind 4 bug)
+  - **IBM Plex Mono** for eyebrow labels with brass accent lines (left + right for center alignment)
+  - Premium brass gradient hairlines flanking the eyebrow
+  - Tighter letter-spacing (-0.02em) for editorial elegance
+- This propagates site-wide to every section using AnimatedSectionHeading (ValueProposition, PracticeAreasGrid, FirmPositioning, HowWeWork, InsightsSection, etc.)
+
+**8. PracticeAreasGrid + PracticeAreaCard Upgrade (Task 6-a, subagent)**
+- See subagent worklog entry for full details
+- Premium shadows (`shadow-premium-md` → `shadow-forest-lg` on hover)
+- Gradient pattern on card background (brass + forest radial mesh)
+- Brass gradient hairline (scaleX 0→1 on hover)
+- Spotlight reveal (cursor-tracking radial gradient)
+- 3D tilt (±3deg, perspective 1000px, reduced-motion safe)
+- Cormorant Garamond titles, IBM Plex Mono editorial labels ("01 · Employment")
+- Staggered entrance animation (0.1s delay per card)
+- Section-level gradient mesh background
+
+**9. FirmPositioning Upgrade (Task 6-b, subagent)**
+- See subagent worklog entry for full details
+- Alternating card gradients: even → `bg-gradient-forest` (dark), odd → `bg-gradient-ivory` (light)
+- Premium shadows: `shadow-premium-md` → `shadow-forest-lg` / `shadow-brass-lg` on hover
+- Hover lift (-6px) via Framer Motion
+- Brass gradient hairline (scaleX 0→1, origin-left, scroll-triggered)
+- Brass glow-pulse accent dot (infinite keyframes, 2.6s, staggered)
+- Cormorant Garamond stat numbers (brass-pale on dark, text-gradient-forest on light)
+- IBM Plex Mono labels + sub-captions
+- Gradient mesh background + dot grid pattern
+
+### Verification Results
+- **All 19 routes return 200** (12 main + 7 dynamic)
+- **`bun run lint` passes cleanly** (0 errors, 0 warnings)
+- **No compile errors** in dev.log
+- **Mega-menu verified** via agent-browser (hover triggers reveal, 10 practice area links detected)
+- **Cormorant Garamond confirmed** loading on h1, h2, h3, card titles via getComputedStyle
+- **VLM visual quality assessment (Phase 12 final):**
+  - Cinematic Hero: **8/10** (Shadow 8/10, Gradient 7/10, Typography 9/10, Ultra-premium 8/10) — "balances professionalism and elegance, strong typography, cohesive color scheme, high-end and trustworthy"
+  - Navbar Mega-Menu: **8/10** — "polished, cohesive color palette, professional spacing, premium touch"
+  - Firm Positioning Stats: **9/10** — "exemplifies ultra-premium design with typography, gradients, and layering"
+
+### Files Modified
+- `src/app/globals.css` — extended color palette (8 tokens), shadow system (13 utilities), gradient system (10 utilities), text gradient + border glow utilities
+- `src/components/site/navbar.tsx` — complete rewrite (mega-menu + glass morphism + scroll shrink)
+- `src/components/home/cinematic-hero.tsx` — enhanced with gradient mesh, cursor spotlight, vignette, text shadow, CTA shadows
+- `src/components/site/reveal.tsx` — AnimatedSectionHeading upgraded with Cormorant Garamond + brass accent lines
+- `src/components/home/practice-areas-grid.tsx` — upgraded by subagent (Task 6-a)
+- `src/components/site/practice-area-card.tsx` — upgraded by subagent (Task 6-a)
+- `src/components/home/firm-positioning.tsx` — upgraded by subagent (Task 6-b)
+
+### Unresolved Issues / Risks / Next-Phase Recommendations
+
+**Medium priority:**
+1. **Team preview + insights section** — Could receive same premium shadow + gradient treatment as practice areas and firm positioning
+2. **HowWeWork timeline** — Could add gradient mesh background + premium shadows to step cards
+3. **ClientEndorsements** — Could add gradient depth + shadow enhancement
+4. **Footer** — Could upgrade with gradient backgrounds + premium typography
+5. **Interior pages** (About, Team profiles, Practice Area pages, Insights articles) — Could apply Cormorant Garamond to all headings + premium shadows to cards
+6. **CTA section** — Could add gradient mesh + premium shadows
+
+**Low priority:**
+7. **Mobile mega-menu** — Currently mega-menu is desktop-only (lg+); mobile uses the slide-out drawer with practice area list. Could add a mobile-friendly accordion mega-menu.
+8. **Performance audit** — Many simultaneous Framer Motion animations + gradient layers; verify 60fps on mid-range devices
+9. **Cookie banner overlap** — Still overlaps hero on first visit; consider delayed fade-in
+
+**Integrity maintained:** No fabricated credentials, client names, or case results. All gradients/shadows use the established brand palette (ivory/charcoal/forest/brass/copper). Fonts are open-source (Google Fonts). No external image dependencies added.

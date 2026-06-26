@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { SubtleReveal } from "@/components/site/reveal";
 import { CtaButton } from "@/components/site/cta-button";
 import { CountUp } from "@/components/site/count-up";
+import { cn } from "@/lib/utils";
 
 const stats = [
   {
@@ -37,6 +38,27 @@ export function FirmPositioning() {
 
   return (
     <section className="relative py-16 md:py-24 bg-ivory overflow-hidden grain-overlay">
+      {/* Subtle gradient mesh background (very subtle, opacity ~0.05) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-mesh-warm opacity-[0.05] pointer-events-none"
+      />
+
+      {/* Dot grid background pattern — architectural rhythm at low opacity */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none opacity-[0.5]"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(28, 27, 25, 0.08) 1px, transparent 1px)",
+          backgroundSize: "26px 26px",
+          maskImage:
+            "radial-gradient(ellipse 75% 65% at 50% 50%, black 30%, transparent 80%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 75% 65% at 50% 50%, black 30%, transparent 80%)",
+        }}
+      />
+
       {/* Ambient architectural guide lines */}
       <svg
         className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none"
@@ -70,12 +92,21 @@ export function FirmPositioning() {
           {/* Left: editorial statement */}
           <div className="lg:col-span-7">
             <SubtleReveal>
-              <span className="text-xs font-medium uppercase tracking-luxury text-brass mb-6 block">
+              <span
+                className="text-[11px] font-medium uppercase tracking-[0.22em] text-brass mb-6 block"
+                style={{ fontFamily: "var(--font-plex-mono), ui-monospace, monospace" }}
+              >
                 Firm Positioning
               </span>
             </SubtleReveal>
             <SubtleReveal delay={0.08}>
-              <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-charcoal text-balance">
+              <h2
+                className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-charcoal text-balance"
+                style={{
+                  fontFamily: "var(--font-cormorant), Georgia, serif",
+                  letterSpacing: "-0.015em",
+                }}
+              >
                 Built for complexity.{" "}
                 <span className="relative inline-block text-forest">
                   Trusted for clarity.
@@ -143,44 +174,142 @@ export function FirmPositioning() {
             </div>
           </div>
 
-          {/* Right: stat panels — staggered with count-up */}
+          {/* Right: stat panels — premium gradient cards with count-up */}
           <div className="lg:col-span-5">
             <div className="grid grid-cols-2 gap-4">
-              {stats.map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.6, delay: 0.15 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className={`group relative p-6 rounded-2xl border border-border bg-card/80 glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.25)] hover:-translate-y-1 ${
-                    i % 2 === 1 ? "mt-8" : ""
-                  }`}
-                >
-                  {/* Brass corner accent on hover */}
-                  <div className="absolute top-0 left-0 right-0 h-px overflow-hidden rounded-t-2xl">
-                    <div className="absolute inset-0 brass-line translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-700 ease-out" />
-                  </div>
-                  {/* Corner glow */}
-                  <div aria-hidden className="pointer-events-none absolute -top-8 -right-8 h-16 w-16 rounded-full bg-brass/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-                  {/* Hover gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-forest/[0.03] via-transparent to-brass/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700 rounded-2xl" />
-
-                  <div className="font-serif text-4xl md:text-5xl font-semibold text-forest mb-2 transition-transform duration-500 group-hover:scale-105 origin-left">
-                    <CountUp
-                      value={item.stat}
-                      suffix={item.suffix}
-                      delay={0.2 + i * 0.1}
+              {stats.map((item, i) => {
+                const isDark = i % 2 === 0;
+                return (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-60px" }}
+                    transition={{
+                      duration: reduce ? 0 : 0.6,
+                      delay: reduce ? 0 : 0.15 + i * 0.1,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    whileHover={reduce ? undefined : { y: -6 }}
+                    className={cn(
+                      "group relative p-6 rounded-2xl border overflow-hidden",
+                      "transition-[box-shadow,border-color] duration-500",
+                      isDark
+                        ? "bg-gradient-forest border-white/[0.06] shadow-premium-md hover:shadow-forest-lg hover:border-brass/30"
+                        : "bg-gradient-ivory border-border shadow-premium-md hover:shadow-brass-lg hover:border-forest/30",
+                      i % 2 === 1 ? "mt-8" : ""
+                    )}
+                  >
+                    {/* Brass gradient hairline — draws across on scroll-into-view (scaleX 0→1, origin-left) */}
+                    <motion.div
+                      aria-hidden="true"
+                      initial={{ scaleX: 0 }}
+                      whileInView={{ scaleX: 1 }}
+                      viewport={{ once: true, margin: "-60px" }}
+                      transition={{
+                        duration: reduce ? 0 : 0.9,
+                        delay: reduce ? 0 : 0.3 + i * 0.1,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      style={{ transformOrigin: "left" }}
+                      className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-brass-deep via-brass to-copper-deep z-20"
                     />
-                  </div>
-                  <div className="text-sm font-medium text-charcoal mb-1">
-                    {item.label}
-                  </div>
-                  <div className="text-xs text-stone leading-relaxed">
-                    {item.sub}
-                  </div>
-                </motion.div>
-              ))}
+
+                    {/* Glow pulse accent dot (brass) */}
+                    <motion.span
+                      aria-hidden="true"
+                      className="absolute top-4 right-4 h-2 w-2 rounded-full bg-brass z-20"
+                      style={{
+                        boxShadow: isDark
+                          ? "0 0 14px 2px rgba(168, 138, 87, 0.55)"
+                          : "0 0 10px 1px rgba(168, 138, 87, 0.45)",
+                      }}
+                      animate={
+                        reduce
+                          ? undefined
+                          : {
+                              opacity: [0.45, 1, 0.45],
+                              scale: [0.8, 1.2, 0.8],
+                            }
+                      }
+                      transition={
+                        reduce
+                          ? undefined
+                          : {
+                              duration: 2.6,
+                              repeat: Infinity,
+                              ease: "easeInOut",
+                              delay: i * 0.35,
+                            }
+                      }
+                    />
+
+                    {/* Hover gradient overlay */}
+                    <div
+                      aria-hidden="true"
+                      className={cn(
+                        "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 rounded-2xl pointer-events-none",
+                        isDark
+                          ? "bg-gradient-to-br from-brass/[0.10] via-transparent to-ivory/[0.05]"
+                          : "bg-gradient-to-br from-forest/[0.04] via-transparent to-brass/[0.03]"
+                      )}
+                    />
+
+                    {/* Corner glow on hover */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -top-8 -right-8 h-16 w-16 rounded-full bg-brass/15 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                    />
+
+                    {/* Stat number — Cormorant Garamond, large bold */}
+                    <div
+                      className={cn(
+                        "relative mb-2 transition-transform duration-500 group-hover:scale-105 origin-left",
+                        isDark ? "text-brass-pale" : "text-gradient-forest"
+                      )}
+                      style={{
+                        fontFamily: "var(--font-cormorant), Georgia, serif",
+                        fontSize: "clamp(2.25rem, 5vw, 3rem)",
+                        fontWeight: 600,
+                        lineHeight: 1,
+                        letterSpacing: "-0.02em",
+                      }}
+                    >
+                      <CountUp
+                        value={item.stat}
+                        suffix={item.suffix}
+                        delay={0.2 + i * 0.1}
+                      />
+                    </div>
+
+                    {/* Label — IBM Plex Mono */}
+                    <div
+                      className={cn(
+                        "relative text-[11px] uppercase tracking-[0.18em] mb-1.5",
+                        isDark ? "text-ivory" : "text-charcoal"
+                      )}
+                      style={{
+                        fontFamily: "var(--font-plex-mono), ui-monospace, monospace",
+                      }}
+                    >
+                      {item.label}
+                    </div>
+
+                    {/* Sub caption — IBM Plex Mono */}
+                    <div
+                      className={cn(
+                        "relative text-xs leading-relaxed",
+                        isDark ? "text-stone-light/80" : "text-stone"
+                      )}
+                      style={{
+                        fontFamily: "var(--font-plex-mono), ui-monospace, monospace",
+                      }}
+                    >
+                      {item.sub}
+                    </div>
+                  </motion.div>
+                );
+              })}
             </div>
           </div>
         </div>

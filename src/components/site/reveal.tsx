@@ -125,20 +125,41 @@ export function AnimatedSectionHeading({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4",
+        "flex flex-col gap-5",
         align === "center" && "items-center text-center",
         className
       )}
     >
       {eyebrow && (
         <SubtleReveal>
-          <span className="text-xs font-medium uppercase tracking-luxury text-brass">
+          <span
+            className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-luxury text-brass"
+            style={{ fontFamily: "var(--font-plex-mono), monospace" }}
+          >
+            {/* Brass accent line — left of eyebrow */}
+            <span
+              aria-hidden="true"
+              className={cn(
+                "h-px bg-gradient-to-r from-transparent to-brass/70",
+                align === "center" ? "w-8" : "w-10"
+              )}
+            />
             {eyebrow}
+            {/* Brass accent line — right of eyebrow (center only) */}
+            {align === "center" && (
+              <span
+                aria-hidden="true"
+                className="h-px w-8 bg-gradient-to-l from-transparent to-brass/70"
+              />
+            )}
           </span>
         </SubtleReveal>
       )}
       <SubtleReveal delay={0.08}>
-        <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.1] text-charcoal text-balance">
+        <h2
+          className="text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.08] text-balance text-charcoal"
+          style={{ fontFamily: "var(--font-cormorant), Georgia, \"Times New Roman\", serif", letterSpacing: "-0.02em" }}
+        >
           {title}
         </h2>
       </SubtleReveal>
@@ -149,6 +170,7 @@ export function AnimatedSectionHeading({
               "text-base md:text-lg text-stone leading-relaxed text-pretty",
               align === "center" && "max-w-2xl"
             )}
+            style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}
           >
             {description}
           </p>

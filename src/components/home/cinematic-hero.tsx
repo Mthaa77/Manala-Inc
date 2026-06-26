@@ -140,7 +140,65 @@ export function CinematicHero() {
               "radial-gradient(circle at 50% 50%, rgba(176, 117, 86, 0.6), transparent 70%)",
           }}
         />
+        {/* Phase 12: Additional deep forest-deep orb for richer depth */}
+        <motion.div
+          className="absolute top-[20%] right-[15%] w-[40vw] h-[40vw] max-w-[600px] max-h-[600px] rounded-full opacity-[0.25] cine-blur-soft"
+          style={{
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(26, 36, 29, 0.8), transparent 60%)",
+          }}
+          animate={
+            reduce
+              ? {}
+              : {
+                  x: [0, 20, 0],
+                  y: [0, -25, 0],
+                  scale: [1, 1.06, 1],
+                }
+          }
+          transition={{ duration: 24, repeat: Infinity, ease: "easeInOut", delay: 6 }}
+        />
+        {/* Phase 12: Brass-pale highlight orb — top-center, gives "key light" feel */}
+        <div
+          className="absolute top-[5%] left-1/2 -translate-x-1/2 w-[50vw] h-[25vw] max-w-[700px] max-h-[400px] rounded-full opacity-[0.12] cine-blur-medium"
+          style={{
+            background:
+              "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(232, 217, 184, 0.6), transparent 70%)",
+          }}
+        />
       </motion.div>
+
+      {/* -------- Phase 12: Premium gradient mesh overlay ----------- */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none opacity-60 mix-blend-soft-light"
+        style={{
+          background:
+            "radial-gradient(at 15% 25%, rgba(168, 138, 87, 0.18), transparent 50%), radial-gradient(at 85% 75%, rgba(176, 117, 86, 0.14), transparent 50%), radial-gradient(at 50% 50%, rgba(42, 58, 46, 0.2), transparent 60%)",
+        }}
+      />
+
+      {/* -------- Phase 12: Cursor-following spotlight (fine pointer) --- */}
+      {!reduce && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none hidden md:block"
+          style={{
+            background: `radial-gradient(circle 500px at ${50 + mx * 2}% ${50 + my * 2}%, rgba(194, 166, 121, 0.08), transparent 50%)`,
+            transition: "background 0.4s ease-out",
+          }}
+        />
+      )}
+
+      {/* -------- Phase 12: Cinematic vignette — depth shadow -------- */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, rgba(21, 20, 15, 0.55) 100%)",
+        }}
+      />
 
       {/* -------- Architectural film grid (brass hairlines) ------------ */}
       <div
@@ -288,7 +346,7 @@ export function CinematicHero() {
         {/* Headline — cinematic multi-line display */}
         <h1
           className="font-light text-ivory leading-[0.95] tracking-[-0.02em] text-balance"
-          style={{ fontFamily: FONT_DISPLAY }}
+          style={{ fontFamily: FONT_DISPLAY, textShadow: "0 2px 4px rgba(21, 20, 15, 0.4), 0 12px 40px rgba(21, 20, 15, 0.3)" }}
         >
           <motion.span
             initial={{ opacity: 0, y: 40 }}
@@ -374,13 +432,14 @@ export function CinematicHero() {
             href="/contact"
             size="lg"
             withArrow
-            className="shine-sweep"
+            className="shine-sweep shadow-brass"
           >
             Book a Consultation
           </CtaButton>
           <a
             href="/practice-areas"
-            className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-ivory/20 text-ivory/90 hover:border-brass/60 hover:bg-brass/[0.06] transition-all duration-500 text-sm font-ui font-medium uppercase tracking-luxury"
+            className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-ivory/20 text-ivory/90 hover:border-brass/60 hover:bg-brass/[0.06] hover:shadow-brass transition-all duration-500 text-sm font-medium uppercase tracking-luxury backdrop-blur-sm"
+            style={{ fontFamily: FONT_UI }}
           >
             Explore Expertise
             <ArrowUpRight
