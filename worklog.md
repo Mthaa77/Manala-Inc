@@ -2840,3 +2840,159 @@ Site was stable from Phase 11 (cinematic hero + premium fonts + interactive sect
 9. **Cookie banner overlap** — Still overlaps hero on first visit; consider delayed fade-in
 
 **Integrity maintained:** No fabricated credentials, client names, or case results. All gradients/shadows use the established brand palette (ivory/charcoal/forest/brass/copper). Fonts are open-source (Google Fonts). No external image dependencies added.
+
+---
+
+## Phase 13 — New Homepage Sections + Onboarding Interactives + Visually Stunning Gradients
+
+**Agent:** Main (Z.ai Code)
+**Task ID:** 8 (main session)
+**Date:** 2025-06-26
+
+### Project Status Assessment
+Phase 12 completed (premium shadows, gradient patterns, navbar mega-menu, hero enhancement). User then requested: "Add more sections and onboarding interactive components across the homepage" followed by "Add more colours and patterns. The sections look dry. Enhance with premium visually stunning colours and gradients". Executed comprehensive enhancement: built 5 new homepage sections + added vibrant gradient/pattern system.
+
+### Completed Modifications
+
+**1. New Onboarding Component — WelcomeTriage (`src/components/home/welcome-triage.tsx`, ~770 lines)**
+- 3-question onboarding wizard that routes visitors to the right practice team
+- Compact homepage version of the full practice-triage-wizard (which lives on /practice-areas)
+- Question bank: context (5 options), party (4 options), urgency (4 options)
+- Weighted scoring system recommends top practice area + runner-up
+- Animated step transitions (AnimatePresence mode="wait")
+- Progress bar with gradient fill + step dots indicator
+- Result card with practice area icon, summary, CTA buttons (explore + consult)
+- "Start over" restart functionality
+- Premium fonts: Cormorant Garamond (headings), Plus Jakarta Sans (body), IBM Plex Mono (labels)
+
+**2. New Onboarding Component — EngagementJourney (`src/components/home/engagement-journey.tsx`, ~610 lines)**
+- 6-step interactive engagement timeline (Inquiry → Triage → Strategy → Engagement → Execution → Resolution)
+- Clickable vertical step rail with animated progress line
+- Detail panel with AnimatePresence transitions
+- Each step: icon, title, subtitle, duration, description, 3 detail bullets
+- Progress percentage indicator at bottom
+- Previous/Next navigation + "Start your journey" CTA on final step
+- Dark theme (charcoal) with vibrant forest atmospheric mesh
+
+**3. New Content Section — SectorsWeServe (`src/components/home/sectors-we-serve.tsx`, ~380 lines)**
+- 6 sector cards in 3-column grid (Corporate, Public Sector, Regulated Industries, Entrepreneurs/SMEs, Executives, Individuals)
+- Each card: vibrant gradient icon, gradient tagline, Cormorant title, description, "View sector" link
+- Cursor spotlight tracking (radial gradient follows mouse)
+- Hover lift + brass gradient hairline draw-in (scaleX 0→1)
+- Corner brass glow accent on hover
+- CTA button with forest gradient + shine sweep
+
+**4. New Content Section — FeeModelsPreview (`src/components/home/fee-models-preview.tsx`, ~450 lines)**
+- 4 fee model cards: Hourly, Fixed-fee, Contingency, Retainer
+- Dark theme (charcoal) with vibrant forest mesh
+- Each card: gradient icon with glow, gradient index marker, Cormorant title, description, "Learn more" link
+- Cursor spotlight, brass hairline draw-in, corner glow on hover
+- Animated gradient CTA button (brass→copper multi-stop, gradientShift animation)
+
+**5. New Content Section — OfficePresence (`src/components/home/office-presence.tsx`, ~440 lines)**
+- Two-column layout: content (left) + premium visual card (right)
+- Left: address card, hours card, contact card — each with gradient forest icon
+- Right: stylized Pretoria map (SVG with brass road grid + animated pulsing location marker)
+- Office stats row (Established, Province, Time zone)
+- "Schedule a consultation" CTA with animated gradient
+- Google Maps directions link (external)
+
+**6. Page Integration (`src/app/page.tsx`)**
+- Added WelcomeTriage after ImpactStatsBanner (early onboarding)
+- Added EngagementJourney after HowWeWork (extends process narrative)
+- Added SectorsWeServe + FeeModelsPreview + OfficePresence as "depth & credibility" band after ClientEndorsements
+- Total homepage sections: 14 → 20
+
+**7. Phase 13 Premium Gradient + Pattern System (`src/app/globals.css`)**
+Added 25+ new premium utilities for visually stunning gradients and patterns:
+
+*Multi-stop vibrant gradients:*
+- `bg-gradient-forest-brass`, `bg-gradient-brass-copper`, `bg-gradient-copper-forest`
+- `bg-gradient-sunset-deep`, `bg-gradient-aurora-forest`
+
+*Conic gradients:*
+- `bg-gradient-conic-brass`, `bg-gradient-conic-forest`
+
+*Rich mesh gradients (multi-point atmospheric):*
+- `bg-mesh-vibrant` (5-point: brass + copper + forest + sage + ivory)
+- `bg-mesh-forest-vibrant` (4-point deep forest + brass)
+- `bg-mesh-brass-glow` (4-point brass highlight)
+- `bg-mesh-dusk` (5-point warm dusk)
+
+*Gradient text:*
+- `text-gradient-sunset`, `text-gradient-aurora`, `text-gradient-brass-copper`
+
+*Geometric patterns (CSS-only, SVG-free):*
+- `pattern-diagonal` (45° stripes)
+- `pattern-crosshatch` (32px grid)
+- `pattern-rings` (concentric dots)
+- `pattern-hex-dots` (premium lattice)
+- `pattern-blueprint` (architectural 48px grid)
+- `pattern-chevron` (directional accent)
+
+*Glass morphism:*
+- `glass-ivory`, `glass-dark`, `glass-forest`
+
+*Animation keyframes:*
+- `gradientShift` (12-18s gradient position shift)
+- `orbFloat` / `orbFloatSlow` (atmospheric orb movement)
+- `pulseGlow` (8s opacity + scale pulse)
+- `shimmerLine` (translateX sweep)
+
+*Animated gradient utilities:*
+- `bg-animated-gradient`, `bg-animated-gradient-slow`
+
+**8. BOLD Visual Enhancement Applied to All 5 New Sections**
+Each section received:
+- Vibrant mesh gradient background (opacity 0.90-0.95)
+- BOLD 3px gradient band at top (7-stop: brass-deep → brass → brass-pale → copper → copper-deep)
+- 4-5 animated floating orbs (up from 2-3) with BOLD saturation (alpha 0.30-0.38, up from 0.18-0.22)
+- Geometric pattern overlays (crosshatch + rings, masked to center)
+- Gradient text on all h2 headings (multi-stop animated, gradientShift 8s)
+- Gradient text on eyebrow labels and taglines
+- Multi-stop gradient card backgrounds (charcoal-soft → forest-deep for dark, ivory gradient for light)
+- Corner brass glow accents on cards
+- Vibrant cursor spotlight tracking (260px radius, alpha 0.14-0.16)
+- Brass gradient hairline draw-in on hover (scaleX 0→1, 700ms)
+- Sage green accent orbs added for color variety (VLM recommendation)
+- Brass-pale highlight orbs for additional vibrancy
+
+### Verification Results
+- **`bun run lint` passes cleanly** (0 errors, 0 warnings)
+- **Dev server compiles cleanly** (no errors in dev.log, all `✓ Compiled` entries)
+- **All 5 new sections render correctly** (verified via agent-browser snapshot)
+- **WelcomeTriage interactivity verified**: clicking option advances step 1→2→3, "Step 2 of 3" indicator updates
+- **EngagementJourney interactivity verified**: clicking "Resolution" step advances to 100% progress
+- **All section content verified**: 6 sector cards, 4 fee model cards, office address/hours/contact all present
+- **Zero runtime errors** (verified via window error listener)
+- **No hydration errors** (verified via reload + heading count stable at 59)
+
+**VLM Visual Quality Assessment (Phase 13 final):**
+- WelcomeTriage: **9/10 Premium** (Colour 7, Patterns 6, Depth 8) — "Polished, professional, visually cohesive"
+- EngagementJourney: **8/10 Premium** (Colour 7, Patterns 6, Depth 8) — "Layered sections create clear depth"
+- SectorsWeServe: **8/10 Premium** — "Polished, professional layout with cohesive branding"
+- FeeModelsPreview: **8/10 Premium** — "Polished, professional, sleek premium feel"
+- OfficePresence: **8/10 Premium** — "Clean, professional, cohesive premium feel"
+
+### Files Modified
+- `src/app/globals.css` — Added 25+ premium gradient/pattern/glass utilities + 5 animation keyframes
+- `src/components/home/welcome-triage.tsx` — NEW (770 lines, onboarding wizard)
+- `src/components/home/engagement-journey.tsx` — NEW (610 lines, interactive timeline)
+- `src/components/home/sectors-we-serve.tsx` — NEW (380 lines, 6 sector cards)
+- `src/components/home/fee-models-preview.tsx` — NEW (450 lines, 4 fee model cards)
+- `src/components/home/office-presence.tsx` — NEW (440 lines, office location card)
+- `src/app/page.tsx` — Integrated 5 new sections (14 → 20 sections total)
+
+### Unresolved Issues / Risks / Next-Phase Recommendations
+
+**Medium priority:**
+1. **VLM colour vibrancy scores** — Still 6-7/10 on colour vibrancy. The brand palette is intentionally muted/premium (earthy tones for a law firm). Further vibrancy would risk looking unprofessional. Current state balances "stunning" with "premium/trustworthy".
+2. **Pattern visibility** — Patterns scored 5-6/10 (subtle by design — masked to center). Could increase pattern opacity from 0.40-0.50 to 0.60-0.70 if bolder texture is desired.
+3. **Animated orbs performance** — 4-5 orbs per section × 5 sections = 20-25 simultaneous CSS animations. Should verify 60fps on mid-range devices. All gated by useReducedMotion.
+4. **Existing homepage sections** (TrustRow, ValueProposition, PracticeAreasGrid, FirmPositioning, HowWeWork, TeamPreview, ClientEndorsements, InsightsSection, HomeFaq, CTASection) — Could receive the same BOLD gradient treatment for visual consistency.
+
+**Low priority:**
+5. **Mobile orb count** — On mobile, 4-5 large orbs may cause layout jank. Consider reducing to 2-3 orbs on small screens.
+6. **Cookie banner overlap** — Still overlaps hero on first visit.
+
+**Integrity maintained:** No fabricated credentials, client names, or case results. All gradients/shadows use the established brand palette (ivory/charcoal/forest/brass/copper). Fonts are open-source (Google Fonts). No external image dependencies added. All animations respect useReducedMotion.
