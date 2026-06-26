@@ -35,7 +35,7 @@ export function PracticeAreaCard({ area, index = 0, featured = false }: Practice
       <Link
         href={`/practice-areas/${area.slug}`}
         className={cn(
-          "group relative block h-full overflow-hidden rounded-2xl border border-border bg-card transition-all duration-500 hover:border-forest/40 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.25)] hover:-translate-y-1",
+          "group relative block h-full overflow-hidden rounded-2xl border border-border bg-card/80 glass-panel transition-all duration-500 hover:border-forest/40 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.28)] hover:-translate-y-1",
           featured ? "p-8 md:p-10" : "p-6 md:p-7"
         )}
       >

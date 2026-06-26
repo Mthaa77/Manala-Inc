@@ -1,10 +1,13 @@
 import { HeroSection } from "@/components/home/hero-section";
 import { TrustRow } from "@/components/home/trust-row";
+import { ImpactStatsBanner } from "@/components/home/impact-stats-banner";
 import { ValueProposition } from "@/components/home/value-proposition";
+import { TrustIndicators } from "@/components/home/trust-indicators";
 import { PracticeAreasGrid } from "@/components/home/practice-areas-grid";
 import { FirmPositioning } from "@/components/home/firm-positioning";
 import { HowWeWork } from "@/components/home/how-we-work";
 import { TeamPreview } from "@/components/home/team-preview";
+import { ClientEndorsements } from "@/components/home/client-endorsements";
 import { InsightsSection } from "@/components/home/insights-section";
 import { HomeFaq } from "@/components/home/home-faq";
 import { CTASection } from "@/components/site/cta-section";
@@ -29,10 +32,12 @@ export default function HomePage() {
       <FAQJsonLd faqs={generalFaqs.slice(0, 5)} />
       <HeroSection />
       <TrustRow />
-      <SectionDivider className="py-10 md:py-14" />
+      <ImpactStatsBanner />
+      <SectionDivider className="py-6 md:py-8" />
       <ValueProposition />
+      <TrustIndicators />
       <PracticeAreasGrid />
-      <SectionDivider className="py-10 md:py-14" />
+      <SectionDivider className="py-6 md:py-8" />
       <FirmPositioning />
       <HowWeWork />
       {/* Editorial pause between the process ("how we work") and the people
@@ -45,7 +50,8 @@ export default function HomePage() {
         tagline="A multidisciplinary practice."
       />
       <TeamPreview />
-      <SectionDivider className="py-10 md:py-14" />
+      <ClientEndorsements />
+      <SectionDivider className="py-6 md:py-8" />
       <InsightsSection />
       <HomeFaq />
       <CTASection />

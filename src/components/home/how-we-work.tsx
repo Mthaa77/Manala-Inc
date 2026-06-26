@@ -1,39 +1,214 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { AlertCircle } from "lucide-react";
-import { AnimatedSectionHeading, SubtleReveal } from "@/components/site/reveal";
+import { motion, useReducedMotion, useInView } from "framer-motion";
+import {
+  AlertCircle,
+  Search,
+  ShieldCheck,
+  Compass,
+  MessageSquare,
+  type LucideIcon,
+} from "lucide-react";
+import { useRef } from "react";
+import {
+  AnimatedSectionHeading,
+  SubtleReveal,
+} from "@/components/site/reveal";
 
-const steps = [
+const steps: {
+  step: string;
+  title: string;
+  description: string;
+  icon: LucideIcon;
+}[] = [
   {
     step: "01",
     title: "Initial Enquiry",
     description:
       "You submit an enquiry through our contact form or call our office. We acknowledge receipt and begin a preliminary conflict check.",
+    icon: Search,
   },
   {
     step: "02",
     title: "Conflict Review & Matter Assessment",
     description:
       "We complete a conflict check and assess the nature of your matter. If there is no conflict and we can assist, we arrange an initial consultation.",
+    icon: ShieldCheck,
   },
   {
     step: "03",
     title: "Strategy & Scope",
     description:
       "We discuss your objectives, agree a scope of work, confirm the fee arrangement in writing, and establish a clear communication plan.",
+    icon: Compass,
   },
   {
     step: "04",
     title: "Clear Communication & Delivery",
     description:
       "We pursue your matter strategically, communicate progress plainly, and deliver advice and representation aligned to your commercial reality.",
+    icon: MessageSquare,
   },
 ];
 
+/* ── Animated vertical line ── */
+function AnimatedLine({ containerRef }: { containerRef: React.RefObject<HTMLElement | null> }) {
+  const reduce = useReducedMotion();
+  const isInView = useInView(containerRef, { once: true, margin: "-100px" });
+
+  const gradient = "bg-gradient-to-b from-brass/60 via-forest/40 to-brass/60";
+
+  return (
+    <div className="absolute top-0 bottom-0 w-px overflow-hidden">
+      <div className={`absolute inset-0 ${gradient} opacity-30`} />
+      {!reduce && (
+        <motion.div
+          className={`absolute top-0 left-0 right-0 ${gradient}`}
+          initial={{ height: "0%" }}
+          animate={isInView ? { height: "100%" } : { height: "0%" }}
+          transition={{ duration: 2.4, ease: [0.22, 1, 0.36, 1] }}
+        />
+      )}
+      {reduce && (
+        <div className={`absolute inset-0 ${gradient}`} />
+      )}
+    </div>
+  );
+}
+
+/* ── Brass dot ── */
+function BrassDot({ delay = 0 }: { delay?: number }) {
+  const reduce = useReducedMotion();
+
+  if (reduce) {
+    return (
+      <div className="h-4 w-4 rounded-full bg-brass ring-4 ring-ivory-warm/50 z-10 flex-shrink-0" />
+    );
+  }
+
+  return (
+    <motion.div
+      className="h-4 w-4 rounded-full bg-brass ring-4 ring-ivory-warm/50 z-10 flex-shrink-0"
+      initial={{ scale: 0 }}
+      whileInView={{ scale: 1 }}
+      viewport={{ once: true, margin: "-40px" }}
+      transition={{
+        duration: 0.5,
+        delay,
+        ease: [0.34, 1.56, 0.64, 1],
+      }}
+    />
+  );
+}
+
+/* ── Horizontal connector from timeline to card ── */
+function Connector({ direction }: { direction: "left" | "right" }) {
+  const from = direction === "right" ? "from-brass/50" : "from-brass/20";
+  const to = direction === "right" ? "to-brass/20" : "to-brass/50";
+
+  return (
+    <div className="hidden md:block w-10 h-px flex-shrink-0">
+      <div className={`w-full h-full bg-gradient-to-r ${from} ${to}`} />
+    </div>
+  );
+}
+
+/* ── Step card ── */
+function StepCard({
+  step,
+  index,
+}: {
+  step: (typeof steps)[number];
+  index: number;
+}) {
+  const reduce = useReducedMotion();
+  const Icon = step.icon;
+  const isRight = index % 2 === 1; // index 1,3 → card on right side
+
+  const card = (
+    <div className="group relative p-6 md:p-8 rounded-2xl border border-border bg-card glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.2)] hover:-translate-y-1">
+      {/* Brass accent line at top — slides in on hover */}
+      <div className="absolute top-0 left-0 right-0 h-px overflow-hidden rounded-t-2xl">
+        <div className="absolute inset-0 brass-line scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left" />
+      </div>
+
+      {/* Step number watermark */}
+      <span
+        className="font-serif text-8xl font-bold text-forest/[0.04] absolute top-4 right-6 select-none pointer-events-none"
+        aria-hidden="true"
+      >
+        {step.step}
+      </span>
+
+      {/* Icon + Title */}
+      <div className="flex items-center gap-3 mb-4">
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest/5 text-forest transition-colors duration-300 group-hover:bg-forest/10">
+          <Icon className="h-5 w-5" />
+        </div>
+        <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal group-hover:text-forest transition-colors">
+          {step.title}
+        </h3>
+      </div>
+
+      {/* Description */}
+      <p className="text-sm md:text-base text-stone leading-relaxed">
+        {step.description}
+      </p>
+    </div>
+  );
+
+  if (reduce) {
+    return card;
+  }
+
+  return (
+    <motion.div
+      initial={isRight ? { x: 60, opacity: 0 } : { x: -60, opacity: 0 }}
+      whileInView={{ x: 0, opacity: 1 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{
+        duration: 0.7,
+        delay: 0.15 + index * 0.18,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+    >
+      {card}
+    </motion.div>
+  );
+}
+
+/* ── Main component ── */
 export function HowWeWork() {
+  const timelineRef = useRef<HTMLElement>(null);
+
   return (
     <section className="py-20 md:py-28 bg-ivory-warm/50 relative overflow-hidden">
+      {/* ── Background decorations ── */}
+
+      {/* Decorative brass hairline at very top */}
+      <div className="absolute top-0 left-0 right-0 h-px brass-line" />
+
+      {/* Faint brass gradient sweep at the top */}
+      <div className="absolute top-0 left-0 right-0 h-48 bg-gradient-to-b from-brass/[0.06] to-transparent pointer-events-none" />
+
+      {/* Subtle architectural SVG guide lines */}
+      <svg
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-[0.03]"
+        aria-hidden="true"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {/* Vertical guide lines */}
+        <line x1="10%" y1="0" x2="10%" y2="100%" stroke="#A88A57" strokeWidth="0.5" />
+        <line x1="30%" y1="0" x2="30%" y2="100%" stroke="#A88A57" strokeWidth="0.5" />
+        <line x1="50%" y1="0" x2="50%" y2="100%" stroke="#A88A57" strokeWidth="0.5" />
+        <line x1="70%" y1="0" x2="70%" y2="100%" stroke="#A88A57" strokeWidth="0.5" />
+        <line x1="90%" y1="0" x2="90%" y2="100%" stroke="#A88A57" strokeWidth="0.5" />
+        {/* Horizontal guide lines */}
+        <line x1="0" y1="20%" x2="100%" y2="20%" stroke="#A88A57" strokeWidth="0.5" />
+        <line x1="0" y1="50%" x2="100%" y2="50%" stroke="#A88A57" strokeWidth="0.5" />
+        <line x1="0" y1="80%" x2="100%" y2="80%" stroke="#A88A57" strokeWidth="0.5" />
+      </svg>
+
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <AnimatedSectionHeading
           eyebrow="How We Work"
@@ -43,47 +218,76 @@ export function HowWeWork() {
           className="mb-14 md:mb-16"
         />
 
-        <div className="relative">
-          {/* Connecting line — animated draw on scroll (desktop only) */}
-          <div className="hidden lg:block absolute top-6 left-0 right-0 h-px overflow-hidden">
-            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-border to-transparent" />
-            <motion.div
-              className="absolute top-0 left-0 h-px bg-gradient-to-r from-brass via-forest to-brass"
-              initial={{ width: "0%" }}
-              whileInView={{ width: "100%" }}
-              viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
-            />
+        {/* ── Timeline ── */}
+        <div ref={timelineRef} className="relative">
+          {/* ─── Desktop layout: alternating left/right ─── */}
+          <div className="hidden md:block">
+            {/* Central vertical line */}
+            <div className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-px">
+              <AnimatedLine containerRef={timelineRef} />
+            </div>
+
+            <div className="space-y-12 lg:space-y-16">
+              {steps.map((step, i) => {
+                const isRight = i % 2 === 1;
+
+                return (
+                  <div key={step.step} className="relative flex items-center">
+                    {isRight ? (
+                      /* Card on RIGHT side */
+                      <>
+                        <div className="w-[calc(50%-2rem)]" />
+                        <div className="flex items-center justify-center px-0 flex-shrink-0">
+                          <Connector direction="left" />
+                          <BrassDot delay={0.3 + i * 0.2} />
+                          <Connector direction="right" />
+                        </div>
+                        <div className="w-[calc(50%-2rem)]">
+                          <StepCard step={step} index={i} />
+                        </div>
+                      </>
+                    ) : (
+                      /* Card on LEFT side */
+                      <>
+                        <div className="w-[calc(50%-2rem)]">
+                          <StepCard step={step} index={i} />
+                        </div>
+                        <div className="flex items-center justify-center px-0 flex-shrink-0">
+                          <Connector direction="left" />
+                          <BrassDot delay={0.3 + i * 0.2} />
+                          <Connector direction="right" />
+                        </div>
+                        <div className="w-[calc(50%-2rem)]" />
+                      </>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {steps.map((step, i) => (
-              <motion.div
-                key={step.step}
-                initial={{ opacity: 0, y: 28 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.6, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="group relative"
-              >
-                {/* Step number circle */}
-                <div className="relative z-10 mb-6">
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-forest text-ivory font-serif text-lg font-semibold shadow-[0_4px_14px_-4px_rgba(42,58,46,0.45)] transition-all duration-500 group-hover:scale-110 group-hover:shadow-[0_10px_28px_-6px_rgba(42,58,46,0.55)]">
-                    {step.step}
-                    {/* Pulsing ring on hover */}
-                    <span className="absolute inset-0 rounded-full border border-forest/30 opacity-0 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500" />
+          {/* ─── Mobile layout: all steps on right, line on left ─── */}
+          <div className="md:hidden">
+            {/* Left-aligned vertical line */}
+            <div className="absolute left-8 top-0 bottom-0 w-px">
+              <AnimatedLine containerRef={timelineRef} />
+            </div>
+
+            <div className="space-y-10">
+              {steps.map((step, i) => (
+                <div key={step.step} className="relative flex items-start">
+                  {/* Brass dot on the line */}
+                  <div className="absolute left-8 -translate-x-1/2 top-8">
+                    <BrassDot delay={0.3 + i * 0.2} />
                   </div>
-                  {/* Brass dot connector to title */}
-                  <div className="hidden lg:block absolute -bottom-2 left-1/2 -translate-x-1/2 h-1.5 w-1.5 rounded-full bg-brass opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+
+                  {/* Card with left padding to clear the timeline */}
+                  <div className="ml-16 w-[calc(100%-4rem)]">
+                    <StepCard step={step} index={i} />
+                  </div>
                 </div>
-                <h3 className="font-serif text-lg md:text-xl font-semibold text-charcoal mb-3 leading-tight transition-colors duration-300 group-hover:text-forest">
-                  {step.title}
-                </h3>
-                <p className="text-sm md:text-base text-stone leading-relaxed">
-                  {step.description}
-                </p>
-              </motion.div>
-            ))}
+              ))}
+            </div>
           </div>
         </div>
 

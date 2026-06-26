@@ -9,7 +9,7 @@ export function InsightsSection() {
   const featured = getPublishedInsights().slice(0, 3);
 
   return (
-    <section className="py-20 md:py-28 bg-ivory-warm/50">
+    <section className="py-16 md:py-24 bg-ivory-warm/50">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-16">
           <AnimatedSectionHeading

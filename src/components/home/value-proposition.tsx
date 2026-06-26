@@ -27,7 +27,7 @@ const values = [
 
 export function ValueProposition() {
   return (
-    <section className="py-20 md:py-28 bg-ivory relative overflow-hidden">
+    <section className="py-16 md:py-24 bg-ivory relative overflow-hidden">
       {/* Subtle vertical guides */}
       <svg
         className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none"
@@ -57,7 +57,7 @@ export function ValueProposition() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.6, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
-              className="group relative p-8 rounded-2xl border border-border bg-card overflow-hidden transition-all duration-500 hover:border-forest/40 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.22)] hover:-translate-y-1"
+              className="group relative p-8 rounded-2xl border border-border bg-card/80 glass-panel overflow-hidden transition-all duration-500 hover:border-forest/40 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.28)] hover:-translate-y-1"
             >
               {/* Hover gradient */}
               <div className="absolute inset-0 bg-gradient-to-br from-forest/[0.04] via-transparent to-brass/[0.03] opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
@@ -71,11 +71,27 @@ export function ValueProposition() {
                 aria-hidden
                 className="pointer-events-none absolute -top-10 -right-10 h-20 w-20 rounded-full bg-brass/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
               />
+              {/* Bottom-left forest glow */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -bottom-10 -left-10 h-24 w-24 rounded-full bg-forest/8 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+              />
+              {/* Decorative dot grid — appears on hover */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-[0.03] transition-opacity duration-700"
+                style={{
+                  backgroundImage: "radial-gradient(circle, #1C1B19 0.5px, transparent 0.5px)",
+                  backgroundSize: "16px 16px",
+                }}
+              />
 
               <div className="relative">
                 <div className="relative flex h-14 w-14 items-center justify-center rounded-xl bg-forest/8 text-forest mb-6 transition-all duration-500 group-hover:bg-forest group-hover:text-ivory group-hover:scale-110 group-hover:shadow-[0_8px_20px_-6px_rgba(42,58,46,0.4)]">
                   <value.icon className="h-6 w-6" strokeWidth={1.5} />
                   <span className="absolute inset-0 rounded-xl border border-forest/20 opacity-0 group-hover:opacity-100 group-hover:scale-125 transition-all duration-500" />
+                  {/* Small brass dot — top-right of icon */}
+                  <span aria-hidden="true" className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-brass opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                 </div>
                 <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal mb-3 leading-tight transition-colors duration-300 group-hover:text-forest">
                   {value.title}
@@ -83,6 +99,19 @@ export function ValueProposition() {
                 <p className="text-sm md:text-base text-stone leading-relaxed">
                   {value.description}
                 </p>
+                {/* Learn more link */}
+                <div className="mt-5 pt-4 border-t border-border/60">
+                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-forest/70 group-hover:text-forest transition-colors duration-300">
+                    <span className="relative">
+                      Learn more
+                      <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-brass transition-all duration-500 group-hover:w-full" />
+                    </span>
+                    <svg className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M7 17L17 7" />
+                      <path d="M7 7h10v10" />
+                    </svg>
+                  </span>
+                </div>
               </div>
 
               {/* Number — bottom right, animated */}

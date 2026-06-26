@@ -20,13 +20,15 @@ export function CTASection({
   const reduce = useReducedMotion();
 
   return (
-    <section className={variant === "dark" ? "relative overflow-hidden bg-charcoal text-ivory" : "relative overflow-hidden bg-ivory-warm"}>
+    <section className={variant === "dark" ? "relative overflow-hidden bg-charcoal text-ivory grain-overlay" : "relative overflow-hidden bg-ivory-warm grain-overlay"}>
       {/* Background structure */}
       <div className="absolute inset-0 pointer-events-none">
         {variant === "dark" && (
           <>
             <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full bg-forest/20 blur-3xl" />
             <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-brass/10 blur-3xl" />
+            {/* Copper ambient glow */}
+            <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-[400px] h-[400px] rounded-full bg-copper/8 blur-3xl" />
             {/* Architectural lines */}
             <svg className="absolute inset-0 w-full h-full opacity-[0.06]" preserveAspectRatio="none" viewBox="0 0 1200 400" fill="none">
               <line x1="100" y1="0" x2="100" y2="400" stroke="#F6F2EA" strokeWidth="1" />
@@ -70,16 +72,22 @@ export function CTASection({
 
           <SubtleReveal delay={0.32}>
             <div className={`mt-12 pt-10 border-t ${variant === "dark" ? "border-ivory/10" : "border-border"} grid grid-cols-1 sm:grid-cols-3 gap-6 text-center`}>
-              <a href={`tel:${siteConfig.phone.primary}`} className={`group inline-flex flex-col items-center gap-1 ${variant === "dark" ? "text-ivory/70 hover:text-brass" : "text-stone hover:text-forest"} transition-colors`}>
-                <Phone className="h-5 w-5 mb-1" />
+              <a href={`tel:${siteConfig.phone.primary}`} className={`group inline-flex flex-col items-center gap-1 p-4 rounded-xl transition-all duration-300 ${variant === "dark" ? "text-ivory/70 hover:text-brass hover:bg-ivory/5" : "text-stone hover:text-forest hover:bg-forest/5"}`}>
+                <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 ${variant === "dark" ? "bg-ivory/10 group-hover:bg-brass/20" : "bg-forest/8 group-hover:bg-forest/15"}`}>
+                  <Phone className="h-4 w-4" />
+                </div>
                 <span className="text-sm font-medium">{siteConfig.phone.primaryDisplay}</span>
               </a>
-              <a href={`mailto:${siteConfig.email.general}`} className={`group inline-flex flex-col items-center gap-1 ${variant === "dark" ? "text-ivory/70 hover:text-brass" : "text-stone hover:text-forest"} transition-colors`}>
-                <Mail className="h-5 w-5 mb-1" />
+              <a href={`mailto:${siteConfig.email.general}`} className={`group inline-flex flex-col items-center gap-1 p-4 rounded-xl transition-all duration-300 ${variant === "dark" ? "text-ivory/70 hover:text-brass hover:bg-ivory/5" : "text-stone hover:text-forest hover:bg-forest/5"}`}>
+                <div className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-300 ${variant === "dark" ? "bg-ivory/10 group-hover:bg-brass/20" : "bg-forest/8 group-hover:bg-forest/15"}`}>
+                  <Mail className="h-4 w-4" />
+                </div>
                 <span className="text-sm font-medium">{siteConfig.email.general}</span>
               </a>
-              <div className={`inline-flex flex-col items-center gap-1 ${variant === "dark" ? "text-ivory/70" : "text-stone"}`}>
-                <MapPin className="h-5 w-5 mb-1" />
+              <div className={`inline-flex flex-col items-center gap-1 p-4 rounded-xl ${variant === "dark" ? "text-ivory/70" : "text-stone"}`}>
+                <div className={`flex h-10 w-10 items-center justify-center rounded-full ${variant === "dark" ? "bg-ivory/10" : "bg-forest/8"}`}>
+                  <MapPin className="h-4 w-4" />
+                </div>
                 <span className="text-sm font-medium">Menlyn Maine, Pretoria</span>
               </div>
             </div>

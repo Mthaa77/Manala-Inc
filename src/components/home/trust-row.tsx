@@ -12,7 +12,7 @@ const trustItems = [
 
 export function TrustRow() {
   return (
-    <section className="relative border-y border-border/60 bg-ivory-warm/40 overflow-hidden">
+    <section className="relative border-y border-border/60 bg-ivory-warm/40 overflow-hidden grain-overlay">
       {/* Subtle top highlight */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brass/30 to-transparent" />
 

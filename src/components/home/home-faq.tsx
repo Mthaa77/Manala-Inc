@@ -11,7 +11,7 @@ export function HomeFaq() {
   const featured = generalFaqs.slice(0, 5);
 
   return (
-    <section className="py-20 md:py-28 bg-ivory">
+    <section className="py-16 md:py-24 bg-ivory">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Left: heading */}

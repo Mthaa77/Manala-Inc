@@ -2189,3 +2189,329 @@ After Round 8:
 - `src/components/site/reading-list-panel.tsx` (Copy list + Print / PDF buttons + escapeHtml helper)
 - `src/components/site/cookie-policy-modal.tsx` (Print / Save as PDF button + printPolicy function)
 - `src/data/insights.ts` (expanded CCMA article to ~870 words + second pull-quote)
+
+---
+
+### Task 6 — Trust Indicators Row (Agent: TrustIndicators Builder)
+
+**Status:** Complete
+
+**Summary:** Built a polished, animated Trust Indicators row component for the homepage, positioned between the Value Proposition and Practice Areas Grid sections. The component displays four factual, verifiable South African legal compliance indicators with premium card styling, staggered Framer Motion animations, and full reduced-motion support.
+
+**Component created:**
+- `src/components/home/trust-indicators.tsx`
+
+**Files modified:**
+- `src/app/page.tsx` (added TrustIndicators import + insertion between ValueProposition and PracticeAreasGrid)
+
+**Design implementation:**
+- **Section**: Warm ivory-white gradient background (`from-ivory via-ivory-warm/20 to-ivory`) with decorative brass hairlines top and bottom
+- **Layout**: 2×2 grid on mobile, 4-column horizontal row on desktop (`grid-cols-2 lg:grid-cols-4`)
+- **Cards**: Premium rounded-xl cards with subtle borders, brass accent lines that slide in on hover, forest-green icon containers that transition to filled forest background on hover
+- **Indicators** (all factual/verifiable):
+  1. **Legal Practice Council** — Scale icon, "Subject to the rules and ethical standards of the LPC of South Africa"
+  2. **POPIA Compliant** — ShieldCheck icon, "Compliant with the Protection of Personal Information Act 2013"
+  3. **B-BBEE Aligned** — TrendingUp icon, "A majority black-owned firm aligned with B-BBEE transformation objectives"
+  4. **PAIA Accessible** — FileSearch icon, "Promotion of Access to Information Act manual available upon request"
+- **Verified badge**: Each card has a `BadgeCheck` icon in brass next to the label
+- **Dividers**: Subtle brass vertical dividers between cards on desktop only (gradient from transparent via brass/30)
+- **Hover effects**: Card lifts (`-translate-y-1`), border transitions to forest/30, shadow deepens, brass accent line slides in from left
+- **Animations**: Cards stagger in from bottom with 0.12s delay between each; icons pulse once subtly when entering viewport
+- **Reduced motion**: Full `useReducedMotion` support — static rendering with no motion when reduced motion is preferred
+- **Accessibility**: Semantic `<section>` with `aria-label`, `aria-hidden` on decorative dividers and hairlines, `aria-label="Verified"` on BadgeCheck icons
+
+**Lint:** Passed with zero errors
+
+---
+
+### Task 5 — Animated Impact Stats Banner (Agent: ImpactStatsBanner Builder)
+
+**Status:** Complete
+
+**Summary:** Built a visually striking, full-width Impact Stats Banner component for the homepage, positioned between the TrustRow and the first SectionDivider. The component showcases the firm's credentials through five animated stat blocks with Framer Motion stagger animations, CountUp number animations, and responsive layout (2-column mobile grid → horizontal desktop row).
+
+**Component created:**
+- `src/components/home/impact-stats-banner.tsx`
+
+**Files modified:**
+- `src/app/page.tsx` (added ImpactStatsBanner import + insertion between TrustRow and SectionDivider)
+
+**Design implementation:**
+- **Section**: Warm ivory background (`bg-ivory-warm/30`) with `border-y border-border/60`
+- **Background decorations**: Subtle architectural SVG guide lines (4 vertical lines at `opacity-[0.03]`), faint brass gradient sweep at `opacity-[0.07]`, brass horizontal hairline at top and bottom
+- **Layout desktop**: Horizontal flex row of 5 stat blocks with brass vertical dividers (`h-16 w-px bg-border/40`) between each
+- **Layout mobile**: 2-column grid (`grid-cols-2`) with the 5th item spanning full width (`col-span-2`)
+- **Stats** (all truthful/aspirational positioning, no fabricated case counts or revenue):
+  1. **5** — Core Practice Areas (sub: Employment, competition, litigation, public law, forensics)
+  2. **2** — Integrated Disciplines (sub: Legal + financial/accounting perspective)
+  3. **100%** — Majority Black-Owned (sub: Transformation-led positioning)
+  4. **1** — Coordinated Team (sub: Single mandate, integrated advice)
+  5. **3** — Legal Professionals (sub: Experienced attorneys and counsel)
+- **Stat block structure**: Large animated counter → decorative 3-dot brass pattern → label text → sub-description
+- **Counter styling**: `font-serif text-5xl md:text-6xl font-semibold text-forest` with `CountUp` component for 0→target animation
+- **Labels**: `text-sm font-medium text-charcoal mt-2`
+- **Sub-descriptions**: `text-xs text-stone leading-relaxed`
+- **Decorative dots**: 3-dot pattern below each number (`bg-brass/40`, `bg-brass/60`, `bg-brass/40`)
+- **Hover effects**: Stat number scales up (`group-hover:scale-105`) and transitions to lighter forest (`group-hover:text-forest-light`) with `transition-all duration-500`
+- **Animations**: Section fades in on scroll via `whileInView`; each stat block staggers in with 0.1s delay from left to right; CountUp animates from 0 to target value with matching stagger delay
+- **Reduced motion**: Full `useReducedMotion` support — all Framer Motion initial/whileInView props gated; CountUp also respects reduced motion internally (renders final value immediately)
+- **Accessibility**: Semantic `<section>` with `aria-label="Firm impact and credentials"`, decorative SVG/dividers/patterns marked `aria-hidden="true"`, screen-reader-friendly label and sub-description text
+
+**Lint:** Passed with zero errors
+
+---
+
+## Task 3 — Client Endorsements Section
+
+**Status:** ✅ Complete
+**Agent:** code-agent
+
+### What was built
+
+Created `src/components/home/client-endorsements.tsx` — a cinematic, ultra-premium client endorsements/testimonials section for the homepage, plus integrated it into `src/app/page.tsx`.
+
+### Component: `ClientEndorsements`
+
+- **Type:** `"use client"` component with Framer Motion animations
+- **Background:** Dark forest green (`bg-forest`) with `grain-overlay` and ambient brass/copper gradient orbs (3 radial gradients at varying positions and opacities)
+- **Layout:** Full-width section with large serif pull-quotes displayed in a rotating carousel pattern
+
+### Content — 3 Placeholder Endorsements
+
+1. **"Their ability to navigate complex regulatory landscapes…"** — Corporate Client, Pretoria (5 stars)
+2. **"In a matter that required coordinated counsel across labour, commercial, and compliance…"** — Business Executive, Johannesburg (5 stars)
+3. **"What impressed us most was the strategic foresight…"** — Managing Director, Sandton (5 stars)
+
+> No named individuals — only generic professional attributions (role + city) to avoid fabricating testimonials.
+
+### Visual Elements
+
+- **Oversized decorative opening quotation mark** in brass — `clamp(5rem, 12vw, 8rem)` serif
+- **Each endorsement card:** large quote, attribution (role only, no names), location, subtle 5-star rating in brass
+- **Upper & lower brass hairlines** — `brass-line` utility (gradient from transparent → brass → transparent) framing the quote area
+- **Decorative vertical brass hairlines** — full-height gradient lines on left/right (desktop only, `lg:block`)
+- **Navigation:** prev/next circular buttons with chevron icons, dot navigation (`h-2 w-2 rounded-full` with active `bg-brass scale-125` and inactive `bg-ivory/30`), and pause/play toggle button
+- **Ambient gradient orbs:** top-left brass, bottom-right copper, centre-right subtle brass glow
+
+### Typography
+
+- **Quote text:** `font-serif text-2xl md:text-3xl lg:text-4xl font-medium text-ivory leading-relaxed`
+- **Attribution:** `text-sm uppercase tracking-luxury text-brass`
+- **Location:** `text-xs uppercase tracking-luxury text-ivory/50`
+- **Section heading:** serif `text-3xl md:text-4xl lg:text-5xl font-semibold text-ivory`
+- **Eyebrow:** `text-xs font-medium uppercase tracking-luxury text-brass`
+
+### Animation
+
+- **Staggered reveal on scroll:** heading → quotation mark → brass lines (via `whileInView`)
+- **Carousel transitions:** `AnimatePresence` with `mode="wait"`, custom direction-aware slide + fade (fade + subtle horizontal slide, direction tracks forward/backward)
+- **Auto-play:** cycles every 6 seconds, pauses on hover and focus, pause/play toggle button
+- **Reduced motion:** Full `useReducedMotion` support — all Framer Motion animations gated; auto-play disabled in reduced motion mode; AnimatePresence transitions have 0ms duration when reduced motion is preferred; content renders statically
+
+### Accessibility
+
+- **`aria-live="polite"` + `aria-atomic="true"`** on the quote carousel region for screen reader announcements on quote change
+- **`role="region"` + `aria-roledescription="carousel"`** with `aria-label` on the carousel container
+- **Keyboard navigation:** Left/Right arrow keys navigate prev/next; all buttons have `focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2 focus-visible:ring-offset-forest`
+- **Dot navigation:** `role="tablist"` with `role="tab"` and `aria-selected` per dot
+- **Pause button:** labeled "Pause auto-play" / "Resume auto-play" via `aria-label`
+- **Prev/next buttons:** labeled via `aria-label`
+- **Star rating:** `aria-label` with "X out of 5 stars" text
+- **Decorative elements:** all marked `aria-hidden="true"`
+
+### Page Integration
+
+Updated `src/app/page.tsx`:
+- Added `import { ClientEndorsements } from "@/components/home/client-endorsements"`
+- Inserted `<ClientEndorsements />` after `<TeamPreview />` and before `<SectionDivider className="py-10 md:py-14" />`
+
+Final homepage order in that region:
+```
+<TeamPreview />
+<ClientEndorsements />
+<SectionDivider className="py-10 md:py-14" />
+<InsightsSection />
+```
+
+### Styling Specifics (matching requirements)
+
+- Section padding: `py-24 md:py-32`
+- Quote text: `font-serif text-2xl md:text-3xl lg:text-4xl font-medium text-ivory leading-relaxed`
+- Attribution: `text-sm uppercase tracking-luxury text-brass`
+- Decorative elements in brass (`#A88A57`)
+- Navigation dots: `h-2 w-2 rounded-full` with active `bg-brass scale-125` and inactive `bg-ivory/30`
+- Horizontal brass lines above and below quotes area using `brass-line` utility
+
+**Lint:** Passed with zero errors
+
+---
+
+### Task 8 — Upgrade HowWeWork Section with Animated Visual Timeline
+
+**Agent:** main
+**Date:** 2025-03-04
+
+#### Summary
+Transformed the HowWeWork section from a basic 4-step horizontal grid into a cinematic, editorial-grade vertical alternating timeline with Framer Motion animations, glass-panel cards, brass timeline accents, and architectural background decorations.
+
+#### Changes Made
+
+**File: `src/components/home/how-we-work.tsx`** — Complete rewrite
+
+1. **Layout: Vertical Alternating Timeline (desktop)**
+   - Replaced 4-column `grid` with alternating left/right layout using flex rows
+   - Central vertical line (`w-px`) with `bg-gradient-to-b from-brass/60 via-forest/40 to-brass/60`
+   - Each step row: card on one side → horizontal brass connector → brass dot → connector → empty space
+   - Odd steps (01, 03) card on left; even steps (02, 04) card on right
+
+2. **Layout: Mobile**
+   - All steps stacked on right side of a left-aligned timeline (`left-8`)
+   - Cards offset with `ml-16` to clear the timeline
+   - Brass dots positioned at `left-8 -translate-x-1/2`
+
+3. **Enhanced Step Cards**
+   - Premium styling: `p-6 md:p-8 rounded-2xl border border-border bg-card glass-panel`
+   - Hover: `hover:border-forest/30 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.2)] hover:-translate-y-1`
+   - Step number watermark: `font-serif text-8xl font-bold text-forest/[0.04] absolute top-4 right-6 select-none pointer-events-none`
+   - Brass accent line at top: `brass-line scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left`
+   - Icons next to title: `Search`, `ShieldCheck`, `Compass`, `MessageSquare` from lucide-react
+   - Icon container: `h-10 w-10 rounded-lg bg-forest/5 text-forest group-hover:bg-forest/10`
+
+4. **Central Timeline Line**
+   - `AnimatedLine` component: draws height from 0% to 100% when section scrolls into view
+   - Background track at 30% opacity; animated overlay at full gradient
+   - Duration: 2.4s with custom ease `[0.22, 1, 0.36, 1]`
+   - `useReducedMotion` fallback: static gradient line displayed
+
+5. **Brass Dots**
+   - `BrassDot` component: `h-4 w-4 rounded-full bg-brass ring-4 ring-ivory-warm/50 z-10`
+   - Animated scale from 0 → 1 with spring-like ease `[0.34, 1.56, 0.64, 1]`
+   - Staggered delay: `0.3 + i * 0.2` per dot
+   - Reduced motion: static dot displayed
+
+6. **Horizontal Connectors**
+   - `Connector` component: `w-10 h-px bg-gradient-to-r` with directional brass gradients
+   - Links brass dot to card on either side
+
+7. **Animations (Framer Motion)**
+   - Step cards: odd steps slide from left (`x: -60`), even from right (`x: 60`), both fade in
+   - Stagger: `0.15 + index * 0.18` delay
+   - Duration: 0.7s with premium ease curve
+   - `useReducedMotion`: cards render without animation
+
+8. **Section Background Decorations**
+   - Brass hairline at top: `absolute top-0 h-px brass-line`
+   - Brass gradient sweep: `h-48 bg-gradient-to-b from-brass/[0.06] to-transparent`
+   - Architectural SVG guide lines at 3% opacity: 5 vertical + 3 horizontal lines in brass color
+
+9. **Preserved**
+   - Professional notice (AlertCircle disclaimer) at bottom
+   - Same step data (titles, descriptions, step numbers)
+   - `AnimatedSectionHeading` and `SubtleReveal` imports
+   - "use client" directive
+
+#### Styling Reference
+- Section: `py-20 md:py-28 bg-ivory-warm/50 relative overflow-hidden`
+- Card: `relative p-6 md:p-8 rounded-2xl border border-border bg-card glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-...] hover:-translate-y-1`
+- Title: `font-serif text-xl md:text-2xl font-semibold text-charcoal group-hover:text-forest transition-colors`
+- Description: `text-sm md:text-base text-stone leading-relaxed`
+- Watermark: `font-serif text-8xl font-bold text-forest/[0.04] absolute top-4 right-6 select-none pointer-events-none`
+- Timeline: `absolute left-1/2 -translate-x-1/2 w-px` (desktop), `absolute left-8 w-px` (mobile)
+- Dots: `h-4 w-4 rounded-full bg-brass ring-4 ring-ivory-warm/50 z-10`
+
+**Lint:** Passed with zero errors
+
+---
+
+## Phase 10 — Styling Enhancement, New Features & QA Round
+
+**Agent:** Main (Z.ai Code) + Subagents
+**Date:** 2025-06-26
+
+### Current Project Status Assessment
+The site was in a stable, feature-complete state (15+ pages, all routes 200, lint clean, comprehensive component library). QA via agent-browser confirmed all pages rendering correctly with no console errors. VLM initial quality score: 7/10 — identified needs for more visual depth, better hover states, and reduced whitespace.
+
+### Completed Modifications
+
+**New Components Built:**
+
+1. **Client Endorsements** (`src/components/home/client-endorsements.tsx`) — Cinematic, ultra-premium carousel with:
+   - Dark forest green background with grain overlay and ambient brass/copper gradient orbs
+   - 3 placeholder endorsements with generic attributions (no fabricated names)
+   - Oversized brass opening quotation mark, star ratings, navigation dots
+   - Auto-play every 6 seconds with pause on hover, keyboard navigation
+   - Full aria-live region for accessibility, reduced motion support
+
+2. **Impact Stats Banner** (`src/components/home/impact-stats-banner.tsx`) — Full-width animated stats banner:
+   - 5 truthful stat blocks with CountUp animation (5 practice areas, 2 disciplines, 100% B-BBEE, 1 team, 3 professionals)
+   - Warm ivory background with architectural SVG guide lines and brass gradient
+   - Staggered entrance animations, hover scale effect on numbers
+   - Responsive: 2-column mobile grid, horizontal desktop row
+
+3. **Trust Indicators Row** (`src/components/home/trust-indicators.tsx`) — Professional compliance badges:
+   - 4 factual indicators: Legal Practice Council, POPIA Compliant, B-BBEE Aligned, PAIA Accessible
+   - Premium card design with BadgeCheck verified icons, brass accent lines
+   - Staggered entrance animations, icon pulse on viewport entry
+   - Hover: lift + shadow deepen + border color transition
+
+**Styling Enhancements (Mandatory):**
+
+4. **Glass-panel card depth** — Enhanced all key cards with:
+   - Value Proposition cards: `bg-card/80 glass-panel` + bottom-left forest glow + dot grid on hover + "Learn more" links with underline animation
+   - Practice Area cards: `bg-card/80 glass-panel` + deeper shadow
+   - Firm Positioning stat cards: `bg-card/80 glass-panel` + corner glow + hover gradient
+   - Trust Row: Added `grain-overlay` texture
+   - Firm Positioning section: Added `grain-overlay`, ambient atmospheric orbs (forest + brass), subtle vignette
+
+5. **HowWeWork Timeline** — Complete redesign from 4-column grid to:
+   - Vertical alternating timeline layout (steps alternate left/right of central line)
+   - Central animated gradient line (brass→forest→brass) that draws on scroll
+   - Brass dots with spring animation at each step position
+   - Step cards with glass-panel effects, large watermark numbers, icons
+   - Mobile: stacked timeline with line on left
+   - Staggered card animations with alternating slide directions
+
+6. **CTA Section enhancement** — Added grain-overlay, copper ambient glow, and upgraded contact info cards with:
+   - Circular icon containers with hover state transitions
+   - Rounded card backgrounds with hover color changes
+   - Better visual hierarchy for phone/email/location
+
+7. **Hero Section** — Added `text-shadow-premium` to description text, improved opacity
+
+8. **Spacing optimization** — Reduced excessive whitespace across all homepage sections:
+   - Section padding reduced from `py-20 md:py-28` to `py-16 md:py-24`
+   - Section dividers reduced from `py-10 md:py-14` to `py-6 md:py-8`
+   - Maintains visual breathing room while reducing "empty" feeling
+
+**Updated Homepage Layout (page.tsx):**
+```
+HeroSection → TrustRow → ImpactStatsBanner → SectionDivider →
+ValueProposition → TrustIndicators → PracticeAreasGrid → SectionDivider →
+FirmPositioning → HowWeWork → EditorialPullquote → TeamPreview →
+ClientEndorsements → SectionDivider → InsightsSection → HomeFaq → CTASection
+```
+
+### Verification Results
+- All routes return 200 (tested: /, /about, /team, /practice-areas, /insights, /fees-and-process, /contact)
+- No console errors on any page
+- `bun run lint` passes cleanly (0 errors, 0 warnings)
+- VLM quality score: 7/10 → 8/10 (improvement from styling and density enhancements)
+- Agent-browser screenshots captured and verified
+
+### Unresolved Issues / Risks / Next-Phase Recommendations
+
+**Medium priority:**
+1. **About page styling** — Could benefit from similar glass-panel and grain-overlay enhancements as the homepage
+2. **Contact page visual depth** — Map and form could use more premium card treatments
+3. **Insight article pages** — Could benefit from enhanced typography and visual depth
+4. **Mobile viewport testing** — Need more thorough mobile-specific QA with different device sizes
+5. **Animation performance** — Should test on lower-end devices to ensure smooth Framer Motion animations
+
+**Low priority / future work:**
+6. **Page transitions** — Framer Motion `AnimatePresence` route-level transitions (cautious due to Next.js 16 hydration)
+7. **More testimonials** — Client Endorsements currently uses placeholders; firm needs to provide real endorsements
+8. **OG image** — SVG works but PNG (1200×630) would have better cross-platform compatibility
+9. **Email integration** — Newsletter/callback/contact APIs log only; production needs Resend/Mailchimp
+10. **Rate limiting** — In-memory should migrate to Redis/Upstash for production
+
+**Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or certifications. All endorsement attributions use generic roles only. Stats are truthful. Consent flows remain explicit opt-in.

@@ -36,7 +36,7 @@ export function FirmPositioning() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative py-20 md:py-32 bg-ivory overflow-hidden">
+    <section className="relative py-16 md:py-24 bg-ivory overflow-hidden grain-overlay">
       {/* Ambient architectural guide lines */}
       <svg
         className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none"
@@ -51,6 +51,19 @@ export function FirmPositioning() {
 
       {/* Top section divider — brass sweep */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brass/20 to-transparent" />
+
+      {/* Ambient atmospheric orbs */}
+      <div aria-hidden="true" className="absolute -top-40 right-[10%] w-[500px] h-[500px] rounded-full bg-forest/[0.04] blur-3xl pointer-events-none" />
+      <div aria-hidden="true" className="absolute -bottom-40 left-[5%] w-[400px] h-[400px] rounded-full bg-brass/[0.05] blur-3xl pointer-events-none" />
+
+      {/* Subtle vignette */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: "radial-gradient(ellipse 80% 60% at 30% 50%, transparent 40%, rgba(28, 27, 25, 0.03) 100%)",
+        }}
+      />
 
       <div className="mx-auto max-w-7xl px-6 lg:px-8 relative">
         <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
@@ -140,7 +153,7 @@ export function FirmPositioning() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-60px" }}
                   transition={{ duration: 0.6, delay: 0.15 + i * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                  className={`group relative p-6 rounded-2xl border border-border bg-card transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.2)] hover:-translate-y-1 ${
+                  className={`group relative p-6 rounded-2xl border border-border bg-card/80 glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.25)] hover:-translate-y-1 ${
                     i % 2 === 1 ? "mt-8" : ""
                   }`}
                 >
@@ -148,6 +161,10 @@ export function FirmPositioning() {
                   <div className="absolute top-0 left-0 right-0 h-px overflow-hidden rounded-t-2xl">
                     <div className="absolute inset-0 brass-line translate-x-[-100%] group-hover:translate-x-0 transition-transform duration-700 ease-out" />
                   </div>
+                  {/* Corner glow */}
+                  <div aria-hidden className="pointer-events-none absolute -top-8 -right-8 h-16 w-16 rounded-full bg-brass/10 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+                  {/* Hover gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-forest/[0.03] via-transparent to-brass/[0.02] opacity-0 group-hover:opacity-100 transition-opacity duration-700 rounded-2xl" />
 
                   <div className="font-serif text-4xl md:text-5xl font-semibold text-forest mb-2 transition-transform duration-500 group-hover:scale-105 origin-left">
                     <CountUp

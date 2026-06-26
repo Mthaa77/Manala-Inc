@@ -154,7 +154,7 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-8 text-base md:text-lg lg:text-xl text-stone leading-relaxed max-w-2xl text-pretty"
+              className="mt-8 text-base md:text-lg lg:text-xl text-stone/90 leading-relaxed max-w-2xl text-pretty text-shadow-premium"
             >
               Manala & Co Incorporated is a Pretoria-based multidisciplinary law
               firm providing integrated legal and financial support across
