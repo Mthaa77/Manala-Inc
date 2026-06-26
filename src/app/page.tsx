@@ -1,4 +1,4 @@
-import { HeroSection } from "@/components/home/hero-section";
+import { CinematicHero } from "@/components/home/cinematic-hero";
 import { TrustRow } from "@/components/home/trust-row";
 import { ImpactStatsBanner } from "@/components/home/impact-stats-banner";
 import { ValueProposition } from "@/components/home/value-proposition";
@@ -30,7 +30,7 @@ export default function HomePage() {
         require that every Question in the schema be visible on the page).
       */}
       <FAQJsonLd faqs={generalFaqs.slice(0, 5)} />
-      <HeroSection />
+      <CinematicHero />
       <TrustRow />
       <ImpactStatsBanner />
       <SectionDivider className="py-6 md:py-8" />

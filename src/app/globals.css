@@ -142,6 +142,12 @@
     font-weight: 600;
     letter-spacing: -0.02em;
   }
+  /* Allow .font-display / .font-ui / .font-mono-editorial to override the
+     base serif on headings. Using :where() keeps specificity at 0 so any
+     utility class wins. */
+  :where(h1, h2, h3, h4, h5) {
+    font-family: var(--font-serif);
+  }
   ::selection {
     background: var(--forest);
     color: var(--ivory);
@@ -215,6 +221,134 @@
     background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(168, 138, 87, 0.12), transparent 70%);
   }
 
+  /* ----------------------------------------------------------------------- */
+  /* Cinematic Hero utilities — premium editorial film-frame treatments       */
+  /* ----------------------------------------------------------------------- */
+
+  /* Cinematic letterbox — top + bottom black bars for film aspect ratio */
+  .cine-letterbox::before,
+  .cine-letterbox::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 56px;
+    background: linear-gradient(to bottom, rgba(28, 27, 25, 0.96), rgba(28, 27, 25, 0.78));
+    pointer-events: none;
+    z-index: 5;
+  }
+  .cine-letterbox::before { top: 0; }
+  .cine-letterbox::after { bottom: 0; }
+  @media (min-width: 768px) {
+    .cine-letterbox::before,
+    .cine-letterbox::after { height: 72px; }
+  }
+
+  /* Cinematic dark backdrop — deep charcoal/forest film emulsion */
+  .cine-backdrop {
+    background:
+      radial-gradient(ellipse 100% 70% at 50% 0%, rgba(61, 81, 66, 0.55), transparent 60%),
+      radial-gradient(ellipse 80% 50% at 80% 100%, rgba(168, 138, 87, 0.18), transparent 60%),
+      linear-gradient(180deg, #15140F 0%, #1C1B19 50%, #14130F 100%);
+  }
+
+  /* Architectural film grid — fine brass lines for editorial framing */
+  .cine-grid {
+    background-image:
+      linear-gradient(to right, rgba(168, 138, 87, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(168, 138, 87, 0.07) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  /* Hero mask gradient — fades the bottom of hero into the page bg */
+  .hero-mask-gradient {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
+  }
+
+  /* Brass text stroke — for outlined display type */
+  .text-stroke-brass {
+    -webkit-text-stroke: 1px rgba(168, 138, 87, 0.55);
+    color: transparent;
+  }
+  .text-stroke-ivory {
+    -webkit-text-stroke: 1px rgba(246, 242, 234, 0.35);
+    color: transparent;
+  }
+
+  /* Display gradient — brass → copper → brass, for premium accent words */
+  .text-gradient-brass {
+    background: linear-gradient(120deg, #C2A679 0%, #A88A57 35%, #B07556 65%, #C2A679 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  /* Ivory gradient for dark backgrounds */
+  .text-gradient-ivory {
+    background: linear-gradient(180deg, #F6F2EA 0%, #EFE9DD 50%, #C2A679 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  /* Cinematic depth-of-field blur for background layers */
+  .cine-blur-soft {
+    filter: blur(40px) saturate(0.9);
+  }
+  .cine-blur-medium {
+    filter: blur(24px) saturate(1.05);
+  }
+
+  /* Premium film-grain — heavier, more filmic than grain-overlay */
+  .cine-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+
+  /* Magnetic button shimmer — diagonal shine sweep on hover */
+  .shine-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  .shine-sweep::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(120deg, transparent 0%, rgba(246, 242, 234, 0.18) 50%, transparent 100%);
+    transform: skewX(-20deg);
+    transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .shine-sweep:hover::before {
+    left: 140%;
+  }
+
+  /* Vertical text — for film-frame side labels */
+  .text-vertical-rl {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+  /* Premium hover lift — for editorial cards */
+  .lift-on-hover {
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lift-on-hover:hover {
+    transform: translateY(-6px);
+  }
+
+  /* Article body blockquote treatment moved below */
+
   /* Editorial drop-cap on the first paragraph of an article body.
      Applied via the `.article-lead` class on the first <p> inside
      <article>. Uses a CSS float + large serif initial; respects
@@ -286,6 +420,22 @@
   .article-body blockquote cite::before {
     content: "— ";
   }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tailwind 4 custom utilities — premium font families.                        */
+/* Defined via @utility so Tailwind generates them reliably (avoids the        */
+/* @theme-inline auto-generation conflict that suppressed manual @layer defs). */
+/* -------------------------------------------------------------------------- */
+@utility font-display {
+  font-family: var(--font-cormorant), var(--font-serif);
+  font-feature-settings: "liga", "dlig", "ss01";
+}
+@utility font-ui {
+  font-family: var(--font-jakarta), var(--font-sans);
+}
+@utility font-mono-editorial {
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
 }
 
 /* -------------------------------------------------------------------------- */

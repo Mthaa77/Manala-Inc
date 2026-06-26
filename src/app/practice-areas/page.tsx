@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/site/page-hero";
 import { PracticeAreaCard } from "@/components/site/practice-area-card";
 import { PracticeAreaComparison } from "@/components/site/practice-area-comparison";
+import { PracticeTriageWizard } from "@/components/site/practice-triage-wizard";
 import { CTASection } from "@/components/site/cta-section";
 import { CtaButton } from "@/components/site/cta-button";
 import {
@@ -12,7 +13,7 @@ import {
 } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { practiceAreas } from "@/data/practiceAreas";
-import { Layers, Compass, Lock } from "lucide-react";
+import { Layers, Compass, Lock, Sparkles } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Practice Areas | Manala & Co Incorporated",
@@ -71,8 +72,9 @@ export default function PracticeAreasPage() {
           <CtaButton href="/contact" variant="primary" size="lg" withArrow>
             Discuss Your Matter
           </CtaButton>
-          <CtaButton href="#multidisciplinary" variant="ghost" size="lg">
-            Why Integration Matters
+          <CtaButton href="#triage" variant="ghost" size="lg">
+            <Sparkles className="mr-2 h-4 w-4" aria-hidden="true" />
+            Not Sure? Try Our Triage Tool
           </CtaButton>
         </div>
       </PageHero>
@@ -108,6 +110,10 @@ export default function PracticeAreasPage() {
           </div>
         </div>
       </section>
+
+      {/* Interactive triage wizard — self-help tool that recommends
+          the best-fit practice area based on the user's situation */}
+      <PracticeTriageWizard />
 
       {/* Interactive comparison tool */}
       <PracticeAreaComparison />

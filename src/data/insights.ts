@@ -33,6 +33,12 @@ export interface Insight {
    * a named individual.
    */
   pullQuotes?: InsightPullQuote[];
+  /**
+   * Optional 3-5 bullet points summarising the article's key takeaways.
+   * Rendered as a styled callout near the top of the article body so
+   * scanners can orient before reading the full piece.
+   */
+  keyTakeaways?: string[];
   practiceArea?: string;
   published: boolean;
 }
@@ -49,6 +55,13 @@ export const insights: Insight[] = [
     author: "Manala & Co Incorporated",
     practiceArea: "employment-law",
     published: true,
+    keyTakeaways: [
+      "The CCMA is the default forum for most unfair dismissal and unfair labour practice disputes — referral is free and parties may represent themselves.",
+      "Strict deadlines apply: 30 days from dismissal for unfair dismissal, 90 days for unfair labour practices. Late referrals require condonation, which is not granted lightly.",
+      "Most disputes resolve at conciliation — preparation for this informal stage is often more valuable than preparation for arbitration.",
+      "Legal representation at arbitration is at the commissioner's discretion under section 138(3) of the LRA; parties should not assume it will be permitted.",
+      "Arbitration awards are final and binding with no merits-based appeal — the only avenue is a narrow review to the Labour Court under section 145.",
+    ],
     content: [
       "The Commission for Conciliation, Mediation and Arbitration (CCMA) is South Africa's primary statutory dispute resolution body for individual labour disputes. Established under the Labour Relations Act 66 of 1995 (the LRA), the CCMA is the first forum a party will engage for most unfair dismissal and unfair labour practice disputes. It is designed to be accessible, informal and expedient — parties may represent themselves, proceedings are conducted in plain language, and there is no fee to refer a dispute.",
       "The CCMA's jurisdiction covers disputes arising under the LRA — including unfair dismissal (section 185), unfair labour practices (section 186), and certain organisational rights disputes. Disputes that fall outside the LRA, or that involve collective bargaining councils with their own dispute resolution machinery, are generally directed elsewhere. Matters involving alleged automatically unfair dismissals (section 187) or large-scale retrenchment consultations (section 189) may be referred to the Labour Court rather than the CCMA, depending on the remedy sought.",
@@ -90,6 +103,12 @@ export const insights: Insight[] = [
     author: "Manala & Co Incorporated",
     practiceArea: "competition-law",
     published: true,
+    keyTakeaways: [
+      "The Competition Act 89 of 1998 prohibits restrictive practices (cartels, price-fixing, market allocation) and abuse of dominance by firms with market power.",
+      "Mergers above defined financial thresholds must be notified to the Competition Commission before implementation — failure to notify can render a transaction void.",
+      "Practical compliance rests on three pillars: a tailored compliance policy, regular team training, and pre-transaction screening.",
+      "The Commission's corporate leniency policy can offer immunity or reduced penalties to firms that self-report cartel conduct early.",
+    ],
     content: [
       "The Competition Act 89 of 1998 is the primary statute governing competition in South Africa. It prohibits anti-competitive conduct, regulates mergers above certain thresholds, and establishes the Competition Commission, Competition Tribunal and Competition Appeal Court.",
       "The Act's core prohibitions fall into two categories: restrictive practices (horizontal and vertical) and abuse of dominance. Restrictive horizontal practices include agreements between competitors to fix prices, divide markets, or collude on tendering. Abuse of dominance occurs where a firm with market power engages in exclusionary or exploitative conduct.",
@@ -118,6 +137,13 @@ export const insights: Insight[] = [
     author: "Manala & Co Incorporated",
     practiceArea: "civil-litigation-adr",
     published: true,
+    keyTakeaways: [
+      "Most commercial disputes are resolved — or shaped — during the pre-litigation phase, not at trial.",
+      "The formal demand letter and the recipient's response often determine whether a matter proceeds to court or settles.",
+      "Mediation and arbitration are credible alternatives to court: mediation facilitates settlement; arbitration produces a binding award privately.",
+      "Motion proceedings (affidavits) suit common-cause facts; action proceedings (pleadings and oral evidence) suit contested facts.",
+      "Early evidence preservation and strategic procedural choices are difficult to reverse once litigation is instituted.",
+    ],
     content: [
       "Civil litigation is often associated with courtroom drama, but the reality is that most commercial disputes are resolved — or at least shaped — long before a trial date is set. The pre-litigation phase is where strategy, evidence preservation and commercial judgement matter most.",
       "The process typically begins with a formal demand or letter of claim, setting out the legal and factual basis of the claim and the relief sought. The recipient's response — whether admission, denial, or counter-proposal — often determines whether the matter proceeds to court or resolves through negotiation.",
@@ -151,6 +177,12 @@ export const insights: Insight[] = [
     date: "2025-03-20",
     author: "Manala & Co Incorporated",
     published: true,
+    keyTakeaways: [
+      "Legal problems rarely arrive in isolation — workplace, procurement and forensic matters routinely span both legal and financial dimensions.",
+      "A multidisciplinary team assesses legal merits, financial dimensions and commercial implications together, rather than fragmenting advice across separate advisers.",
+      "Integration is most valuable in forensic investigations, restructuring, and complex commercial disputes where financial evidence and legal liability intersect.",
+      "Coherent advice reduces duplication, delay and contradiction — and produces recommendations clients can act on directly.",
+    ],
     content: [
       "Legal problems rarely arrive in isolation. A workplace dispute may carry accounting implications. A procurement challenge may turn on financial thresholds. A forensic investigation may require both legal analysis and structured financial review.",
       "Manala & Co Incorporated is structured as a multidisciplinary practice, combining legal counsel with financial and accounting perspective. This integration is not a marketing convenience — it reflects the reality that the matters clients face frequently span both disciplines.",

@@ -14,6 +14,8 @@ import { ArticleToc } from "@/components/site/article-toc";
 import { AuthorCard } from "@/components/site/author-card";
 import { GlossaryText } from "@/components/site/glossary-text";
 import { ArticlePullquote } from "@/components/site/article-pullquote";
+import { ArticleKeyTakeaways } from "@/components/site/article-key-takeaways";
+import { ArticleFeedback } from "@/components/site/article-feedback";
 import { insights, getInsight } from "@/data/insights";
 import { estimateReadingTime } from "@/lib/reading-time";
 
@@ -253,7 +255,8 @@ export default async function InsightArticlePage({ params }: PageProps) {
             <article className="lg:col-span-8 article-body">
               {/* Visual lead-in */}
               <SubtleReveal>
-                <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-12">
+                <figure className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-12">
+                  {/* Editorial pattern overlay — adds depth without literal imagery */}
                   <svg
                     className="absolute inset-0 w-full h-full opacity-20"
                     viewBox="0 0 800 350"
@@ -273,6 +276,13 @@ export default async function InsightArticlePage({ params }: PageProps) {
                       strokeWidth="0.6"
                       fill="none"
                     />
+                    <path
+                      d="M0 240 Q180 140 380 180 T800 110"
+                      stroke="#F6F2EA"
+                      strokeWidth="0.4"
+                      fill="none"
+                      opacity="0.5"
+                    />
                     {[...Array(9)].map((_, i) => (
                       <line
                         key={i}
@@ -286,14 +296,39 @@ export default async function InsightArticlePage({ params }: PageProps) {
                       />
                     ))}
                   </svg>
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/50 to-transparent" />
-                  <div className="absolute bottom-6 left-6">
-                    <span className="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-medium bg-ivory/90 text-forest backdrop-blur-sm">
-                      {insight.category}
+                  {/* Vignette + brass corner accents */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/55 via-charcoal/10 to-transparent" />
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-5 left-5 h-1 w-12 brass-line"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-5 right-5 h-12 w-1 bg-gradient-to-b from-brass via-brass/70 to-transparent"
+                  />
+                  {/* Bottom caption bar — adds editorial context */}
+                  <figcaption className="absolute bottom-0 left-0 right-0 flex flex-wrap items-center justify-between gap-3 p-5 md:p-6 bg-gradient-to-t from-charcoal/70 to-transparent">
+                    <div className="flex items-center gap-3">
+                      <span className="inline-flex items-center px-3 py-1.5 rounded-full text-[11px] font-medium bg-ivory/95 text-forest backdrop-blur-sm">
+                        {insight.category}
+                      </span>
+                      <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] uppercase tracking-luxury text-ivory/80">
+                        <span className="h-1 w-1 rounded-full bg-brass" aria-hidden="true" />
+                        {readingEstimate.words} words · {readingTimeLabel}
+                      </span>
+                    </div>
+                    <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] uppercase tracking-luxury text-ivory/60">
+                      <span className="h-px w-6 bg-brass/40" aria-hidden="true" />
+                      Editorial · {insight.category}
                     </span>
-                  </div>
-                </div>
+                  </figcaption>
+                </figure>
               </SubtleReveal>
+
+              {/* Key Takeaways — styled callout for scanners */}
+              {insight.keyTakeaways && insight.keyTakeaways.length > 0 && (
+                <ArticleKeyTakeaways takeaways={insight.keyTakeaways} />
+              )}
 
               {/* Paragraphs (with optional inline editorial pull-quotes) */}
               <div className="space-y-6">
@@ -409,6 +444,9 @@ export default async function InsightArticlePage({ params }: PageProps) {
                   </div>
                 </div>
               </SubtleReveal>
+
+              {/* Reader feedback widget */}
+              <ArticleFeedback slug={insight.slug} />
             </article>
 
             {/* TOC sidebar — hidden below lg breakpoint.

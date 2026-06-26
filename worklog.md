@@ -2515,3 +2515,115 @@ ClientEndorsements → SectionDivider → InsightsSection → HomeFaq → CTASec
 10. **Rate limiting** — In-memory should migrate to Redis/Upstash for production
 
 **Integrity maintained:** No fabricated credentials, client names, logos, testimonials, case results, or certifications. All endorsement attributions use generic roles only. Stats are truthful. Consent flows remain explicit opt-in.
+
+---
+
+## Phase 11 — Cinematic Hero, Premium Typography & Interactive Section Upgrades
+
+**Agent:** Main (Z.ai Code)
+**Task ID:** 1
+**Date:** 2025-06-26
+
+### Project Status Assessment
+Site was stable from Phase 10 (all routes 200, lint clean, VLM 7-8/10). User requested: (1) remove 3D hero, (2) build a new visually stunning Cinematic hero, (3) upgrade sections to advanced interactive components, (4) premium typography/fonts.
+
+### Completed Modifications
+
+**1. Premium Font System Added (layout.tsx + globals.css)**
+- Added three new Google Fonts via `next/font`:
+  - **Cormorant Garamond** (`--font-cormorant`) — premium display serif for cinematic hero typography, weights 300-700 + italic
+  - **Plus Jakarta Sans** (`--font-jakarta`) — modern geometric UI sans for eyebrows/labels, weights 300-800
+  - **IBM Plex Mono** (`--font-plex-mono`) — editorial monospace for film-frame captions, weights 300-500
+- All 5 font variables now applied to `<body>` className chain.
+- Added cinematic utility classes in `globals.css`:
+  - `.cine-backdrop` — deep charcoal/forest film emulsion gradient
+  - `.cine-grid` — fine brass architectural grid lines
+  - `.cine-grain::after` — heavier filmic grain (opacity 0.08, overlay blend)
+  - `.cine-letterbox` — top/bottom black bars (responsive 56-72px)
+  - `.hero-mask-gradient` — fades hero bottom into page
+  - `.text-stroke-brass` / `.text-stroke-ivory` — outlined display type
+  - `.text-gradient-brass` — brass→copper→brass gradient text clip
+  - `.text-gradient-ivory` — ivory gradient for dark backgrounds
+  - `.cine-blur-soft` / `.cine-blur-medium` — depth-of-field blur layers
+  - `.shine-sweep` — diagonal shine sweep on hover (premium CTA effect)
+  - `.text-vertical-rl` — vertical text for film-frame side labels
+  - `.lift-on-hover` — premium editorial card lift
+
+**2. CRITICAL BUG FIX — Font utility generation in Tailwind 4**
+- **Root cause discovered:** `@theme inline { --font-display: var(--font-cormorant) }` caused Tailwind 4 to auto-generate a `.font-display` utility that set `font-family: var(--font-display)` — but `@theme inline` does NOT emit `--font-display` as a real CSS variable (it inlines the value). This made the utility resolve to empty.
+- Additionally, `var(--font-serif)` and `var(--font-sans)` resolve to empty strings on computed elements (they're inlined, not real vars), so any `font-family` declaration referencing them becomes INVALID, causing the browser to inherit the parent font (Inter).
+- **Fix applied:**
+  - Removed `--font-display`, `--font-ui`, `--font-mono-editorial` from `@theme inline` to prevent conflicting auto-generation.
+  - Added `@utility font-display`, `@utility font-ui`, `@utility font-mono-editorial` directives referencing `var(--font-cormorant)`, `var(--font-jakarta)`, `var(--font-plex-mono)` directly (with hardcoded fallbacks, NOT var(--font-serif) which resolves to empty).
+  - For the cinematic hero, used inline `style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}` on key typography elements as a bulletproof approach.
+- **Verified:** `getComputedStyle(h1).fontFamily` now returns `"Cormorant Garamond", "Cormorant Garamond Fallback", Georgia, ...`
+
+**3. New Cinematic Hero (src/components/home/cinematic-hero.tsx)**
+- **Replaced** the 3D `HeroSection` (which used `HeroScene` / React Three Fiber) with a fully 2D cinematic composition.
+- **Removed** `<HeroSection />` from `page.tsx`, replaced with `<CinematicHero />`. The 3D `hero-scene.tsx` and `cinematic-scene.tsx` files remain in `src/components/three/` but are no longer imported on the homepage.
+- **Design features:**
+  - Full-viewport (`min-h-[100svh]`) dark cinematic backdrop with `cine-backdrop` + `cine-grain`
+  - Layered Ken-Burns ambient orbs (forest, brass, copper) with parallax scroll via `useScroll` + `useSpring`
+  - Animated brass geometry: slow-rotating dashed ellipse ring, diagonal accent line, central cross-hair
+  - Corner brass brackets (TL/TR/BL/BR) with entrance animation
+  - Vertical film-frame side captions (mono font): "Reel 01 · Pretoria", "Est. 2024", "25°46′S · 28°16′E", "Multidisciplinary Practice"
+  - Multi-line headline in Cormorant Garamond with brass-gradient accent word ("business"), animated SVG underline
+  - Eyebrow with live status dot (brass ping animation)
+  - Two CTAs: primary `CtaButton` with `shine-sweep`, secondary outline button with arrow icon
+  - Practice-area ticker — film-strip marquee (5 disciplines, 32s linear loop, edge fades)
+  - Footer meta strip: location, ownership, phone (Jakarta Sans UI font)
+  - Scroll cue at bottom center with animated brass drop
+  - Mouse parallax (max ±12px shift, fine-pointer only, reduced-motion safe)
+  - Full `useReducedMotion` fallbacks: all animations disabled, static layout preserved
+
+**4. TrustRow Upgrade — Dual-Direction Cinematic Marquee (src/components/home/trust-row.tsx)**
+- **Replaced** the static 4-column grid with a dual-row marquee:
+  - Top row scrolls left (48s), bottom row scrolls right (56s)
+  - 6 items per row (expanded from 4): location, multidisciplinary, integrated perspective, confidential, black-owned, POPIA + 5 practice areas + coordinates
+  - Hover-pauses the entire strip
+  - 3D depth: brass icon rings with hover scale, mono-font meta labels, brass connector dividers
+  - Rotating brass diamond divider between rows (12s linear rotation)
+  - Edge fades (left/right) for cinematic letterbox feel
+  - Vertical "Credentials" label on left edge (lg+ only)
+  - Dark charcoal background with `cine-grain` to match the cinematic hero
+
+**5. ValueProposition Upgrade — Magnetic 3D Tilt Cards with Spotlight Cursor (src/components/home/value-proposition.tsx)**
+- **Added** mouse-tracking 3D perspective tilt (±4deg rotateX/rotateY) on each card
+- **Added** radial spotlight that follows the cursor (280px brass glow)
+- **Added** mono-font tags ("01 · Breadth", "02 · Depth", "03 · Alignment")
+- **Added** `translateZ(40px)` on inner content for parallax depth
+- **Upgraded** title font to Cormorant Garamond, watermark numbers to Cormorant Garamond 6xl
+- Preserved all existing hover effects (gradient overlay, top brass line, corner glows, dot grid, learn-more underline, icon scale)
+
+### Verification Results
+- **All 19 routes return 200** (12 main + 7 dynamic, including team profile, 5 practice areas, 1 insight article)
+- **`bun run lint` passes cleanly** (0 errors, 0 warnings)
+- **No console errors** (verified via `agent-browser eval`)
+- **Cormorant Garamond font loading verified** via `getComputedStyle(h1).fontFamily`
+- **VLM visual quality assessment:**
+  - Cinematic Hero: **8/10** (up from 7/10) — "cinematic, ultra-premium", "serif headline elegant", "dark moody palette evokes trust/authority", "feels like a top-tier law firm"
+  - TrustRow + ValueProposition: **7-8/10** — "sophisticated design elements", "premium aesthetic" (note: marquee animation and magnetic hover not visible in static screenshots, but functional)
+
+### Files Modified
+- `src/app/layout.tsx` — added Cormorant_Garamond, Plus_Jakarta_Sans, IBM_Plex_Mono font imports + variables
+- `src/app/globals.css` — added 15+ cinematic utility classes, fixed font utility generation
+- `src/app/page.tsx` — swapped `HeroSection` → `CinematicHero`
+- `src/components/home/cinematic-hero.tsx` — **NEW** (514 lines)
+- `src/components/home/trust-row.tsx` — complete rewrite (dual-direction marquee)
+- `src/components/home/value-proposition.tsx` — complete rewrite (magnetic 3D tilt + spotlight)
+
+### Unresolved Issues / Risks / Next-Phase Recommendations
+
+**Medium priority:**
+1. **PracticeAreasGrid upgrade** — Could add staggered reveal + image mask transitions to match the new cinematic aesthetic
+2. **FirmPositioning upgrade** — Could add scroll-triggered counter cards with parallax depth
+3. **Apply premium fonts site-wide** — Cormorant Garamond currently only on hero + value-prop titles; could extend to section headings, practice area pages, insights articles
+4. **Remove unused 3D components** — `src/components/three/hero-scene.tsx` and `cinematic-scene.tsx` are no longer imported; could delete or repurpose
+5. **Hero cookie banner overlap** — Cookie consent banner can overlap hero content on first visit; consider delayed fade-in or repositioning
+
+**Low priority:**
+6. **Mobile cinematic hero QA** — Need thorough mobile viewport testing of the new hero (clamp() font sizes should adapt, but mouse parallax disabled on touch)
+7. **Performance audit** — Cinematic hero has many simultaneous Framer Motion animations; verify 60fps on mid-range devices
+8. **Accessibility audit** — Verify screen reader experience for the marquee (currently `aria-label` on section, but marquee items may need `aria-hidden` or live region handling)
+
+**Integrity maintained:** No fabricated credentials, client names, or case results. All trust-row items are factual firm attributes. Fonts are open-source (Google Fonts). No external image dependencies added.

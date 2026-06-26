@@ -393,8 +393,13 @@ export default function AboutPage() {
       </section>
 
       {/* Integrated Legal & Financial Service Model */}
-      <section className="py-20 md:py-28 bg-ivory">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section className="relative py-20 md:py-28 bg-ivory overflow-hidden">
+        {/* Subtle brass gradient sweep at top */}
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-brass/[0.04] to-transparent pointer-events-none"
+        />
+        <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-5">
               <SubtleReveal>
@@ -433,16 +438,21 @@ export default function AboutPage() {
                 },
               ].map((item, i) => (
                 <SubtleReveal key={item.title} delay={0.16 + i * 0.08}>
-                  <div className="flex gap-5 p-6 md:p-7 rounded-2xl border border-border bg-card">
+                  <div className="group relative overflow-hidden flex gap-5 p-6 md:p-7 rounded-2xl border border-border bg-card/80 glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.15)] hover:-translate-y-0.5">
+                    {/* Brass left accent on hover */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute top-0 bottom-0 left-0 w-px bg-gradient-to-b from-transparent via-brass to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                    />
                     <div className="flex-shrink-0 mt-1">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-forest/8 border border-forest/20">
-                        <span className="font-serif text-sm font-semibold text-forest">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-forest/8 border border-forest/20 transition-all duration-500 group-hover:bg-forest group-hover:border-forest group-hover:scale-110">
+                        <span className="font-serif text-sm font-semibold text-forest transition-colors duration-500 group-hover:text-ivory">
                           {String(i + 1).padStart(2, "0")}
                         </span>
                       </div>
                     </div>
                     <div>
-                      <h3 className="font-serif text-lg md:text-xl font-semibold text-charcoal mb-2 leading-tight">
+                      <h3 className="font-serif text-lg md:text-xl font-semibold text-charcoal mb-2 leading-tight group-hover:text-forest transition-colors duration-500">
                         {item.title}
                       </h3>
                       <p className="text-sm md:text-base text-stone leading-relaxed">
@@ -468,8 +478,29 @@ export default function AboutPage() {
       />
 
       {/* Our Values */}
-      <section className="py-20 md:py-28 bg-ivory-warm/50">
-        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+      <section className="relative py-20 md:py-28 bg-ivory-warm/50 overflow-hidden grain-overlay">
+        {/* Atmospheric orbs */}
+        <div
+          aria-hidden="true"
+          className="absolute -top-24 -left-24 h-72 w-72 rounded-full bg-forest/[0.04] blur-3xl pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-brass/[0.05] blur-3xl pointer-events-none"
+        />
+        {/* Architectural vertical lines */}
+        <svg
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full opacity-[0.025] pointer-events-none"
+          preserveAspectRatio="none"
+          viewBox="0 0 1200 600"
+          fill="none"
+        >
+          {[200, 450, 700, 950].map((x) => (
+            <line key={x} x1={x} y1="0" x2={x} y2="600" stroke="#2A3A2E" strokeWidth="1" />
+          ))}
+        </svg>
+        <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
           <AnimatedSectionHeading
             eyebrow="Our Values"
             title="The standards that shape how we work."
@@ -480,14 +511,31 @@ export default function AboutPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {values.map((value, i) => (
               <SubtleReveal key={value.title} delay={i * 0.08}>
-                <div className="group h-full p-7 md:p-8 rounded-2xl border border-border bg-card hover:border-forest/30 hover:shadow-sm transition-all duration-500">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-forest/8 border border-forest/15 text-forest mb-5 group-hover:bg-forest group-hover:text-ivory transition-colors duration-500">
+                <div className="group relative h-full overflow-hidden p-7 md:p-8 rounded-2xl border border-border bg-card/80 glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.18)] hover:-translate-y-1">
+                  {/* Brass top accent — slides in on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute top-0 left-0 right-0 h-px brass-line opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  />
+                  {/* Corner glow — appears on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -top-12 -right-12 h-32 w-32 rounded-full bg-brass/5 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+                  />
+                  {/* Watermark number */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-5 right-6 font-serif text-7xl font-bold text-forest/[0.05] select-none pointer-events-none"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-forest/8 border border-forest/15 text-forest mb-5 group-hover:bg-forest group-hover:text-ivory group-hover:scale-105 transition-all duration-500">
                     <value.icon className="h-5 w-5" strokeWidth={1.5} />
                   </div>
-                  <h3 className="font-serif text-xl font-semibold text-charcoal mb-3 leading-tight">
+                  <h3 className="relative font-serif text-xl font-semibold text-charcoal mb-3 leading-tight group-hover:text-forest transition-colors duration-500">
                     {value.title}
                   </h3>
-                  <p className="text-sm text-stone leading-relaxed">
+                  <p className="relative text-sm text-stone leading-relaxed">
                     {value.description}
                   </p>
                 </div>
