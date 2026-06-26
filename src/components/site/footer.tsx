@@ -123,6 +123,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/sectors" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
+                  <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
+                  Sectors
+                </Link>
+              </li>
+              <li>
+                <Link href="/glossary" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
+                  <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
+                  Legal Glossary
+                </Link>
+              </li>
+              <li>
                 <Link href="/fees-and-process" className="group inline-flex items-center gap-2 text-sm text-ivory/70 hover:text-brass transition-colors">
                   <span aria-hidden="true" className="h-px w-0 bg-brass transition-all duration-300 group-hover:w-3" />
                   Fees & Process

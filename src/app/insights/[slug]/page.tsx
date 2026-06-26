@@ -101,7 +101,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
       />
 
       {/* Article hero */}
-      <section className="relative overflow-hidden bg-ivory pt-32 pb-16 md:pt-40 md:pb-20 grain-overlay">
+      <section className="article-hero-grain relative overflow-hidden bg-ivory pt-32 pb-16 md:pt-40 md:pb-20 grain-overlay">
         <div className="absolute inset-0 bg-radial-spotlight pointer-events-none" />
         <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full opacity-[0.04] blur-3xl bg-forest pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-[0.05] blur-3xl bg-brass pointer-events-none" />
@@ -250,7 +250,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
       <section className="py-16 md:py-24 bg-ivory">
         <div className="mx-auto max-w-6xl px-6 lg:px-8">
           <div className="lg:grid lg:grid-cols-12 lg:gap-12">
-            <article className="lg:col-span-8">
+            <article className="lg:col-span-8 article-body">
               {/* Visual lead-in */}
               <SubtleReveal>
                 <div className="relative aspect-[16/7] overflow-hidden rounded-2xl bg-gradient-to-br from-forest via-forest-light to-charcoal mb-12">
@@ -312,14 +312,15 @@ export default async function InsightArticlePage({ params }: PageProps) {
                       (q) => q.afterParagraph === i,
                     ) ?? [];
 
-                  // First paragraph as lead
+                  // First paragraph as lead — gets the editorial drop-cap
+                  // via the `.article-lead` class (defined in globals.css).
                   const ParagraphComponent = (
                     <SubtleReveal key={i} delay={i * 0.04}>
                       <p
                         id={`paragraph-${i}`}
                         className={
                           i === 0
-                            ? "text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty scroll-mt-28"
+                            ? "article-lead text-lg md:text-xl text-charcoal leading-relaxed font-medium text-pretty scroll-mt-28"
                             : "text-base md:text-lg text-stone leading-relaxed text-pretty scroll-mt-28"
                         }
                       >
@@ -370,7 +371,10 @@ export default async function InsightArticlePage({ params }: PageProps) {
                 </div>
               </SubtleReveal>
 
-              {/* Author / share row */}
+              {/* Author / share row — the share/bookmark/CTA buttons are
+                  hidden on print via the [data-article-share] selector in
+                  globals.css; the byline ("Written by") is kept on print
+                  as attribution. */}
               <SubtleReveal delay={0.16} className="mt-10">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-8 border-t border-border">
                   <div>
@@ -381,7 +385,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
                       {insight.author}
                     </p>
                   </div>
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-6" data-article-share>
                     <ShareButtons title={insight.title} slug={insight.slug} />
                     <div className="flex flex-wrap gap-3">
                       <BookmarkButton
@@ -426,7 +430,7 @@ export default async function InsightArticlePage({ params }: PageProps) {
 
       {/* Related insights */}
       {related.length > 0 && (
-        <section className="py-20 md:py-28 bg-ivory-warm/50">
+        <section data-article-related className="py-20 md:py-28 bg-ivory-warm/50">
           <div className="mx-auto max-w-7xl px-6 lg:px-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 md:mb-16">
               <div>

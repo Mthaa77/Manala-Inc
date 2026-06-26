@@ -4,11 +4,12 @@ import { siteConfig } from "@/data/siteConfig";
 import { practiceAreas } from "@/data/practiceAreas";
 import { teamMembers } from "@/data/team";
 import { insights } from "@/data/insights";
+import { sectors } from "@/data/sectors";
 
 /**
  * Sitemap for Manala & Co Incorporated.
  * Lists all indexable routes — static pages, practice area pages, team
- * member profiles and published insight articles.
+ * member profiles, sector detail pages and published insight articles.
  *
  * The `/api/` namespace is excluded here; see robots.ts for full disallow.
  */
@@ -46,6 +47,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/glossary`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
     },
     {
       url: `${baseUrl}/insights`,
@@ -92,6 +99,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
+  const sectorRoutes: MetadataRoute.Sitemap = sectors.map((sector) => ({
+    url: `${baseUrl}/sectors/${sector.slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
   const teamRoutes: MetadataRoute.Sitemap = teamMembers.map((member) => ({
     url: `${baseUrl}/team/${member.slug}`,
     lastModified: now,
@@ -111,6 +125,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...staticRoutes,
     ...practiceAreaRoutes,
+    ...sectorRoutes,
     ...teamRoutes,
     ...insightRoutes,
   ];

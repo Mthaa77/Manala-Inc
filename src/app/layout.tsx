@@ -12,6 +12,7 @@ import { CallBackModal } from "@/components/site/callback-modal";
 import { MobileFab } from "@/components/site/mobile-fab";
 import { CommandPalette } from "@/components/site/command-palette";
 import { CookiePolicyModal } from "@/components/site/cookie-policy-modal";
+import { PremiumCursor } from "@/components/site/premium-cursor";
 import { cn } from "@/lib/utils";
 
 const playfair = Playfair_Display({
@@ -117,6 +118,7 @@ export default function RootLayout({
         <CookieConsentBanner />
         <CommandPalette />
         <CookiePolicyModal />
+        <PremiumCursor />
         <Toaster />
         <SonnerToaster position="bottom-right" />
       </body>

@@ -214,6 +214,105 @@
   .bg-radial-spotlight {
     background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(168, 138, 87, 0.12), transparent 70%);
   }
+
+  /* Editorial drop-cap on the first paragraph of an article body.
+     Applied via the `.article-lead` class on the first <p> inside
+     <article>. Uses a CSS float + large serif initial; respects
+     the article's text-pretty wrapping. The drop-cap is hidden on
+     small screens (below sm) to avoid breaking the mobile reading
+     rhythm where the column is too narrow for a float. */
+  .article-lead::first-letter {
+    float: left;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 3.5rem;
+    line-height: 0.85;
+    padding: 0.3rem 0.6rem 0 0;
+    margin-top: 0.25rem;
+    color: var(--forest);
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-light) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  @media (max-width: 640px) {
+    .article-lead::first-letter {
+      float: none;
+      font-size: inherit;
+      font-weight: inherit;
+      line-height: inherit;
+      padding: 0;
+      margin: 0;
+      color: inherit;
+      background: none;
+      -webkit-text-fill-color: initial;
+    }
+  }
+
+  /* Refined blockquote treatment for article body blockquotes. */
+  .article-body blockquote {
+    position: relative;
+    margin: 2rem 0;
+    padding: 1.25rem 0 1.25rem 1.75rem;
+    border-left: 2px solid var(--brass);
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    line-height: 1.6;
+    font-style: italic;
+    color: var(--charcoal);
+    background: rgba(168, 138, 87, 0.03);
+    border-radius: 0 0.5rem 0.5rem 0;
+  }
+  .article-body blockquote::before {
+    content: "“";
+    position: absolute;
+    top: -0.25rem;
+    left: 0.5rem;
+    font-size: 2.5rem;
+    line-height: 1;
+    color: var(--brass);
+    opacity: 0.4;
+    font-family: var(--font-serif);
+  }
+  .article-body blockquote cite {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    font-style: normal;
+    font-family: var(--font-inter);
+    color: var(--stone);
+    letter-spacing: 0.04em;
+  }
+  .article-body blockquote cite::before {
+    content: "— ";
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Premium cursor — hide the native cursor only on fine-pointer devices       */
+/* where the custom cursor is active. Touch-primary devices keep their        */
+/* native cursor (or no cursor) and are unaffected.                           */
+/* -------------------------------------------------------------------------- */
+@media (pointer: fine) {
+  /* The premium-cursor component sets `data-premium-cursor-active` on
+     <html> once it has mounted AND the device has a fine pointer AND
+     reduced-motion is not preferred. We hide the native cursor only when
+     that attribute is present so SSR / pre-mount / touch users are
+     unaffected. */
+  html[data-premium-cursor-active="true"] {
+    cursor: none;
+  }
+  html[data-premium-cursor-active="true"] a,
+  html[data-premium-cursor-active="true"] button,
+  html[data-premium-cursor-active="true"] [role="button"],
+  html[data-premium-cursor-active="true"] [role="link"],
+  html[data-premium-cursor-active="true"] input,
+  html[data-premium-cursor-active="true"] textarea,
+  html[data-premium-cursor-active="true"] select,
+  html[data-premium-cursor-active="true"] label,
+  html[data-premium-cursor-active="true"] summary {
+    cursor: none;
+  }
 }
 
 /* Reduced motion: disable heavy animations */
@@ -285,6 +384,56 @@
     border-bottom: 2px solid #333;
     padding-bottom: 12px;
     margin-bottom: 24px;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Article-specific print rules — produces a clean, readable print   */
+  /* edition of insight articles. Hides interactive and decorative     */
+  /* elements; promotes the article title + meta into a print masthead. */
+  /* ------------------------------------------------------------------ */
+  /* Hide decorative gradient lead-ins, share buttons, bookmark, CTAs,
+     related-articles section, reading progress, TOC sidebar, pull-quote
+     decorations — keep only the article text + headings + disclaimer. */
+  .article-body .brass-line,
+  .article-body [class*="aspect-["],
+  .reading-progress,
+  .article-toc,
+  .share-buttons,
+  .bookmark-button,
+  .editorial-pullquote,
+  .article-pullquote,
+  [data-article-related],
+  [data-article-share] {
+    display: none !important;
+  }
+  /* Article body: full width, single column, generous line-height. */
+  .article-body {
+    max-width: 100% !important;
+    column-count: 1 !important;
+  }
+  /* Drop-cap: keep it but simplify (no gradient clip — solid black). */
+  .article-lead::first-letter {
+    color: black !important;
+    background: none !important;
+    -webkit-text-fill-color: black !important;
+    font-size: 3rem !important;
+  }
+  /* Pull-quote: flatten to a simple indented blockquote. */
+  .article-body blockquote {
+    background: none !important;
+    border-left: 3px solid #333 !important;
+    color: black !important;
+    break-inside: avoid;
+  }
+  /* Article hero: strip gradient orbs and atmospheric layers. */
+  .article-hero-grain,
+  [class*="bg-radial-spotlight"],
+  [class*="blur-3xl"] {
+    display: none !important;
+  }
+  /* Page margins for article print. */
+  @page {
+    margin: 2cm 2.5cm;
   }
 }
 

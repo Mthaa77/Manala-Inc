@@ -22,6 +22,7 @@ import {
   Receipt,
   Mail,
   FileText,
+  BookOpen,
   SearchX,
 } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
@@ -29,6 +30,7 @@ import { practiceAreas } from "@/data/practiceAreas";
 import type { PracticeArea } from "@/data/practiceAreas";
 import { teamMembers } from "@/data/team";
 import { insights } from "@/data/insights";
+import { sectors } from "@/data/sectors";
 import { useCommandPalette } from "@/lib/command-palette-store";
 import { cn } from "@/lib/utils";
 
@@ -80,6 +82,7 @@ const pageIconMap: Record<string, React.ComponentType<{ className?: string; stro
   "/insights": Newspaper,
   "/fees-and-process": Receipt,
   "/contact": Mail,
+  "/glossary": BookOpen,
   "/privacy-notice": ShieldCheck,
   "/paia-manual": FileText,
   "/terms-of-use": FileText,
@@ -103,6 +106,11 @@ function buildSearchIndex(): SearchResult[] {
   }
   const allPageEntries = [
     ...navEntries,
+    // Add the glossary page to the command palette even though it isn't
+    // in the main navbar (the navbar is already at capacity). Users find
+    // it via the command palette, the footer, and in-context links from
+    // article/practice-area pages.
+    { label: "Legal Glossary", href: "/glossary" },
     ...siteConfig.legalLinks,
   ];
 
@@ -138,6 +146,22 @@ function buildSearchIndex(): SearchResult[] {
         .join(" ")}`.toLowerCase(),
       titleLower: `${area.title} ${area.shortTitle}`.toLowerCase(),
       tags: area.seo.keywords,
+    });
+  });
+
+  // Sectors — sector detail pages
+  sectors.forEach((sector, i) => {
+    items.push({
+      id: `sector:${sector.slug}`,
+      group: "practice-areas",
+      title: sector.name,
+      subtitle: sector.tagline,
+      href: `/sectors/${sector.slug}`,
+      icon: Building2,
+      index: practiceAreas.length + i,
+      haystack: `${sector.name} ${sector.tagline} ${sector.description} ${sector.challenges.join(" ")}`.toLowerCase(),
+      titleLower: sector.name.toLowerCase(),
+      tags: [`sector`, sector.name],
     });
   });
 
