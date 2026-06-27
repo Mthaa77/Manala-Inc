@@ -189,7 +189,7 @@ export function ClientEndorsements() {
     <section
       ref={sectionRef}
       className={cn(
-        "relative overflow-hidden grain-overlay",
+        "relative overflow-hidden grain-overlay band-sunset-top",
         "bg-forest py-24 md:py-32",
       )}
       aria-label="Client endorsements"
@@ -199,6 +199,11 @@ export function ClientEndorsements() {
       onBlur={() => setIsHovered(false)}
       onKeyDown={handleKeyDown}
     >
+      {/* ---- Vibrant jewel mesh overlay for rich colour depth ---- */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-mesh-jewel opacity-50 pointer-events-none mix-blend-soft-light"
+      />
       {/* ---- Ambient gradient orbs ---- */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         {/* Top-left brass orb */}

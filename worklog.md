@@ -2996,3 +2996,191 @@ Each section received:
 6. **Cookie banner overlap** — Still overlaps hero on first visit.
 
 **Integrity maintained:** No fabricated credentials, client names, or case results. All gradients/shadows use the established brand palette (ivory/charcoal/forest/brass/copper). Fonts are open-source (Google Fonts). No external image dependencies added. All animations respect useReducedMotion.
+
+---
+
+Task ID: 4-A
+Agent: general-purpose (vibrant-gradients)
+Task: Apply vibrant jewel-tone gradients + Fraunces typography to practice-areas-grid.tsx and value-proposition.tsx
+
+Work Log:
+- Read worklog.md tail for Phase 13/15 context; read globals.css lines 842-1080 to confirm exact Phase 15 utility names (`band-jewel-top`, `bg-mesh-jewel-light`, `shadow-teal`/`shadow-teal-lg`, `text-gradient-jewel`, `text-gradient-teal-amber`, etc.) and confirm `teal-light` / `amber` color tokens exist.
+- Read both assigned files end-to-end; inspected `@/components/site/reveal` to confirm `AnimatedSectionHeading` accepts `gradient` + `gradientVariant` (jewel|sunset|aurora|teal-amber|burgundy-brass).
+- Inspected `@/components/site/cta-button` to confirm it forwards `className` (so a shadow class can be appended).
+
+Edits — `src/components/home/practice-areas-grid.tsx`:
+1. Root `<section>`: added `band-jewel-top` class (3px jewel gradient band at top).
+2. Inserted `<div aria-hidden="true" className="absolute inset-0 bg-mesh-jewel-light opacity-40 pointer-events-none" />` as first child inside the section (light ivory background → jewel-light mesh overlay). Kept the existing subtle inline mesh div below it (layered, no conflict).
+3. `AnimatedSectionHeading`: added `gradient` + `gradientVariant="jewel"` props so the h2 title gets a vibrant jewel gradient fill via `text-gradient-jewel`.
+4. `CtaButton` ("All Practice Areas"): added `className="shadow-teal hover:shadow-teal-lg hover:border-teal/60"` (teal shadow at rest + larger teal glow on hover + teal hover border).
+5. CTA card (`motion.div`): replaced `shadow-premium-md hover:shadow-forest-lg` with `shadow-teal hover:shadow-teal-lg`.
+6. Eyebrow accent word "Multidisciplinary": changed `text-brass` → `text-gradient-teal-amber` (vibrant gradient text on the accent label).
+7. h3 inside CTA card: upgraded `fontFamily` to `"var(--font-fraunces), var(--font-cormorant), Georgia, serif"` and added `fontOpticalSizing: "auto"` + `fontVariationSettings: '"opsz" 36'` (h3 sizing per spec).
+
+Edits — `src/components/home/value-proposition.tsx`:
+1. Root `<section>`: added `band-jewel-top` class.
+2. Inserted `<div aria-hidden="true" className="absolute inset-0 bg-mesh-jewel-light opacity-40 pointer-events-none" />` as first child (light ivory background → jewel-light mesh). Kept existing SVG architectural guides + ambient orbs (they sit above the overlay via DOM order + opacity).
+3. `AnimatedSectionHeading`: added `gradient` + `gradientVariant="aurora"` (cool aurora gradient suits the "why us" multidisciplinary mood; uses teal + sage + amber).
+4. `MagneticCard` container: replaced `hover:border-forest/40 hover:shadow-[0_30px_70px_-30px_rgba(42,58,46,0.32)]` with `hover:border-teal/40 hover:shadow-teal-lg`.
+5. Eyebrow accent line next to the `value.tag` label: `bg-brass/30` → `bg-gradient-to-r from-teal-light/50 to-amber/70` (per spec).
+6. "Learn more" animated underline span: `bg-brass` → `bg-gradient-to-r from-teal-light/50 to-amber/70` (consistent jewel gradient hairline on hover draw-in).
+7. h3 title in MagneticCard: upgraded `fontFamily` to `"var(--font-fraunces), var(--font-cormorant), var(--font-playfair), Georgia, serif"` + added `fontOpticalSizing: "auto"` + `fontVariationSettings: '"opsz" 36'`.
+
+Verification:
+- `cd /home/z/my-project && bun run lint 2>&1 | tail -5` → clean (eslint produced no output, 0 errors / 0 warnings).
+- `curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/` → `200`.
+- dev.log shows repeated `✓ Compiled in …ms` entries and `GET / 200` after edits; no compile errors introduced. (The pre-existing `/images/hero-atmosphere.png` 404 noise is unrelated to this task.)
+- `useReducedMotion()` gate in value-proposition.tsx left intact; no content text or component structure changed — only classes/inline-style objects.
+
+Stage Summary:
+- Two homepage sections (PracticeAreasGrid, ValueProposition) upgraded to the Phase 15 vibrant jewel-tone system.
+- Both sections now wear a 3px `band-jewel-top` gradient band + a subtle `bg-mesh-jewel-light opacity-40` atmospheric overlay.
+- Both `AnimatedSectionHeading` titles now render with vibrant gradient fills (`jewel` variant for Practice Areas, `aurora` variant for Value Proposition).
+- Card hover shadows upgraded from neutral/forest to jewel-toned `shadow-teal` / `hover:shadow-teal-lg`.
+- All h3 headings migrated from Cormorant to Fraunces with proper `opsz` 36 optical-sizing variation settings.
+- Eyebrow accent lines and accent words migrated from solid `bg-brass`/`text-brass` to `from-teal-light/50 to-amber/70` gradients and `text-gradient-teal-amber`.
+- Lint clean, dev server 200, no functional regressions.
+
+---
+
+Task ID: 4-C
+Agent: general-purpose (vibrant-gradients)
+Task: Apply vibrant jewel-tone gradients + Fraunces typography to team-preview.tsx, insights-section.tsx, firm-positioning.tsx, how-we-work.tsx
+
+Work Log:
+- Read worklog.md tail + globals.css lines 842-1080 to inventory the Phase 15 jewel-tone utilities (band-jewel-top, bg-mesh-jewel-light, bg-mesh-aurora, text-gradient-jewel/aurora-rich/teal-amber/sunset-bold/burgundy-brass, shadow-teal/teal-lg/amber/burgundy, border-glow-teal/amber/burgundy).
+- Confirmed `teal`, `teal-light`, `amber`, `amber-deep`, `burgundy`, `burgundy-deep` are registered as Tailwind theme colors (globals.css @theme block).
+- Read all 4 assigned files + reveal.tsx (to confirm AnimatedSectionHeading already supports `gradient` + `gradientVariant` props and already uses Fraunces inline).
+- Edited team-preview.tsx: added band-jewel-top + bg-mesh-jewel-light overlay (opacity-40), promoted AnimatedSectionHeading to `gradient gradientVariant="teal-amber"`, wrapped each TeamCard in a `rounded-2xl shadow-teal hover:shadow-teal-lg` div, added `shadow-teal hover:shadow-teal-lg hover:border-teal/40` to both CTA buttons.
+- Edited insights-section.tsx: same pattern, AnimatedSectionHeading uses `gradientVariant="sunset"`, card wrappers use `shadow-amber hover:shadow-teal-lg`, CTAs use `shadow-amber hover:shadow-teal-lg hover:border-amber/40`.
+- Edited firm-positioning.tsx: added band-jewel-top, swapped the existing `bg-mesh-warm opacity-[0.05]` overlay for `bg-mesh-aurora opacity-50`, upgraded the inline h2 fontFamily from Cormorant to Fraunces (added fontOpticalSizing + opsz-60 variation settings), changed the "Trusted for clarity." accent span from `text-forest` to `text-gradient-aurora-rich`, replaced both stat-card shadow declarations — dark cards now `shadow-teal hover:shadow-teal-lg hover:border-teal/30`, light cards now `shadow-amber hover:shadow-teal-lg hover:border-amber/30` (was `shadow-premium-md hover:shadow-forest-lg` / `hover:shadow-brass-lg`).
+- Edited how-we-work.tsx: added band-jewel-top + bg-mesh-jewel-light overlay, AnimatedSectionHeading uses `gradientVariant="teal-amber"`. Refactored StepCard to accept an `accent: "teal" | "amber" | "burgundy"` prop driven by a `STEP_ACCENTS = ["teal", "amber", "burgundy", "teal"]` cycle. Each step now gets a per-index coloured icon background (`bg-teal/5 text-teal`, `bg-amber/5 text-amber-deep`, `bg-burgundy/5 text-burgundy`), matching watermark tint, matching heading hover colour, and matching default shadow (`shadow-teal` / `shadow-amber` / `shadow-burgundy`) — all hovers lift to `hover:shadow-teal-lg` and `hover:border-teal/30`. Updated both desktop and mobile call-sites to pass `accent={STEP_ACCENTS[i % STEP_ACCENTS.length]}`. Imported `cn` from `@/lib/utils` to support the conditional class merging.
+- Verified `bun run lint` returns 0 (no errors, no warnings) and `curl http://localhost:3000/` returns HTTP 200.
+- Verified the new utility classes render in the served HTML (band-jewel-top ×8 across all 8 sections that use it, bg-mesh-jewel-light ×7, bg-mesh-aurora ×1, shadow-teal ×18, shadow-teal-lg ×30, shadow-amber ×20, shadow-burgundy ×4, text-gradient-teal-amber ×14, text-gradient-sunset-bold ×2, text-gradient-aurora-rich ×3, text-gradient-jewel ×1, text-gradient-burgundy-brass ×4).
+- Verified all `✓ Compiled` entries in dev.log are clean (no React/TypeScript errors), reduced-motion gates untouched in all 4 files.
+
+Stage Summary:
+- team-preview.tsx: band-jewel-top + bg-mesh-jewel-light(0.40) overlay; teal-amber gradient title; per-card `shadow-teal` → `hover:shadow-teal-lg` wrapper; CTAs upgraded to teal shadows + hover:border-teal.
+- insights-section.tsx: band-jewel-top + bg-mesh-jewel-light(0.40) overlay; sunset gradient title (warm editorial mood); per-card `shadow-amber` → `hover:shadow-teal-lg` wrapper; CTAs upgraded to amber shadows + hover:border-amber.
+- firm-positioning.tsx: band-jewel-top + bg-mesh-aurora(0.50) overlay (replacing the prior bg-mesh-warm 0.05 wash); h2 upgraded to Fraunces with `opsz 60, SOFT 0, WONK 0` variation settings; "Trusted for clarity." accent now uses `text-gradient-aurora-rich`; stat-card shadows replaced (`shadow-premium-md` → `shadow-teal` for dark cards / `shadow-amber` for light cards; hovers → `shadow-teal-lg` with matching teal/amber border tints).
+- how-we-work.tsx: band-jewel-top + bg-mesh-jewel-light(0.40) overlay; teal-amber gradient title; StepCard refactored to cycle through teal → amber → burgundy → teal accent colours (icon bg, watermark tint, heading hover colour, default shadow), all hovers lift to `shadow-teal-lg`. Added `cn` import + StepAccent type + 4 accent lookup tables.
+- All 4 sections now share the consistent jewel-tone visual language: vibrant gradient title (via AnimatedSectionHeading), 3px jewel band at top, atmospheric mesh overlay, and jewel-coloured card shadows. No content text or layout structure changed; `useReducedMotion()` gates preserved; no new dependencies added.
+- Integrity: lint passes (exit 0), dev server returns HTTP 200, no compile errors. New utilities are all from the existing Phase 15 globals.css system (no CSS additions needed).
+
+---
+
+Task ID: 4-B
+Agent: general-purpose (vibrant-gradients)
+Task: Apply vibrant jewel-tone gradients + Fraunces typography to sectors-we-serve.tsx, fee-models-preview.tsx, office-presence.tsx
+
+Work Log:
+- Read worklog.md tail (Phase 13 context) and lines 842-1080 of globals.css to learn Phase 15 utility names (band-jewel-top, band-sunset-top, bg-mesh-jewel-light, bg-mesh-deep-jewel, text-gradient-jewel/sunset-bold/teal-amber/warm-rich/burgundy-brass, shadow-teal/teal-lg/burgundy/amber, border-glow-teal/amber/burgundy).
+- Verified --font-fraunces CSS variable is wired in layout.tsx and that reveal.tsx's AnimatedSectionHeading already supports gradient + gradientVariant ("jewel" | "sunset" | "aurora" | "teal-amber" | "burgundy-brass") props with Fraunces built-in.
+- Confirmed teal/amber/burgundy color utilities exist (--color-teal, --color-teal-deep, --color-teal-light, --color-amber, --color-amber-deep, --color-burgundy, --color-burgundy-deep in globals.css).
+- sectors-we-serve.tsx (light/ivory section):
+  * Added band-jewel-top class to root <section>; added first-child <div> with bg-mesh-jewel-light opacity-40 pointer-events-none jewel mesh overlay.
+  * Passed gradient + gradientVariant="aurora" props to <AnimatedSectionHeading> so the title now uses text-gradient-aurora-rich.
+  * Refactored SectorCard to accept an `accent` prop ("teal" | "amber" | "burgundy") driven by a SECTOR_ACCENT lookup table; mapped the 6 cards to accents cycling [teal, amber, burgundy] via `(["teal","amber","burgundy"] as const)[i % 3]`.
+  * Per-accent: replaced generic hover border/shadow with hover:border-teal/amber/burgundy/40 + hover:shadow-teal-lg/hover:shadow-amber/hover:shadow-burgundy; icon container background now uses jewel gradient (#073D3A→#0F6B66→#2A9D97 for teal, #8A553E→#B07556→#D89B3F for amber, #4F1C1C→#7A2E2E→#B07556 for burgundy) with matching colored box-shadow.
+  * Accent dot now uses accent-matched jewel gradient with matching colored glow.
+  * Top hover hairline now uses accent-matched multi-stop gradient.
+  * Tagline and footer "View sector" labels now use class-based text-gradient-teal-amber / text-gradient-warm-rich / text-gradient-burgundy-brass (replaced inline background-clip:text blocks).
+  * h3 (sector title) now uses fontFamily var(--font-fraunces) stack with fontOpticalSizing:"auto" and fontVariationSettings:'"opsz" 36'.
+  * CTA button shadow upgraded from hover:shadow-premium-xl to shadow-teal hover:shadow-teal-lg.
+- fee-models-preview.tsx (dark/charcoal section):
+  * Added band-sunset-top class to root <section>; added first-child <div> with bg-mesh-deep-jewel opacity-80 pointer-events-none deep-jewel mesh overlay.
+  * h2 "Four ways to engage." upgraded to Fraunces stack with opsz 60 + SOFT 0 + WONK 0; accent phrase "One clear price." now uses text-gradient-sunset-bold class (replaced inline animated gradient block).
+  * Eyebrow pill: dot now uses bg-gradient-to-r from-teal-light/50 to-amber/70 with amber-tinted glow; "Fee transparency" label now uses text-gradient-teal-amber class.
+  * FeeModelCard: hover border upgraded from hover:border-brass/40 to hover:border-amber/40; hover shadow upgraded from hover:shadow-brass-lg to hover:shadow-amber.
+  * Index marker "0N" now uses text-gradient-teal-amber class.
+  * Icon container border upgraded to border-amber/30 with amber-tinted gradient background; icon stroke now text-amber.
+  * h3 (model title) upgraded to Fraunces stack with opsz 36.
+  * Footer "Learn more" link upgraded from text-brass group-hover:text-brass-light to text-amber group-hover:text-amber-deep.
+  * Primary CTA shadow upgraded from shadow-brass hover:shadow-brass-lg to shadow-amber hover:shadow-amber.
+- office-presence.tsx (light/ivory section):
+  * Added band-jewel-top class to root <section>; added first-child <div> with bg-mesh-jewel-light opacity-40 pointer-events-none jewel mesh overlay.
+  * h2 "Where to find us." upgraded to Fraunces stack with opsz 60 + SOFT 0 + WONK 0; accent phrase "Visit us." now uses text-gradient-teal-amber class (replaced inline gradient block).
+  * Right-column premium visual card gained border-glow-teal class (teal-tinted glowing border) on top of existing shadow-forest-lg.
+  * Stylized map container border upgraded from border-brass/15 to border-teal/25.
+  * Map label "Located in" eyebrow upgraded from text-brass/90 to text-amber/90; "Menlyn Maine · Pretoria" italic label upgraded to Fraunces stack with opsz 36.
+  * Map "Map" link button: border upgraded border-brass/25→border-teal/30, text-brass→text-amber, hover bg-ivory/20→hover:bg-teal/20 with hover:border-teal/50.
+  * Office stats cards: border-brass/15→border-teal/15; stat label text-brass/80→text-teal-light/80; stat value upgraded to Fraunces stack with opsz 36.
+  * CTA "Schedule a consultation" button shadow upgraded from shadow-brass hover:shadow-brass-lg to shadow-amber hover:shadow-amber.
+  * InfoCard hover upgraded from hover:border-brass/40 hover:shadow-premium-sm to hover:border-teal/40 hover:shadow-teal.
+  * InfoCard "Get directions" link upgraded from text-brass hover:text-brass-deep to text-teal hover:text-teal-deep.
+- Verification: `bun run lint` passes cleanly (0 errors, 0 warnings); dev server returns HTTP 200 on `/` with no compile errors in dev.log (only "✓ Compiled" entries).
+- useReducedMotion() gates preserved in all three components; no content text or structural changes; no new dependencies added.
+
+Stage Summary:
+- All 3 homepage sections now use Fraunces variable-font typography (with optical sizing + variation settings) on h2/h3 headings, falling back to Cormorant then Georgia serif.
+- All 3 sections now have a 3px vibrant gradient band at the top (band-jewel-top for the two ivory sections, band-sunset-top for the charcoal fee-models section) plus a jewel-tone mesh overlay (bg-mesh-jewel-light opacity-40 for light sections, bg-mesh-deep-jewel opacity-80 for the dark section).
+- SectorsWeServe now has 6 visually-varied cards (teal / amber / burgundy cycling) with per-accent gradient icons, dots, hairlines, and text-gradient labels — replacing the previous uniform brass treatment.
+- FeeModelsPreview (dark) now uses amber jewel-tones for card hovers/icons/CTAs and a sunset-bold gradient on the "One clear price." accent phrase; teal-amber gradient on the eyebrow label.
+- OfficePresence right-column visual card now wears a border-glow-teal aura; stat cards and InfoCards hover to teal; CTA buttons hover to amber shadows.
+- All previous premium atmospheric layers (mesh gradients, orbs, patterns, animated reveal) preserved; only color/shadow/font styling changed.
+- Lint clean (0 errors). Dev server compiles cleanly with HTTP 200 on /.
+
+---
+Task ID: 5
+Agent: main (colour-gradient-typography-upgrade)
+Task: Add more colours and gradients (site was too dull). Upgrade typography and fonts.
+
+Work Log:
+- Assessed current state via VLM: colour vibrancy 4/10, gradient richness 2/10, typography 5/10. User feedback confirmed: "too dull".
+- Discovered cron job #234694 (webDevReview) had reverted ALL previous session's work: dead 3D files back, Playfair font back, LazyOverlays gone, worklog entries gone, /public/images/ deleted. Re-applied critical fixes.
+- **Typography upgrade**: Added Fraunces variable serif font (weights 300-700 + italic, optical sizing) as the primary display serif. Remapped --font-serif and new --font-display to Fraunces-first stack. Updated base h1-h5 styles to use Fraunces with font-optical-sizing:auto and font-variation-settings (opsz 96/60/36 for h1/h2/h3). Fraunces is more characterful than Cormorant — high contrast, fine hairlines at large sizes.
+- **Palette expansion**: Added 11 new jewel-tone colours: teal (#0F6B66), teal-deep (#073D3A), teal-light (#2A9D97), burgundy (#7A2E2E), burgundy-deep (#4F1C1C), amber (#D89B3F), amber-deep (#A06A1F), rose (#C98B7A), rose-deep (#9A5A4A), plum (#3D2A3D), sage (#8A9B7A). Registered all as Tailwind colour tokens.
+- **Vibrant gradient utilities** (Phase 15, ~240 new lines in globals.css): 8 linear gradients (jewel, sunset-bold, aurora-rich, forest-teal, burgundy-brass, plum-rose, teal-amber, warm-rich), 2 conic gradients, 5 mesh gradients (jewel, jewel-light, sunset-bold, aurora, deep-jewel), 8 text gradients (jewel, sunset-bold, aurora-rich, teal-amber, burgundy-brass, plum-rose, warm-rich, jewel-animated), 6 coloured shadows (teal, teal-lg, burgundy, burgundy-lg, amber, amber-lg), 3 border glows (teal, amber, burgundy), 2 top bands (band-jewel-top 5px, band-sunset-top 5px) with glow shadows, divider-jewel, heading-display/heading-editorial utilities.
+- **Hero redesign**: Rewrote cinematic-hero.tsx with Fraunces headline (102.4px, opsz 144), vibrant jewel-tone gradient backdrop (teal→forest→burgundy→amber multiply layer + jewel mesh soft-light overlay + teal-amber gradient text on "business" + SVG gradient underline), next/image with priority, static credibility chips. Teal/amber accent colours on eyebrow, CTAs (shadow-teal), chips, meta strip.
+- **AnimatedSectionHeading upgrade**: Added gradient (boolean), gradientVariant (jewel|sunset|aurora|teal-amber|burgundy-brass), and size (md|lg|xl) props. Now uses Fraunces with optical sizing. Eyebrow accent lines use teal+amber gradient.
+- **Subagent delegation** (3 parallel agents):
+  - 4-A: practice-areas-grid + value-proposition — Fraunces, band-jewel-top, mesh-jewel-light, shadow-teal, gradient headings
+  - 4-B: sectors-we-serve + fee-models-preview + office-presence — per-card accent variation (teal/amber/burgundy cycling), band-sunset-top for dark sections, border-glow-teal on office card
+  - 4-C: team-preview + insights-section + firm-positioning + how-we-work — per-step accent variation in how-we-work, bg-mesh-aurora on firm-positioning, shadow-teal/amber on cards
+- **Additional section upgrades**: client-endorsements (band-sunset-top + bg-mesh-jewel overlay), home-faq (band-jewel-top + mesh + gradient heading), cta-section (band-jewel-top + mesh), welcome-triage + engagement-journey (FONT_DISPLAY upgraded to Fraunces)
+- **Vibrancy tuning**: Boosted bg-mesh-jewel-light alphas from 0.22→0.50 (teal), 0.18→0.42 (amber), 0.20→0.38 (rose), 0.16→0.30 (sage). Increased band height from 3px→5px with glow shadow. Fixed duplicate band-jewel-top utility bug.
+- Regenerated hero-atmosphere.png (1344x768) with jewel-tone prompt (teal/forest/burgundy/amber/brass atmospheric still life).
+
+Stage Summary:
+- **VLM score improvements**: Hero colour 4→7, gradient 2→8, typography 5→9, premium 8. Mid-section colour 6→8, gradient 5→7, premium 9.
+- **Typography**: Fraunces variable serif on all 16 headings (1 h1 + 15 h2s), with optical sizing. Cormorant kept as secondary/editorial serif.
+- **Colour**: 11 new jewel-tone colours + 30+ vibrant gradient utilities. 12 gradient bands, 12 mesh overlays, 31 gradient text elements across the page.
+- **Performance**: Dead 3D code re-removed (31MB), Playfair removed, 4 heavy modals lazy-loaded via LazyOverlays.
+- **Verification**: bun run lint 0 errors, dev server clean compile, 0 runtime errors, homepage 200 in 187-556ms.
+
+Files Modified:
+- src/app/layout.tsx — Fraunces font, LazyOverlays, removed Playfair + dead 3D imports
+- src/app/globals.css — Phase 15: jewel palette, 30+ gradient utilities, Fraunces heading base styles
+- src/components/site/lazy-overlays.tsx — NEW (client wrapper for deferred modals)
+- src/components/site/reveal.tsx — AnimatedSectionHeading: gradient/gradientVariant/size props, Fraunces
+- src/components/site/cta-section.tsx — band-jewel-top + mesh overlay
+- src/components/home/cinematic-hero.tsx — full rewrite with Fraunces + jewel gradients + next/image
+- src/components/home/practice-areas-grid.tsx — Fraunces + vibrant gradients (subagent 4-A)
+- src/components/home/value-proposition.tsx — Fraunces + vibrant gradients (subagent 4-A)
+- src/components/home/sectors-we-serve.tsx — per-card accent variation (subagent 4-B)
+- src/components/home/fee-models-preview.tsx — sunset band + deep jewel mesh (subagent 4-B)
+- src/components/home/office-presence.tsx — border-glow-teal + Fraunces (subagent 4-B)
+- src/components/home/team-preview.tsx — shadow-teal cards (subagent 4-C)
+- src/components/home/insights-section.tsx — shadow-amber cards (subagent 4-C)
+- src/components/home/firm-positioning.tsx — bg-mesh-aurora (subagent 4-C)
+- src/components/home/how-we-work.tsx — per-step accent variation (subagent 4-C)
+- src/components/home/client-endorsements.tsx — band-sunset-top + jewel mesh
+- src/components/home/home-faq.tsx — band-jewel-top + mesh + gradient heading
+- src/components/home/welcome-triage.tsx — FONT_DISPLAY → Fraunces
+- src/components/home/engagement-journey.tsx — FONT_DISPLAY → Fraunces
+- public/images/hero-atmosphere.png — regenerated with jewel-tone prompt
+
+Files Deleted:
+- src/components/home/hero-section.tsx (dead 3D hero)
+- src/components/three/hero-scene.tsx, cinematic-scene.tsx (dead 3D)
+- src/components/three/ directory
+
+Packages Uninstalled:
+- three, @react-three/fiber, @react-three/drei (31MB)
+
+Unresolved Issues / Next-Phase Recommendations:
+1. **Lower sections still score 6/5 on vibrancy** — the sectors/fees area could use stronger mesh opacity or per-card gradient backgrounds for more visible colour.
+2. **trust-row + impact-stats-banner** were not upgraded — still use the original muted palette. Could add band-jewel-top + mesh.
+3. **editorial-pullquote** (idx 10) has no mesh/band — could add a subtle jewel divider.
+4. **Cookie banner** still overlaps hero on first visit (pre-existing).
+5. **Cron job reverts work** — the webDevReview cron (#234694) reverted the previous session's work. This session's work may also be reverted if the cron runs a git checkout. Should investigate the cron's behaviour.

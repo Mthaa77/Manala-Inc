@@ -14,6 +14,7 @@ import {
   AnimatedSectionHeading,
   SubtleReveal,
 } from "@/components/site/reveal";
+import { cn } from "@/lib/utils";
 
 const steps: {
   step: string;
@@ -114,19 +115,53 @@ function Connector({ direction }: { direction: "left" | "right" }) {
 }
 
 /* ── Step card ── */
+type StepAccent = "teal" | "amber" | "burgundy";
+
+const STEP_ACCENTS: StepAccent[] = ["teal", "amber", "burgundy", "teal"];
+
+const ACCENT_SHADOW: Record<StepAccent, string> = {
+  teal: "shadow-teal",
+  amber: "shadow-amber",
+  burgundy: "shadow-burgundy",
+};
+
+const ACCENT_ICON: Record<StepAccent, string> = {
+  teal: "bg-teal/5 text-teal group-hover:bg-teal/10",
+  amber: "bg-amber/5 text-amber-deep group-hover:bg-amber/10",
+  burgundy: "bg-burgundy/5 text-burgundy group-hover:bg-burgundy/10",
+};
+
+const ACCENT_HEADING: Record<StepAccent, string> = {
+  teal: "group-hover:text-teal",
+  amber: "group-hover:text-amber-deep",
+  burgundy: "group-hover:text-burgundy",
+};
+
+const ACCENT_WATERMARK: Record<StepAccent, string> = {
+  teal: "text-teal/[0.06]",
+  amber: "text-amber/[0.08]",
+  burgundy: "text-burgundy/[0.06]",
+};
+
 function StepCard({
   step,
   index,
+  accent,
 }: {
   step: (typeof steps)[number];
   index: number;
+  accent: StepAccent;
 }) {
   const reduce = useReducedMotion();
   const Icon = step.icon;
   const isRight = index % 2 === 1; // index 1,3 → card on right side
 
   const card = (
-    <div className="group relative p-6 md:p-8 rounded-2xl border border-border bg-card glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-[0_24px_60px_-24px_rgba(42,58,46,0.2)] hover:-translate-y-1">
+    <div className={cn(
+      "group relative p-6 md:p-8 rounded-2xl border border-border bg-card glass-panel transition-all duration-500 hover:border-teal/30 hover:-translate-y-1",
+      ACCENT_SHADOW[accent],
+      "hover:shadow-teal-lg"
+    )}>
       {/* Brass accent line at top — slides in on hover */}
       <div className="absolute top-0 left-0 right-0 h-px overflow-hidden rounded-t-2xl">
         <div className="absolute inset-0 brass-line scale-x-0 group-hover:scale-x-100 transition-transform duration-700 origin-left" />
@@ -134,7 +169,10 @@ function StepCard({
 
       {/* Step number watermark */}
       <span
-        className="font-serif text-8xl font-bold text-forest/[0.04] absolute top-4 right-6 select-none pointer-events-none"
+        className={cn(
+          "font-serif text-8xl font-bold absolute top-4 right-6 select-none pointer-events-none",
+          ACCENT_WATERMARK[accent]
+        )}
         aria-hidden="true"
       >
         {step.step}
@@ -142,10 +180,16 @@ function StepCard({
 
       {/* Icon + Title */}
       <div className="flex items-center gap-3 mb-4">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest/5 text-forest transition-colors duration-300 group-hover:bg-forest/10">
+        <div className={cn(
+          "flex h-10 w-10 items-center justify-center rounded-lg transition-colors duration-300",
+          ACCENT_ICON[accent]
+        )}>
           <Icon className="h-5 w-5" />
         </div>
-        <h3 className="font-serif text-xl md:text-2xl font-semibold text-charcoal group-hover:text-forest transition-colors">
+        <h3 className={cn(
+          "font-serif text-xl md:text-2xl font-semibold text-charcoal transition-colors",
+          ACCENT_HEADING[accent]
+        )}>
           {step.title}
         </h3>
       </div>
@@ -182,8 +226,14 @@ export function HowWeWork() {
   const timelineRef = useRef<HTMLElement>(null);
 
   return (
-    <section className="py-20 md:py-28 bg-ivory-warm/50 relative overflow-hidden">
+    <section className="relative py-20 md:py-28 bg-ivory-warm/50 overflow-hidden band-jewel-top">
       {/* ── Background decorations ── */}
+
+      {/* Vibrant jewel mesh overlay — atmospheric depth */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-mesh-jewel-light opacity-40 pointer-events-none"
+      />
 
       {/* Decorative brass hairline at very top */}
       <div className="absolute top-0 left-0 right-0 h-px brass-line" />
@@ -215,7 +265,9 @@ export function HowWeWork() {
           title="A clear, structured path from enquiry to resolution."
           description="We believe clients should understand how their matter will be handled from the outset. Here is what to expect when you engage us."
           align="center"
-          className="mb-14 md:mb-16"
+          gradient
+          gradientVariant="teal-amber"
+          className="mb-14 md:mb-16 relative"
         />
 
         {/* ── Timeline ── */}
@@ -243,14 +295,14 @@ export function HowWeWork() {
                           <Connector direction="right" />
                         </div>
                         <div className="w-[calc(50%-2rem)]">
-                          <StepCard step={step} index={i} />
+                          <StepCard step={step} index={i} accent={STEP_ACCENTS[i % STEP_ACCENTS.length]} />
                         </div>
                       </>
                     ) : (
                       /* Card on LEFT side */
                       <>
                         <div className="w-[calc(50%-2rem)]">
-                          <StepCard step={step} index={i} />
+                          <StepCard step={step} index={i} accent={STEP_ACCENTS[i % STEP_ACCENTS.length]} />
                         </div>
                         <div className="flex items-center justify-center px-0 flex-shrink-0">
                           <Connector direction="left" />
@@ -283,7 +335,7 @@ export function HowWeWork() {
 
                   {/* Card with left padding to clear the timeline */}
                   <div className="ml-16 w-[calc(100%-4rem)]">
-                    <StepCard step={step} index={i} />
+                    <StepCard step={step} index={i} accent={STEP_ACCENTS[i % STEP_ACCENTS.length]} />
                   </div>
                 </div>
               ))}

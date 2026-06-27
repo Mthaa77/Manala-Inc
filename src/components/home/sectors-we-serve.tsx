@@ -42,21 +42,17 @@ export function SectorsWeServe() {
   return (
     <section
       aria-labelledby="sectors-heading"
-      className="relative overflow-hidden bg-gradient-ivory"
+      className="relative overflow-hidden bg-gradient-ivory band-jewel-top"
     >
+      {/* Vibrant jewel-tone mesh overlay — adds multi-color depth */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-mesh-jewel-light opacity-40 pointer-events-none"
+      />
       {/* Vibrant multi-stop mesh gradient — atmospheric depth */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none bg-mesh-vibrant opacity-90"
-      />
-      {/* BOLD gradient band at top — visible premium accent */}
-      <div
-        aria-hidden
-        className="absolute top-0 inset-x-0 h-[3px]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, #7A6238 15%, #A88A57 30%, #C2A679 45%, #E8D9B8 50%, #C2A679 55%, #B07556 70%, #8A553E 85%, transparent 100%)",
-        }}
       />
       {/* Animated floating orbs — BOLD saturated */}
       {!reduce && (
@@ -151,6 +147,8 @@ export function SectorsWeServe() {
           title="Sector insight across regulated and competitive markets."
           description="Six sectors where our multidisciplinary structure adds value — coordinating legal, governance and investigative work under a single point of contact."
           className="mb-14 md:mb-16"
+          gradient
+          gradientVariant="aurora"
         />
 
         {/* Sector cards grid */}
@@ -176,6 +174,7 @@ export function SectorsWeServe() {
                   description={sector.description}
                   icon={Icon}
                   reduce={reduce}
+                  accent={(["teal", "amber", "burgundy"] as const)[i % 3]}
                 />
               </motion.div>
             );
@@ -196,7 +195,7 @@ export function SectorsWeServe() {
         >
           <Link
             href="/sectors"
-            className="group relative inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-ivory text-sm font-medium transition-all duration-300 hover:shadow-premium-xl overflow-hidden"
+            className="group relative inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-ivory text-sm font-medium shadow-teal transition-all duration-300 hover:shadow-teal-lg overflow-hidden"
             style={{
               fontFamily: FONT_UI,
               background:
@@ -231,6 +230,50 @@ export function SectorsWeServe() {
 /* ------------------------------------------------------------------ */
 /*  Sector card with cursor spotlight                                  */
 /* ------------------------------------------------------------------ */
+type SectorAccent = 'teal' | 'amber' | 'burgundy';
+
+const SECTOR_ACCENT: Record<SectorAccent, {
+  hoverShadow: string;
+  hoverBorder: string;
+  iconBg: string;
+  dotBg: string;
+  hairline: string;
+  taglineClass: string;
+  footerClass: string;
+  arrowColor: string;
+}> = {
+  teal: {
+    hoverShadow: 'hover:shadow-teal-lg',
+    hoverBorder: 'group-hover:border-teal/40',
+    iconBg: 'linear-gradient(135deg, #073D3A 0%, #0F6B66 50%, #2A9D97 100%)',
+    dotBg: 'linear-gradient(135deg, #2A9D97, #0F6B66, #073D3A)',
+    hairline: 'linear-gradient(to right, rgba(42,157,151,0.6), rgba(15,107,102,0.7), rgba(7,61,58,0.5), rgba(42,157,151,0.6))',
+    taglineClass: 'text-gradient-teal-amber',
+    footerClass: 'text-gradient-teal-amber',
+    arrowColor: '#0F6B66',
+  },
+  amber: {
+    hoverShadow: 'hover:shadow-amber',
+    hoverBorder: 'group-hover:border-amber/40',
+    iconBg: 'linear-gradient(135deg, #8A553E 0%, #B07556 50%, #D89B3F 100%)',
+    dotBg: 'linear-gradient(135deg, #E8D9B8, #D89B3F, #B07556)',
+    hairline: 'linear-gradient(to right, rgba(216,155,63,0.6), rgba(176,117,86,0.7), rgba(138,85,62,0.5), rgba(216,155,63,0.6))',
+    taglineClass: 'text-gradient-warm-rich',
+    footerClass: 'text-gradient-warm-rich',
+    arrowColor: '#B07556',
+  },
+  burgundy: {
+    hoverShadow: 'hover:shadow-burgundy',
+    hoverBorder: 'group-hover:border-burgundy/40',
+    iconBg: 'linear-gradient(135deg, #4F1C1C 0%, #7A2E2E 50%, #B07556 100%)',
+    dotBg: 'linear-gradient(135deg, #C98B7A, #7A2E2E, #4F1C1C)',
+    hairline: 'linear-gradient(to right, rgba(122,46,46,0.6), rgba(176,117,86,0.7), rgba(79,28,28,0.5), rgba(122,46,46,0.6))',
+    taglineClass: 'text-gradient-burgundy-brass',
+    footerClass: 'text-gradient-burgundy-brass',
+    arrowColor: '#7A2E2E',
+  },
+};
+
 function SectorCard({
   slug,
   name,
@@ -238,6 +281,7 @@ function SectorCard({
   description,
   icon: Icon,
   reduce,
+  accent = 'teal',
 }: {
   slug: string;
   name: string;
@@ -245,8 +289,10 @@ function SectorCard({
   description: string;
   icon: LucideIcon;
   reduce: boolean | null;
+  accent?: SectorAccent;
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
+  const a = SECTOR_ACCENT[accent];
 
   function handleMouseMove(e: MouseEvent<HTMLDivElement>) {
     if (reduce) return;
@@ -271,7 +317,9 @@ function SectorCard({
         className={cn(
           "relative h-full rounded-2xl overflow-hidden border transition-all duration-500",
           "border-ivory-deep/60 p-7",
-          "group-hover:border-brass/40 group-hover:shadow-premium-xl group-hover:-translate-y-1",
+          a.hoverBorder,
+          a.hoverShadow,
+          "group-hover:-translate-y-1",
         )}
         style={{
           background:
@@ -302,13 +350,12 @@ function SectorCard({
           aria-hidden
           className="absolute inset-0 pointer-events-none pattern-diagonal opacity-30"
         />
-        {/* Top brass gradient hairline — vibrant multi-stop */}
+        {/* Top jewel gradient hairline — accent-colored, draws in on hover */}
         <span
           aria-hidden
           className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-700"
           style={{
-            background:
-              "linear-gradient(to right, rgba(194,166,121,0.6), rgba(176,117,86,0.7), rgba(168,138,87,0.5), rgba(194,166,121,0.6))",
+            background: a.hairline,
           }}
         />
         {/* Corner accent — brass glow on hover */}
@@ -322,48 +369,58 @@ function SectorCard({
           }}
         />
 
-        {/* Icon — vibrant gradient with glow */}
+        {/* Icon — accent-colored jewel gradient with glow */}
         <div className="relative mb-5">
           <div
-            className="inline-flex items-center justify-center h-12 w-12 rounded-xl transition-transform duration-500 group-hover:scale-110 shadow-forest"
+            className="inline-flex items-center justify-center h-12 w-12 rounded-xl transition-transform duration-500 group-hover:scale-110"
             style={{
-              background:
-                "linear-gradient(135deg, #3D5142 0%, #2A3A2E 50%, #5C7264 100%)",
+              background: a.iconBg,
+              boxShadow:
+                accent === 'teal'
+                  ? '0 10px 24px -8px rgba(15,107,102,0.50)'
+                  : accent === 'amber'
+                    ? '0 10px 24px -8px rgba(216,155,63,0.50)'
+                    : '0 10px 24px -8px rgba(122,46,46,0.45)',
             }}
           >
             <Icon className="h-5.5 w-5.5 text-ivory" strokeWidth={1.5} />
           </div>
-          {/* Brass dot accent */}
+          {/* Accent dot — jewel-toned */}
           <span
             aria-hidden
             className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full"
             style={{
-              background:
-                "linear-gradient(135deg, #E8D9B8, #C2A679, #B07556)",
-              boxShadow: "0 0 10px rgba(168,138,87,0.5)",
+              background: a.dotBg,
+              boxShadow:
+                accent === 'teal'
+                  ? '0 0 10px rgba(15,107,102,0.55)'
+                  : accent === 'amber'
+                    ? '0 0 10px rgba(216,155,63,0.55)'
+                    : '0 0 10px rgba(122,46,46,0.50)',
             }}
           />
         </div>
 
-        {/* Tagline — gradient text */}
+        {/* Tagline — jewel gradient text */}
         <div
-          className="relative text-[10px] uppercase tracking-[0.22em] mb-1.5"
-          style={{
-            fontFamily: FONT_MONO,
-            background:
-              "linear-gradient(90deg, #7A6238, #A88A57, #B07556)",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
+          className={cn(
+            "relative text-[10px] uppercase tracking-[0.22em] mb-1.5",
+            a.taglineClass,
+          )}
+          style={{ fontFamily: FONT_MONO }}
         >
           {tagline}
         </div>
 
-        {/* Title */}
+        {/* Title — Fraunces editorial typography */}
         <h3
           className="relative text-[1.5rem] leading-tight text-charcoal mb-3"
-          style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+          style={{
+            fontFamily: 'var(--font-fraunces), var(--font-cormorant), Georgia, serif',
+            fontWeight: 500,
+            fontOpticalSizing: 'auto',
+            fontVariationSettings: '"opsz" 36',
+          }}
         >
           {name}
         </h3>
@@ -376,22 +433,18 @@ function SectorCard({
           {description}
         </p>
 
-        {/* Footer link — gradient on hover */}
+        {/* Footer link — jewel gradient text */}
         <div
-          className="relative inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors"
-          style={{
-            fontFamily: FONT_MONO,
-            background:
-              "linear-gradient(90deg, #7A6238, #A88A57, #B07556)",
-            WebkitBackgroundClip: "text",
-            backgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-          }}
+          className={cn(
+            "relative inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.18em] transition-colors",
+            a.footerClass,
+          )}
+          style={{ fontFamily: FONT_MONO }}
         >
           View sector
           <ArrowRight
             className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"
-            style={{ color: "#A88A57" }}
+            style={{ color: a.arrowColor }}
           />
         </div>
       </div>

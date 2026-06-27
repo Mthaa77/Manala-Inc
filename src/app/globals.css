@@ -6,8 +6,13 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-playfair);
+  --font-sans: var(--font-jakarta), var(--font-inter), system-ui, -apple-system,
+    sans-serif;
+  --font-serif: var(--font-fraunces), var(--font-cormorant), Georgia,
+    "Times New Roman", serif;
+  --font-display: var(--font-fraunces), var(--font-cormorant), Georgia, serif;
+  --font-editorial: var(--font-cormorant), Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "SF Mono", monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -60,6 +65,19 @@
   --color-stone-light: var(--stone-light);
   --color-copper: var(--copper);
   --color-copper-deep: var(--copper-deep);
+
+  /* Jewel-tone palette — Phase 15 vibrant additions */
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-light: var(--teal-light);
+  --color-burgundy: var(--burgundy);
+  --color-burgundy-deep: var(--burgundy-deep);
+  --color-amber: var(--amber);
+  --color-amber-deep: var(--amber-deep);
+  --color-rose: var(--rose);
+  --color-rose-deep: var(--rose-deep);
+  --color-plum: var(--plum);
+  --color-sage: var(--sage);
 }
 
 :root {
@@ -85,6 +103,25 @@
   --charcoal-soft: #2D2B27;  /* softer charcoal for dark sections */
   --copper-deep: #8A553E;    /* deep copper for gradient endpoints */
   --stone-light: #B5AE9F;    /* lighter stone for muted text */
+
+  /* ---------------------------------------------------------------- */
+  /* Phase 15 — Jewel-tone vibrant palette                            */
+  /* ---------------------------------------------------------------- */
+  /* Rich, saturated complements to the earthy base palette. These    */
+  /* give the site energy and depth without going gaudy. Used in      */
+  /* multi-stop gradients, mesh backgrounds, and accent text.         */
+  /* ---------------------------------------------------------------- */
+  --teal: #0F6B66;          /* rich jewel teal — cool counterpoint to warm brass */
+  --teal-deep: #073D3A;     /* deepest teal, near-black for rich dark sections */
+  --teal-light: #2A9D97;    /* lighter teal for highlights + gradient stops */
+  --burgundy: #7A2E2E;      /* oxblood burgundy — warm, regal, premium */
+  --burgundy-deep: #4F1C1C; /* deepest burgundy for shadow endpoints */
+  --amber: #D89B3F;         /* warm amber — brighter + more saturated than brass */
+  --amber-deep: #A06A1F;    /* deep amber for gradient endpoints */
+  --rose: #C98B7A;          /* dusty rose-gold — soft warm accent */
+  --rose-deep: #9A5A4A;     /* deep rose for depth */
+  --plum: #3D2A3D;          /* deep aubergine plum — rich dark neutral */
+  --sage: #8A9B7A;          /* muted sage green — soft cool accent */
 
   /* Premium shadow system — layered, colored, depth-graded */
   --shadow-xs: 0 1px 2px 0 rgba(28, 27, 25, 0.04);
@@ -187,10 +224,15 @@
     text-rendering: optimizeLegibility;
   }
   h1, h2, h3, h4, h5 {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    text-shadow: 0 1px 2px rgba(28, 27, 25, 0.05), 0 4px 16px -4px rgba(28, 27, 25, 0.06);
   }
+  /* Optical sizing — Fraunces renders with finer contrast at large sizes */
+  h1 { font-optical-sizing: auto; font-variation-settings: "opsz" 96, "SOFT" 0, "WONK" 0; }
+  h2 { font-optical-sizing: auto; font-variation-settings: "opsz" 60, "SOFT" 0, "WONK" 0; }
+  h3, h4 { font-optical-sizing: auto; font-variation-settings: "opsz" 36; }
   /* Allow .font-display / .font-ui / .font-mono-editorial to override the
      base serif on headings. Using :where() keeps specificity at 0 so any
      utility class wins. */
@@ -796,6 +838,253 @@
   50% { transform: translateX(50%) scaleX(1); }
   100% { transform: translateX(200%) scaleX(0.3); }
 }
+
+/* ================================================================== */
+/* Phase 15 — Vibrant jewel-tone gradient system                       */
+/* ================================================================== */
+/* Rich multi-stop gradients using the expanded teal / burgundy /      */
+/* amber / rose / plum / sage palette. Designed to add energy and      */
+/* depth without looking cheap. Each utility is a self-contained       */
+/* background declaration safe to drop on any element.                 */
+/* ================================================================== */
+
+/* --- Rich multi-stop linear gradients --- */
+@utility bg-gradient-jewel {
+  background: linear-gradient(135deg,
+    #073D3A 0%, #0F6B66 20%, #2A3A2E 45%, #7A2E2E 75%, #4F1C1C 100%);
+}
+@utility bg-gradient-sunset-bold {
+  background: linear-gradient(120deg,
+    #4F1C1C 0%, #7A2E2E 22%, #B07556 48%, #D89B3F 72%, #A88A57 100%);
+}
+@utility bg-gradient-aurora-rich {
+  background: linear-gradient(110deg,
+    #073D3A 0%, #0F6B66 18%, #2A9D97 35%, #8A9B7A 55%, #D89B3F 78%, #A06A1F 100%);
+}
+@utility bg-gradient-forest-teal {
+  background: linear-gradient(150deg,
+    #1A241D 0%, #2A3A2E 30%, #0F6B66 65%, #073D3A 100%);
+}
+@utility bg-gradient-burgundy-brass {
+  background: linear-gradient(125deg,
+    #4F1C1C 0%, #7A2E2E 30%, #A88A57 65%, #D89B3F 100%);
+}
+@utility bg-gradient-plum-rose {
+  background: linear-gradient(135deg,
+    #3D2A3D 0%, #7A2E2E 40%, #C98B7A 75%, #D89B3F 100%);
+}
+@utility bg-gradient-teal-amber {
+  background: linear-gradient(120deg,
+    #073D3A 0%, #0F6B66 35%, #D89B3F 100%);
+}
+@utility bg-gradient-warm-rich {
+  background: linear-gradient(135deg,
+    #8A553E 0%, #B07556 25%, #D89B3F 55%, #C2A679 80%, #A88A57 100%);
+}
+
+/* --- Conic gradients — jewel tones, for radial accents --- */
+@utility bg-gradient-conic-jewel {
+  background: conic-gradient(from 180deg at 50% 50%,
+    #0F6B66 0deg, #2A9D97 60deg, #D89B3F 120deg, #B07556 180deg,
+    #7A2E2E 240deg, #3D2A3D 300deg, #0F6B66 360deg);
+}
+@utility bg-gradient-conic-sunset {
+  background: conic-gradient(from 45deg at 50% 50%,
+    #7A2E2E 0deg, #B07556 90deg, #D89B3F 180deg, #C2A679 270deg, #7A2E2E 360deg);
+}
+
+/* --- Rich mesh gradients (multi-point atmospheric, jewel-toned) --- */
+@utility bg-mesh-jewel {
+  background:
+    radial-gradient(at 15% 20%, rgba(15, 107, 102, 0.55), transparent 50%),
+    radial-gradient(at 85% 15%, rgba(216, 155, 63, 0.42), transparent 50%),
+    radial-gradient(at 75% 80%, rgba(122, 46, 46, 0.48), transparent 50%),
+    radial-gradient(at 20% 75%, rgba(42, 58, 46, 0.40), transparent 50%),
+    radial-gradient(at 50% 50%, rgba(61, 42, 61, 0.25), transparent 60%);
+}
+@utility bg-mesh-jewel-light {
+  background:
+    radial-gradient(at 15% 25%, rgba(15, 107, 102, 0.50), transparent 55%),
+    radial-gradient(at 85% 20%, rgba(216, 155, 63, 0.42), transparent 55%),
+    radial-gradient(at 70% 80%, rgba(201, 139, 122, 0.38), transparent 55%),
+    radial-gradient(at 25% 70%, rgba(138, 155, 122, 0.30), transparent 55%);
+}
+@utility bg-mesh-sunset-bold {
+  background:
+    radial-gradient(at 10% 15%, rgba(122, 46, 46, 0.50), transparent 50%),
+    radial-gradient(at 85% 20%, rgba(216, 155, 63, 0.45), transparent 50%),
+    radial-gradient(at 70% 85%, rgba(176, 117, 86, 0.40), transparent 50%),
+    radial-gradient(at 20% 80%, rgba(160, 106, 31, 0.35), transparent 50%);
+}
+@utility bg-mesh-aurora {
+  background:
+    radial-gradient(at 20% 15%, rgba(15, 107, 102, 0.45), transparent 55%),
+    radial-gradient(at 80% 25%, rgba(42, 157, 151, 0.30), transparent 50%),
+    radial-gradient(at 60% 80%, rgba(216, 155, 63, 0.35), transparent 55%),
+    radial-gradient(at 30% 70%, rgba(138, 155, 122, 0.22), transparent 50%);
+}
+@utility bg-mesh-deep-jewel {
+  background:
+    radial-gradient(at 15% 20%, rgba(7, 61, 58, 0.85), transparent 50%),
+    radial-gradient(at 80% 15%, rgba(79, 28, 28, 0.70), transparent 50%),
+    radial-gradient(at 70% 80%, rgba(15, 107, 102, 0.50), transparent 55%),
+    radial-gradient(at 25% 75%, rgba(61, 42, 61, 0.55), transparent 50%);
+}
+
+/* --- Vibrant text gradients (jewel-toned, for accent words) --- */
+@utility text-gradient-jewel {
+  background: linear-gradient(120deg, #0F6B66 0%, #2A9D97 30%, #D89B3F 65%, #B07556 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-sunset-bold {
+  background: linear-gradient(120deg, #7A2E2E 0%, #B07556 40%, #D89B3F 75%, #C2A679 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-aurora-rich {
+  background: linear-gradient(110deg, #073D3A 0%, #0F6B66 25%, #2A9D97 50%, #8A9B7A 70%, #D89B3F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-teal-amber {
+  background: linear-gradient(120deg, #0F6B66 0%, #2A9D97 45%, #D89B3F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-burgundy-brass {
+  background: linear-gradient(125deg, #7A2E2E 0%, #B07556 45%, #D89B3F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-plum-rose {
+  background: linear-gradient(135deg, #3D2A3D 0%, #7A2E2E 40%, #C98B7A 80%, #D89B3F 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-warm-rich {
+  background: linear-gradient(135deg, #8A553E 0%, #B07556 30%, #D89B3F 60%, #C2A679 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* --- Animated vibrant gradient text (shifts hue position) --- */
+@utility text-gradient-jewel-animated {
+  background: linear-gradient(120deg, #0F6B66, #2A9D97, #D89B3F, #B07556, #7A2E2E, #0F6B66);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: gradientShift 10s ease infinite;
+}
+
+/* --- Colored shadows (jewel-toned) --- */
+@utility shadow-teal {
+  box-shadow: 0 20px 50px -16px rgba(15, 107, 102, 0.40), 0 6px 16px -6px rgba(15, 107, 102, 0.22);
+}
+@utility shadow-teal-lg {
+  box-shadow: 0 32px 80px -20px rgba(15, 107, 102, 0.50), 0 12px 28px -10px rgba(15, 107, 102, 0.25);
+}
+@utility shadow-burgundy {
+  box-shadow: 0 20px 50px -16px rgba(122, 46, 46, 0.38), 0 6px 16px -6px rgba(122, 46, 46, 0.20);
+}
+@utility shadow-amber {
+  box-shadow: 0 20px 50px -16px rgba(216, 155, 63, 0.42), 0 6px 16px -6px rgba(216, 155, 63, 0.24);
+}
+@utility shadow-amber-lg {
+  box-shadow: 0 32px 80px -20px rgba(216, 155, 63, 0.50), 0 12px 28px -10px rgba(216, 155, 63, 0.28);
+}
+@utility shadow-burgundy-lg {
+  box-shadow: 0 32px 80px -20px rgba(122, 46, 46, 0.45), 0 12px 28px -10px rgba(122, 46, 46, 0.24);
+}
+
+/* --- Vibrant gradient borders (glow) --- */
+@utility border-glow-teal {
+  border: 1px solid rgba(15, 107, 102, 0.30);
+  box-shadow: 0 0 0 1px rgba(15, 107, 102, 0.10), 0 0 24px -4px rgba(15, 107, 102, 0.25);
+}
+@utility border-glow-amber {
+  border: 1px solid rgba(216, 155, 63, 0.35);
+  box-shadow: 0 0 0 1px rgba(216, 155, 63, 0.12), 0 0 24px -4px rgba(216, 155, 63, 0.30);
+}
+@utility border-glow-burgundy {
+  border: 1px solid rgba(122, 46, 46, 0.30);
+  box-shadow: 0 0 0 1px rgba(122, 46, 46, 0.10), 0 0 24px -4px rgba(122, 46, 46, 0.22);
+}
+
+/* --- Vibrant top gradient band (3px, for section tops) --- */
+@utility band-jewel {
+  position: relative;
+}
+@utility band-jewel-top {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg,
+      #073D3A 0%, #0F6B66 18%, #2A9D97 32%, #D89B3F 52%, #B07556 72%, #7A2E2E 88%, #4F1C1C 100%);
+    z-index: 2;
+    box-shadow: 0 1px 8px -1px rgba(216, 155, 63, 0.35);
+  }
+}
+@utility band-sunset-top {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg,
+      #4F1C1C 0%, #7A2E2E 20%, #B07556 42%, #D89B3F 65%, #C2A679 85%, #A88A57 100%);
+    z-index: 2;
+    box-shadow: 0 1px 8px -1px rgba(216, 155, 63, 0.35);
+  }
+}
+
+/* --- Diagonal vibrant divider (jewel gradient hairline) --- */
+@utility divider-jewel {
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent 0%, #0F6B66 15%, #2A9D97 30%, #D89B3F 50%, #B07556 70%, #7A2E2E 85%, transparent 100%);
+}
+
+/* --- Heading display utility (Fraunces optical sizing for hero) --- */
+@utility heading-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-variation-settings: "opsz" 144, "SOFT" 0, "WONK" 0;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+@utility heading-editorial {
+  font-family: var(--font-editorial);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+
 
 /* -------------------------------------------------------------------------- */
 /* Premium cursor — hide the native cursor only on fine-pointer devices       */

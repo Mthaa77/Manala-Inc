@@ -26,7 +26,7 @@ import { practiceAreas, type PracticeAreaSlug } from "@/data/practiceAreas";
 /* ------------------------------------------------------------------ */
 /*  Premium font constants (Tailwind 4 safe — see worklog Phase 11)   */
 /* ------------------------------------------------------------------ */
-const FONT_DISPLAY = 'var(--font-cormorant), Georgia, "Times New Roman", serif';
+const FONT_DISPLAY = 'var(--font-fraunces), var(--font-cormorant), Georgia, "Times New Roman", serif';
 const FONT_UI = 'var(--font-jakarta), system-ui, -apple-system, sans-serif';
 const FONT_MONO = 'var(--font-plex-mono), ui-monospace, "SF Mono", monospace';
 

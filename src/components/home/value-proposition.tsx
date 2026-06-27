@@ -59,7 +59,10 @@ export function ValueProposition() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="py-16 md:py-24 bg-ivory relative overflow-hidden">
+    <section className="py-16 md:py-24 bg-ivory relative overflow-hidden band-jewel-top">
+      {/* Vibrant jewel mesh overlay — subtle, atmospheric */}
+      <div aria-hidden="true" className="absolute inset-0 bg-mesh-jewel-light opacity-40 pointer-events-none" />
+
       {/* Architectural vertical guides */}
       <svg
         className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none"
@@ -92,6 +95,8 @@ export function ValueProposition() {
           description="A multidisciplinary approach built for the complexity faced by modern businesses, executives and regulated organisations."
           align="center"
           className="mb-14 md:mb-16"
+          gradient
+          gradientVariant="aurora"
         />
 
         <div className="grid md:grid-cols-3 gap-6 md:gap-8">
@@ -162,7 +167,7 @@ function MagneticCard({
         transformStyle: "preserve-3d",
         transition: "transform 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
       }}
-      className="group relative p-8 rounded-2xl border border-border bg-card/85 glass-panel overflow-hidden hover:border-forest/40 hover:shadow-[0_30px_70px_-30px_rgba(42,58,46,0.32)]"
+      className="group relative p-8 rounded-2xl border border-border bg-card/85 glass-panel overflow-hidden hover:border-teal/40 hover:shadow-teal-lg"
     >
       {/* Spotlight cursor layer */}
       <div
@@ -209,7 +214,7 @@ function MagneticCard({
           >
             {value.tag}
           </span>
-          <span className="h-px w-8 bg-brass/30 group-hover:w-12 transition-all duration-500" />
+          <span className="h-px w-8 bg-gradient-to-r from-teal-light/50 to-amber/70 group-hover:w-12 transition-all duration-500" />
         </div>
 
         {/* Icon */}
@@ -225,7 +230,11 @@ function MagneticCard({
         {/* Title — premium serif */}
         <h3
           className="font-serif text-xl md:text-2xl font-semibold text-charcoal mb-3 leading-tight transition-colors duration-300 group-hover:text-forest"
-          style={{ fontFamily: "var(--font-cormorant), var(--font-playfair), Georgia, serif" }}
+          style={{
+            fontFamily: "var(--font-fraunces), var(--font-cormorant), var(--font-playfair), Georgia, serif",
+            fontOpticalSizing: "auto",
+            fontVariationSettings: '"opsz" 36',
+          }}
         >
           {value.title}
         </h3>
@@ -240,7 +249,7 @@ function MagneticCard({
           <span className="inline-flex items-center gap-1.5 text-sm font-medium text-forest/70 group-hover:text-forest transition-colors duration-300">
             <span className="relative">
               Learn more
-              <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-brass transition-all duration-500 group-hover:w-full" />
+              <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-gradient-to-r from-teal-light/50 to-amber/70 transition-all duration-500 group-hover:w-full" />
             </span>
             <svg
               className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5"

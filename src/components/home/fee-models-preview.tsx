@@ -75,21 +75,17 @@ export function FeeModelsPreview() {
   return (
     <section
       aria-labelledby="fee-models-heading"
-      className="relative overflow-hidden bg-gradient-charcoal text-ivory grain-overlay"
+      className="relative overflow-hidden bg-gradient-charcoal text-ivory grain-overlay band-sunset-top"
     >
+      {/* Vibrant jewel-tone mesh overlay — deep multi-color depth on dark */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-mesh-deep-jewel opacity-80 pointer-events-none"
+      />
       {/* Vibrant forest atmospheric mesh — deep premium depth */}
       <div
         aria-hidden
         className="absolute inset-0 pointer-events-none bg-mesh-forest-vibrant opacity-95"
-      />
-      {/* BOLD gradient band at top — visible premium accent */}
-      <div
-        aria-hidden
-        className="absolute top-0 inset-x-0 h-[3px]"
-        style={{
-          background:
-            "linear-gradient(90deg, transparent 0%, #7A6238 15%, #A88A57 30%, #C2A679 45%, #E8D9B8 50%, #C2A679 55%, #B07556 70%, #8A553E 85%, transparent 100%)",
-        }}
       />
       {/* Atmospheric layers */}
       <div aria-hidden className="absolute inset-0 pointer-events-none">
@@ -199,24 +195,15 @@ export function FeeModelsPreview() {
             className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-dark shadow-premium-sm mb-5"
           >
             <span
-              className="h-1.5 w-1.5 rounded-full"
+              className="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-teal-light/50 to-amber/70"
               aria-hidden
               style={{
-                background:
-                  "linear-gradient(135deg, #C2A679, #A88A57)",
-                boxShadow: "0 0 8px rgba(168,138,87,0.6)",
+                boxShadow: "0 0 8px rgba(216,155,63,0.55)",
               }}
             />
             <span
-              className="text-[10px] font-medium uppercase tracking-[0.22em]"
-              style={{
-                fontFamily: FONT_MONO,
-                background:
-                  "linear-gradient(90deg, #E8D9B8, #C2A679, #B07556)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-              }}
+              className="text-[10px] font-medium uppercase tracking-[0.22em] text-gradient-teal-amber"
+              style={{ fontFamily: FONT_MONO }}
             >
               Fee transparency
             </span>
@@ -229,22 +216,16 @@ export function FeeModelsPreview() {
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.7, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
             className="text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.05] tracking-[-0.02em] text-ivory"
-            style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+            style={{
+              fontFamily:
+                'var(--font-fraunces), var(--font-cormorant), Georgia, serif',
+              fontWeight: 500,
+              fontOpticalSizing: 'auto',
+              fontVariationSettings: '"opsz" 60, "SOFT" 0, "WONK" 0',
+            }}
           >
             Four ways to engage.{" "}
-            <span
-              style={{
-                background:
-                  "linear-gradient(120deg, #E8D9B8 0%, #C2A679 25%, #A88A57 50%, #B07556 75%, #8A553E 100%)",
-                WebkitBackgroundClip: "text",
-                backgroundClip: "text",
-                WebkitTextFillColor: "transparent",
-                backgroundSize: "200% auto",
-                animation: reduce
-                  ? undefined
-                  : "gradientShift 8s ease infinite",
-              }}
-            >
+            <span className="text-gradient-sunset-bold">
               One clear price.
             </span>
           </motion.h2>
@@ -296,7 +277,7 @@ export function FeeModelsPreview() {
         >
           <Link
             href="/fees-and-process"
-            className="group relative inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-ivory text-sm font-medium shadow-brass transition-all duration-300 hover:shadow-brass-lg overflow-hidden"
+            className="group relative inline-flex items-center gap-2 px-6 py-3.5 rounded-full text-ivory text-sm font-medium shadow-amber transition-all duration-300 hover:shadow-amber overflow-hidden"
             style={{
               fontFamily: FONT_UI,
               background:
@@ -374,7 +355,7 @@ function FeeModelCard({
       ref={cardRef}
       href={model.href}
       onMouseMove={handleMouseMove}
-      className="group relative block h-full rounded-2xl overflow-hidden border border-brass/20 p-6 transition-all duration-500 hover:border-brass/40 hover:shadow-brass-lg hover:-translate-y-1"
+      className="group relative block h-full rounded-2xl overflow-hidden border border-amber/20 p-6 transition-all duration-500 hover:border-amber/40 hover:shadow-amber hover:-translate-y-1"
       style={{
         background:
           "linear-gradient(135deg, rgba(45,43,39,0.85) 0%, rgba(28,27,25,0.75) 50%, rgba(26,36,29,0.65) 100%)",
@@ -425,41 +406,39 @@ function FeeModelCard({
         }}
       />
 
-      {/* Index marker — gradient text */}
+      {/* Index marker — jewel gradient text */}
       <span
-        className="relative text-[10px] uppercase tracking-[0.22em] mb-4 block"
-        style={{
-          fontFamily: FONT_MONO,
-          background:
-            "linear-gradient(90deg, #E8D9B8, #C2A679, #B07556)",
-          WebkitBackgroundClip: "text",
-          backgroundClip: "text",
-          WebkitTextFillColor: "transparent",
-        }}
+        className="relative text-[10px] uppercase tracking-[0.22em] mb-4 block text-gradient-teal-amber"
+        style={{ fontFamily: FONT_MONO }}
       >
         0{index + 1}
       </span>
 
-      {/* Icon — vibrant gradient with glow */}
+      {/* Icon — vibrant amber gradient with glow */}
       <div
-        className="relative mb-5 inline-flex items-center justify-center h-11 w-11 rounded-xl border border-brass/30 transition-all duration-500 group-hover:scale-110"
+        className="relative mb-5 inline-flex items-center justify-center h-11 w-11 rounded-xl border border-amber/30 transition-all duration-500 group-hover:scale-110"
         style={{
           background:
-            "linear-gradient(135deg, rgba(168,138,87,0.20) 0%, rgba(176,117,86,0.12) 50%, rgba(122,98,56,0.18) 100%)",
-          boxShadow: "0 0 20px rgba(168,138,87,0.15)",
+            "linear-gradient(135deg, rgba(216,155,63,0.25) 0%, rgba(176,117,86,0.15) 50%, rgba(176,117,86,0.20) 100%)",
+          boxShadow: "0 0 20px rgba(216,155,63,0.20)",
         }}
       >
         <Icon
-          className="h-5 w-5 transition-colors"
+          className="h-5 w-5 transition-colors text-amber"
           strokeWidth={1.5}
-          style={{ color: "#C2A679" }}
         />
       </div>
 
-      {/* Title */}
+      {/* Title — Fraunces editorial typography */}
       <h3
         className="relative text-[1.25rem] leading-tight text-ivory mb-3"
-        style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+        style={{
+          fontFamily:
+            'var(--font-fraunces), var(--font-cormorant), Georgia, serif',
+          fontWeight: 500,
+          fontOpticalSizing: 'auto',
+          fontVariationSettings: '"opsz" 36',
+        }}
       >
         {model.title}
       </h3>
@@ -474,7 +453,7 @@ function FeeModelCard({
 
       {/* Footer link */}
       <div
-        className="relative inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-brass group-hover:text-brass-light transition-colors"
+        className="relative inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.18em] text-amber group-hover:text-amber-deep transition-colors"
         style={{ fontFamily: FONT_MONO }}
       >
         Learn more

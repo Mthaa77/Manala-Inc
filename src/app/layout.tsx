@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import {
-  Playfair_Display,
   Inter,
   Cormorant_Garamond,
+  Fraunces,
   Plus_Jakarta_Sans,
   IBM_Plex_Mono,
 } from "next/font/google";
@@ -15,28 +15,41 @@ import { CookieConsentBanner } from "@/components/site/cookie-consent";
 import { ScrollProgress } from "@/components/site/scroll-progress";
 import { RouteTransitionProgress } from "@/components/site/route-transition-progress";
 import { BackToTop } from "@/components/site/back-to-top";
-import { CallBackModal } from "@/components/site/callback-modal";
 import { MobileFab } from "@/components/site/mobile-fab";
-import { CommandPalette } from "@/components/site/command-palette";
-import { CookiePolicyModal } from "@/components/site/cookie-policy-modal";
-import { PremiumCursor } from "@/components/site/premium-cursor";
+import { LazyOverlays } from "@/components/site/lazy-overlays";
 import { cn } from "@/lib/utils";
 
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
-  display: "swap",
-});
+/* ------------------------------------------------------------------ */
+/* Typography system                                                   */
+/* ------------------------------------------------------------------ */
+/*  Fraunces  — primary display serif. Variable font with optical      */
+/*              sizing (opsz) — renders with high contrast and fine    */
+/*              hairlines at large sizes, sturdier stems at small.     */
+/*              More characterful than Cormorant for hero/section      */
+/*              headlines. Weights 300-700 + italic.                   */
+/*  Cormorant Garamond — secondary serif for smaller display text      */
+/*              (card titles, pullquotes, editorial accents).          */
+/*  Plus Jakarta Sans — primary UI + body sans.                        */
+/*  IBM Plex Mono — editorial monospace for captions/labels.           */
+/*  Inter — fallback sans (kept for the --font-inter var referenced    */
+/*          in legacy components, loaded with minimal weights).        */
+/* ------------------------------------------------------------------ */
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
-// Premium display serif — used for cinematic hero, oversized editorial
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
@@ -45,7 +58,6 @@ const cormorant = Cormorant_Garamond({
   display: "swap",
 });
 
-// Modern geometric UI sans — alternative to Inter for premium labels/eyebrows
 const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
@@ -53,7 +65,6 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-// Editorial monospace — for film-frame captions, technical labels
 const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
@@ -127,7 +138,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          playfair.variable,
+          fraunces.variable,
           inter.variable,
           cormorant.variable,
           jakarta.variable,
@@ -150,11 +161,8 @@ export default function RootLayout({
         <Footer />
         <BackToTop />
         <MobileFab />
-        <CallBackModal />
         <CookieConsentBanner />
-        <CommandPalette />
-        <CookiePolicyModal />
-        <PremiumCursor />
+        <LazyOverlays />
         <Toaster />
         <SonnerToaster position="bottom-right" />
       </body>

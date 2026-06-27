@@ -113,7 +113,35 @@ interface AnimatedSectionHeadingProps {
   description?: string;
   align?: "left" | "center";
   className?: string;
+  /** Render the title with a vibrant jewel-tone gradient fill. */
+  gradient?: boolean;
+  /** Which gradient to use when gradient=true. */
+  gradientVariant?:
+    | "jewel"
+    | "sunset"
+    | "aurora"
+    | "teal-amber"
+    | "burgundy-brass";
+  /** Override the title size. "lg" is the default; "xl" is hero-adjacent. */
+  size?: "md" | "lg" | "xl";
 }
+
+const GRADIENT_CLASS: Record<
+  NonNullable<AnimatedSectionHeadingProps["gradientVariant"]>,
+  string
+> = {
+  jewel: "text-gradient-jewel",
+  sunset: "text-gradient-sunset-bold",
+  aurora: "text-gradient-aurora-rich",
+  "teal-amber": "text-gradient-teal-amber",
+  "burgundy-brass": "text-gradient-burgundy-brass",
+};
+
+const SIZE_CLASS: Record<NonNullable<AnimatedSectionHeadingProps["size"]>, string> = {
+  md: "text-2xl md:text-3xl lg:text-4xl",
+  lg: "text-3xl md:text-4xl lg:text-5xl",
+  xl: "text-4xl md:text-5xl lg:text-6xl",
+};
 
 export function AnimatedSectionHeading({
   eyebrow,
@@ -121,6 +149,9 @@ export function AnimatedSectionHeading({
   description,
   align = "left",
   className,
+  gradient = false,
+  gradientVariant = "jewel",
+  size = "lg",
 }: AnimatedSectionHeadingProps) {
   return (
     <div
@@ -140,7 +171,7 @@ export function AnimatedSectionHeading({
             <span
               aria-hidden="true"
               className={cn(
-                "h-px bg-gradient-to-r from-transparent to-brass/70",
+                "h-px bg-gradient-to-r from-transparent via-teal/40 to-brass/70",
                 align === "center" ? "w-8" : "w-10"
               )}
             />
@@ -149,7 +180,7 @@ export function AnimatedSectionHeading({
             {align === "center" && (
               <span
                 aria-hidden="true"
-                className="h-px w-8 bg-gradient-to-l from-transparent to-brass/70"
+                className="h-px w-8 bg-gradient-to-l from-transparent via-teal/40 to-brass/70"
               />
             )}
           </span>
@@ -157,8 +188,21 @@ export function AnimatedSectionHeading({
       )}
       <SubtleReveal delay={0.08}>
         <h2
-          className="text-3xl md:text-4xl lg:text-5xl font-semibold leading-[1.08] text-balance text-charcoal"
-          style={{ fontFamily: "var(--font-cormorant), Georgia, \"Times New Roman\", serif", letterSpacing: "-0.02em" }}
+          className={cn(
+            "font-medium leading-[1.05] text-balance text-charcoal",
+            SIZE_CLASS[size],
+            gradient && GRADIENT_CLASS[gradientVariant]
+          )}
+          style={{
+            fontFamily:
+              "var(--font-fraunces), var(--font-cormorant), Georgia, serif",
+            letterSpacing: "-0.028em",
+            fontOpticalSizing: "auto",
+            fontVariationSettings: '"opsz" 60, "SOFT" 0, "WONK" 0',
+            textShadow: gradient
+              ? "0 2px 4px rgba(28,27,25,0.06), 0 10px 28px -6px rgba(28,27,25,0.10)"
+              : "0 2px 4px rgba(28,27,25,0.08), 0 12px 32px -8px rgba(28,27,25,0.12), 0 1px 0 rgba(255,255,255,0.5)",
+          }}
         >
           {title}
         </h2>
@@ -170,7 +214,7 @@ export function AnimatedSectionHeading({
               "text-base md:text-lg text-stone leading-relaxed text-pretty",
               align === "center" && "max-w-2xl"
             )}
-            style={{ fontFamily: "var(--font-inter), system-ui, sans-serif" }}
+            style={{ fontFamily: "var(--font-jakarta), system-ui, sans-serif" }}
           >
             {description}
           </p>

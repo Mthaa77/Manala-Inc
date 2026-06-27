@@ -1,38 +1,36 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef } from "react";
+import Image from "next/image";
 import {
   motion,
   useScroll,
   useTransform,
   useReducedMotion,
-  useSpring,
 } from "framer-motion";
-import { ArrowUpRight, ArrowRight, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone, Scale } from "lucide-react";
 import { CtaButton } from "@/components/site/cta-button";
 
 /* ------------------------------------------------------------------ */
-/* Cinematic Hero — premium editorial film-frame layout                */
+/* Cinematic Hero — vibrant jewel-tone editorial composition            */
 /* ------------------------------------------------------------------ */
-/* Replaces the previous 3D hero with a fully 2D, scroll-driven         */
-/* cinematic composition: layered display typography in Cormorant       */
-/* Garamond, animated brass geometry, film-frame side captions,        */
-/* Ken-Burns ambient orbs, and shine-sweep CTAs. No WebGL, no canvas — */
-/* all CSS / SVG / Framer Motion for instant load + reduced-motion     */
-/* safety.                                                             */
+/* Performance-first + visually rich. Uses next/image (priority) for    */
+/* the atmosphere image, a single static jewel-tone gradient stack     */
+/* (teal → forest → burgundy → amber) instead of drifting orbs, and    */
+/* Fraunces variable serif for the headline with optical sizing.       */
+/* Motion is minimal: scroll parallax on content + image, staggered    */
+/* entrance on headline lines, one infinite scroll cue. All gated by   */
+/* useReducedMotion().                                                 */
 /* ------------------------------------------------------------------ */
 
 const EASE_PREMIUM = [0.22, 1, 0.36, 1] as const;
 
-// Font family stacks — referenced inline to guarantee loading regardless
-// of Tailwind utility generation quirks. NOTE: do NOT reference var(--font-serif)
-// or var(--font-sans) here — @theme inline does not emit them as real CSS
-// variables, so they resolve to empty and invalidate the whole declaration.
-const FONT_DISPLAY = 'var(--font-cormorant), Georgia, "Times New Roman", serif';
-const FONT_UI = 'var(--font-jakarta), system-ui, -apple-system, sans-serif';
+const FONT_DISPLAY =
+  'var(--font-fraunces), var(--font-cormorant), Georgia, "Times New Roman", serif';
+const FONT_UI = "var(--font-jakarta), system-ui, -apple-system, sans-serif";
 const FONT_MONO = 'var(--font-plex-mono), ui-monospace, "SF Mono", monospace';
 
-const PRACTICE_TICKER = [
+const DISCIPLINES = [
   "Employment Law",
   "Competition Law",
   "Civil Litigation & ADR",
@@ -44,274 +42,111 @@ export function CinematicHero() {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
-  // Scroll-driven parallax — content lifts and fades as user scrolls past.
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   });
 
-  // Spring-smoothed scroll for buttery parallax
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 120,
-    damping: 30,
-    restDelta: 0.001,
-  });
-
-  const yContent = useTransform(smooth, [0, 1], [0, reduce ? 0 : -120]);
-  const opacityContent = useTransform(smooth, [0, 0.7], [1, reduce ? 1 : 0]);
-  const yBackdrop = useTransform(smooth, [0, 1], [0, reduce ? 0 : 80]);
-  const scaleBackdrop = useTransform(smooth, [0, 1], [1, reduce ? 1 : 1.12]);
-  const ySideLabel = useTransform(smooth, [0, 1], [0, reduce ? 0 : -200]);
-
-  // Mouse parallax — subtle, only on fine pointers
-  const [mouse, setMouse] = useState({ x: 0, y: 0 });
-  useEffect(() => {
-    if (reduce) return;
-    const mq = window.matchMedia("(pointer: fine)");
-    if (!mq.matches) return;
-    const handler = (e: MouseEvent) => {
-      const cx = window.innerWidth / 2;
-      const cy = window.innerHeight / 2;
-      setMouse({
-        x: (e.clientX - cx) / cx,
-        y: (e.clientY - cy) / cy,
-      });
-    };
-    window.addEventListener("mousemove", handler, { passive: true });
-    return () => window.removeEventListener("mousemove", handler);
-  }, [reduce]);
-
-  const mx = mouse.x * 12; // max 12px shift
-  const my = mouse.y * 12;
+  const yContent = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -100]);
+  const opacityContent = useTransform(
+    scrollYProgress,
+    [0, 0.65],
+    [1, reduce ? 1 : 0]
+  );
+  const yImage = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 60]);
+  const scaleImage = useTransform(
+    scrollYProgress,
+    [0, 1],
+    [1, reduce ? 1 : 1.1]
+  );
 
   return (
     <section
       ref={ref}
       aria-label="Manala & Co Incorporated — strategic legal support"
-      className="relative min-h-[100svh] w-full overflow-hidden cine-backdrop cine-grain text-ivory"
+      className="relative min-h-[100svh] w-full overflow-hidden bg-charcoal text-ivory"
     >
-      {/* -------- Layered atmospheric backdrop (Ken Burns + parallax) --- */}
+      {/* -------- Atmosphere image (priority preloaded, responsive) ---- */}
       <motion.div
         aria-hidden="true"
-        style={{ y: yBackdrop, scale: scaleBackdrop }}
+        style={{ y: yImage, scale: scaleImage }}
         className="absolute inset-0 pointer-events-none"
       >
-        {/* Deep forest ambient orb — top-left, slow drift */}
-        <motion.div
-          className="absolute top-[-15%] left-[-10%] w-[60vw] h-[60vw] max-w-[900px] max-h-[900px] rounded-full opacity-[0.55] cine-blur-soft"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(61, 81, 66, 0.85), transparent 65%)",
-          }}
-          animate={
-            reduce
-              ? {}
-              : {
-                  x: [0, 40, 0],
-                  y: [0, 30, 0],
-                  scale: [1, 1.08, 1],
-                }
-          }
-          transition={{ duration: 26, repeat: Infinity, ease: "easeInOut" }}
-        />
-        {/* Brass orb — bottom-right, slower drift */}
-        <motion.div
-          className="absolute bottom-[-20%] right-[-10%] w-[55vw] h-[55vw] max-w-[800px] max-h-[800px] rounded-full opacity-[0.35] cine-blur-medium"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(168, 138, 87, 0.5), transparent 60%)",
-          }}
-          animate={
-            reduce
-              ? {}
-              : {
-                  x: [0, -30, 0],
-                  y: [0, -20, 0],
-                  scale: [1, 1.1, 1],
-                }
-          }
-          transition={{ duration: 32, repeat: Infinity, ease: "easeInOut", delay: 3 }}
-        />
-        {/* Warm copper micro-glow — center, very subtle */}
-        <div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[35vw] h-[35vw] max-w-[500px] max-h-[500px] rounded-full opacity-[0.18] cine-blur-soft"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(176, 117, 86, 0.6), transparent 70%)",
-          }}
-        />
-        {/* Phase 12: Additional deep forest-deep orb for richer depth */}
-        <motion.div
-          className="absolute top-[20%] right-[15%] w-[40vw] h-[40vw] max-w-[600px] max-h-[600px] rounded-full opacity-[0.25] cine-blur-soft"
-          style={{
-            background:
-              "radial-gradient(circle at 50% 50%, rgba(26, 36, 29, 0.8), transparent 60%)",
-          }}
-          animate={
-            reduce
-              ? {}
-              : {
-                  x: [0, 20, 0],
-                  y: [0, -25, 0],
-                  scale: [1, 1.06, 1],
-                }
-          }
-          transition={{ duration: 24, repeat: Infinity, ease: "easeInOut", delay: 6 }}
-        />
-        {/* Phase 12: Brass-pale highlight orb — top-center, gives "key light" feel */}
-        <div
-          className="absolute top-[5%] left-1/2 -translate-x-1/2 w-[50vw] h-[25vw] max-w-[700px] max-h-[400px] rounded-full opacity-[0.12] cine-blur-medium"
-          style={{
-            background:
-              "radial-gradient(ellipse 50% 50% at 50% 50%, rgba(232, 217, 184, 0.6), transparent 70%)",
-          }}
+        <Image
+          src="/images/hero-atmosphere.png"
+          alt=""
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="object-cover"
         />
       </motion.div>
 
-      {/* -------- Phase 12: Premium gradient mesh overlay ----------- */}
+      {/* -------- Vibrant jewel-tone gradient stack -------------------- */}
+      {/* Deep teal → forest → burgundy overlay for rich colour, not flat dark. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 pointer-events-none opacity-60 mix-blend-soft-light"
+        className="absolute inset-0 pointer-events-none opacity-85 mix-blend-multiply"
         style={{
           background:
-            "radial-gradient(at 15% 25%, rgba(168, 138, 87, 0.18), transparent 50%), radial-gradient(at 85% 75%, rgba(176, 117, 86, 0.14), transparent 50%), radial-gradient(at 50% 50%, rgba(42, 58, 46, 0.2), transparent 60%)",
+            "linear-gradient(125deg, rgba(7,61,58,0.75) 0%, rgba(26,36,29,0.55) 35%, rgba(79,28,28,0.50) 70%, rgba(160,106,31,0.35) 100%)",
         }}
       />
-
-      {/* -------- Phase 12: Cursor-following spotlight (fine pointer) --- */}
-      {!reduce && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 pointer-events-none hidden md:block"
-          style={{
-            background: `radial-gradient(circle 500px at ${50 + mx * 2}% ${50 + my * 2}%, rgba(194, 166, 121, 0.08), transparent 50%)`,
-            transition: "background 0.4s ease-out",
-          }}
-        />
-      )}
-
-      {/* -------- Phase 12: Cinematic vignette — depth shadow -------- */}
+      {/* Left-to-right darkening for text legibility on the left half. */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse 120% 90% at 50% 50%, transparent 40%, rgba(21, 20, 15, 0.55) 100%)",
+            "linear-gradient(95deg, rgba(21,20,15,0.90) 0%, rgba(21,20,15,0.72) 28%, rgba(21,20,15,0.45) 55%, rgba(21,20,15,0.25) 100%)",
+        }}
+      />
+      {/* Jewel mesh — teal + amber + burgundy radials for vibrant atmospheric depth. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none opacity-70 mix-blend-soft-light"
+        style={{
+          background:
+            "radial-gradient(ellipse 50% 60% at 18% 30%, rgba(15,107,102,0.55), transparent 55%), radial-gradient(ellipse 45% 50% at 82% 22%, rgba(216,155,63,0.45), transparent 55%), radial-gradient(ellipse 50% 55% at 78% 78%, rgba(122,46,46,0.40), transparent 55%), radial-gradient(ellipse 40% 45% at 25% 75%, rgba(42,157,151,0.30), transparent 55%)",
+        }}
+      />
+      {/* Bottom fade for the meta strip + scroll cue to sit on. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-48 pointer-events-none bg-gradient-to-t from-charcoal via-charcoal/70 to-transparent"
+      />
+      {/* Top fade so the navbar reads cleanly against the image. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-24 pointer-events-none bg-gradient-to-b from-charcoal/80 to-transparent"
+      />
+      {/* Cinematic vignette — depth shadow pulling focus to center-left. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 120% 90% at 40% 50%, transparent 35%, rgba(21,20,15,0.55) 100%)",
         }}
       />
 
-      {/* -------- Architectural film grid (brass hairlines) ------------ */}
+      {/* -------- Architectural brass hairline grid (static) ----------- */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 cine-grid opacity-50 pointer-events-none"
+        className="absolute inset-0 cine-grid opacity-30 pointer-events-none"
       />
 
-      {/* -------- Cinematic letterbox bars (subtle, top + bottom) ------ */}
+      {/* -------- Film grain (static, GPU-cheap) ----------------------- */}
       <div
         aria-hidden="true"
-        className="absolute top-0 left-0 right-0 h-10 md:h-14 bg-gradient-to-b from-charcoal/95 via-charcoal/70 to-transparent z-[5] pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 right-0 h-16 md:h-24 bg-gradient-to-t from-charcoal/95 via-charcoal/70 to-transparent z-[5] pointer-events-none"
+        className="absolute inset-0 cine-grain pointer-events-none opacity-60"
       />
 
-      {/* -------- Animated brass geometry frame ----------------------- */}
-      <motion.svg
-        aria-hidden="true"
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(95vw,1100px)] h-[min(85vh,700px)] pointer-events-none opacity-[0.6]"
-        viewBox="0 0 1100 700"
-        fill="none"
-        style={{ x: mx * -0.5, y: my * -0.5 }}
-      >
-        {/* Outer dashed ring — slow rotation */}
-        <motion.ellipse
-          cx="550"
-          cy="350"
-          rx="540"
-          ry="340"
-          stroke="#A88A57"
-          strokeOpacity="0.18"
-          strokeWidth="0.6"
-          strokeDasharray="2 8"
-          animate={reduce ? {} : { rotate: 360 }}
-          transition={{ duration: 180, repeat: Infinity, ease: "linear" }}
-          style={{ transformOrigin: "550px 350px" }}
-        />
-        {/* Inner solid hairline ellipse */}
-        <ellipse
-          cx="550"
-          cy="350"
-          rx="480"
-          ry="280"
-          stroke="#A88A57"
-          strokeOpacity="0.1"
-          strokeWidth="0.5"
-        />
-        {/* Diagonal brass accent — top-left to bottom-right */}
-        <motion.line
-          x1="80"
-          y1="120"
-          x2="1020"
-          y2="580"
-          stroke="#A88A57"
-          strokeOpacity="0.08"
-          strokeWidth="0.5"
-          strokeDasharray="1 4"
-          initial={{ pathLength: 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: reduce ? 0 : 2.4, ease: EASE_PREMIUM }}
-        />
-        {/* Architectural cross-hair — vertical center */}
-        <line
-          x1="550"
-          y1="40"
-          x2="550"
-          y2="660"
-          stroke="#C2A679"
-          strokeOpacity="0.06"
-          strokeWidth="0.4"
-        />
-      </motion.svg>
-
-      {/* -------- Corner brass brackets — editorial framing ----------- */}
-      <Bracket className="top-20 left-5 md:left-8" corner="tl" />
-      <Bracket className="top-20 right-5 md:right-8" corner="tr" />
-      <Bracket className="bottom-24 left-5 md:left-8" corner="bl" />
-      <Bracket className="bottom-24 right-5 md:right-8" corner="br" />
-
-      {/* -------- Film-frame side captions (vertical mono) ------------ */}
-      <motion.div
-        aria-hidden="true"
-        style={{ y: ySideLabel }}
-        className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-3 z-10"
-      >
-        <span className="text-[10px] uppercase tracking-luxury text-brass/70 font-mono-editorial text-vertical-rl">
-          Reel 01 · Pretoria
-        </span>
-        <span className="h-16 w-px bg-gradient-to-b from-brass/40 to-transparent" />
-        <span className="text-[10px] uppercase tracking-luxury text-ivory/40 font-mono-editorial text-vertical-rl">
-          Est. 2024
-        </span>
-      </motion.div>
-      <motion.div
-        aria-hidden="true"
-        style={{ y: ySideLabel }}
-        className="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 hidden lg:flex flex-col items-center gap-3 z-10"
-      >
-        <span className="text-[10px] uppercase tracking-luxury text-ivory/40 font-mono-editorial text-vertical-rl">
-          25°46′S · 28°16′E
-        </span>
-        <span className="h-16 w-px bg-gradient-to-b from-transparent to-brass/40" />
-        <span className="text-[10px] uppercase tracking-luxury text-brass/70 font-mono-editorial text-vertical-rl">
-          Multidisciplinary Practice
-        </span>
-      </motion.div>
-
-      {/* -------- Main content (scroll-parallax) --------------------- */}
+      {/* -------- Main content (scroll-parallax) ----------------------- */}
       <motion.div
         style={{ y: yContent, opacity: opacityContent }}
-        className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 min-h-[100svh] flex flex-col justify-center pt-28 pb-24 md:pt-32 md:pb-28"
+        className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 min-h-[100svh] flex flex-col justify-center pt-28 pb-28 md:pt-32 md:pb-32"
       >
         {/* Eyebrow — firm name with live status dot */}
         <motion.div
@@ -320,15 +155,15 @@ export function CinematicHero() {
           transition={{ duration: reduce ? 0 : 0.7, ease: EASE_PREMIUM }}
           className="flex items-center gap-4 mb-8 md:mb-10"
         >
-          <span className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-brass/25 bg-brass/[0.06] backdrop-blur-md">
+          <span className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-teal-light/30 bg-teal/[0.12] backdrop-blur-md">
             <span className="relative flex h-1.5 w-1.5">
               {!reduce && (
-                <span className="absolute inline-flex h-full w-full rounded-full bg-brass opacity-60 animate-ping" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-amber opacity-60 animate-ping" />
               )}
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-brass" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber" />
             </span>
             <span
-              className="text-[11px] font-semibold uppercase tracking-luxury text-brass-light"
+              className="text-[11px] font-semibold uppercase tracking-luxury text-teal-light"
               style={{ fontFamily: FONT_UI }}
             >
               Manala & Co Incorporated
@@ -338,21 +173,31 @@ export function CinematicHero() {
             className="hidden sm:inline-flex items-center gap-2 text-[11px] uppercase tracking-luxury text-ivory/45"
             style={{ fontFamily: FONT_MONO }}
           >
-            <span className="h-px w-8 bg-brass/30" />
+            <span className="h-px w-8 bg-gradient-to-r from-teal-light/50 to-amber/50" />
             Attorneys · Pretoria
           </span>
         </motion.div>
 
-        {/* Headline — cinematic multi-line display */}
+        {/* Headline — Fraunces display serif, cinematic multi-line */}
         <h1
-          className="font-light text-ivory leading-[0.95] tracking-[-0.02em] text-balance"
-          style={{ fontFamily: FONT_DISPLAY, textShadow: "0 2px 4px rgba(21, 20, 15, 0.4), 0 12px 40px rgba(21, 20, 15, 0.3)" }}
+          className="font-light text-ivory leading-[0.94] tracking-[-0.03em] text-balance"
+          style={{
+            fontFamily: FONT_DISPLAY,
+            fontOpticalSizing: "auto",
+            fontVariationSettings: '"opsz" 144, "SOFT" 0, "WONK" 0',
+            textShadow:
+              "0 2px 8px rgba(21, 20, 15, 0.6), 0 22px 70px rgba(21, 20, 15, 0.5), 0 1px 0 rgba(232, 217, 184, 0.12)",
+          }}
         >
           <motion.span
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.9, delay: reduce ? 0 : 0.12, ease: EASE_PREMIUM }}
-            className="block text-[clamp(2.6rem,7vw,5.6rem)]"
+            transition={{
+              duration: reduce ? 0 : 0.9,
+              delay: reduce ? 0 : 0.12,
+              ease: EASE_PREMIUM,
+            }}
+            className="block text-[clamp(2.8rem,8vw,7rem)]"
           >
             Strategic legal counsel
           </motion.span>
@@ -360,20 +205,24 @@ export function CinematicHero() {
           <motion.span
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.9, delay: reduce ? 0 : 0.22, ease: EASE_PREMIUM }}
-            className="block text-[clamp(2.6rem,7vw,5.6rem)]"
+            transition={{
+              duration: reduce ? 0 : 0.9,
+              delay: reduce ? 0 : 0.22,
+              ease: EASE_PREMIUM,
+            }}
+            className="block text-[clamp(2.8rem,8vw,7rem)]"
           >
             for{" "}
             <span className="relative inline-block">
               <em
-                className="not-italic italic font-medium text-gradient-brass"
+                className="not-italic font-medium text-gradient-teal-amber"
                 style={{ fontFamily: FONT_DISPLAY }}
               >
                 business
               </em>
-              {/* Animated brass underline */}
+              {/* Animated gradient underline */}
               <motion.svg
-                className="absolute -bottom-2 left-0 w-full"
+                className="absolute -bottom-1 md:-bottom-2 left-0 w-full"
                 height="8"
                 viewBox="0 0 320 8"
                 fill="none"
@@ -389,11 +238,18 @@ export function CinematicHero() {
               >
                 <motion.path
                   d="M2 4 Q80 1 160 4 T318 4"
-                  stroke="#A88A57"
-                  strokeWidth="1.5"
+                  stroke="url(#heroUnderline)"
+                  strokeWidth="1.8"
                   fill="none"
                   strokeLinecap="round"
                 />
+                <defs>
+                  <linearGradient id="heroUnderline" x1="0" y1="0" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+                    <stop stopColor="#0F6B66" />
+                    <stop offset="0.5" stopColor="#2A9D97" />
+                    <stop offset="1" stopColor="#D89B3F" />
+                  </linearGradient>
+                </defs>
               </motion.svg>
             </span>
             , disputes
@@ -402,10 +258,20 @@ export function CinematicHero() {
           <motion.span
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: reduce ? 0 : 0.9, delay: reduce ? 0 : 0.32, ease: EASE_PREMIUM }}
-            className="block text-[clamp(2.6rem,7vw,5.6rem)]"
+            transition={{
+              duration: reduce ? 0 : 0.9,
+              delay: reduce ? 0 : 0.32,
+              ease: EASE_PREMIUM,
+            }}
+            className="block text-[clamp(2.8rem,8vw,7rem)]"
           >
-            <span className="text-ivory/35 italic font-light" style={{ fontFamily: FONT_DISPLAY }}>&amp;</span> regulatory complexity.
+            <span
+              className="text-ivory/35 italic font-light"
+              style={{ fontFamily: FONT_DISPLAY }}
+            >
+              &amp;
+            </span>{" "}
+            regulatory complexity.
           </motion.span>
         </h1>
 
@@ -413,8 +279,13 @@ export function CinematicHero() {
         <motion.p
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.45, ease: EASE_PREMIUM }}
-          className="mt-8 md:mt-10 max-w-2xl text-base md:text-lg text-ivory/70 leading-relaxed font-sans text-pretty"
+          transition={{
+            duration: reduce ? 0 : 0.8,
+            delay: reduce ? 0 : 0.45,
+            ease: EASE_PREMIUM,
+          }}
+          className="mt-8 md:mt-10 max-w-2xl text-base md:text-lg text-ivory/75 leading-relaxed text-pretty"
+          style={{ fontFamily: FONT_UI }}
         >
           A majority black-owned multidisciplinary law firm in Menlyn Maine,
           Pretoria — integrating legal and financial support across employment,
@@ -425,20 +296,24 @@ export function CinematicHero() {
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.58, ease: EASE_PREMIUM }}
+          transition={{
+            duration: reduce ? 0 : 0.8,
+            delay: reduce ? 0 : 0.58,
+            ease: EASE_PREMIUM,
+          }}
           className="mt-10 md:mt-12 flex flex-col sm:flex-row items-start sm:items-center gap-4"
         >
           <CtaButton
             href="/contact"
             size="lg"
             withArrow
-            className="shine-sweep shadow-brass"
+            className="shine-sweep shadow-teal"
           >
             Book a Consultation
           </CtaButton>
           <a
             href="/practice-areas"
-            className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-ivory/20 text-ivory/90 hover:border-brass/60 hover:bg-brass/[0.06] hover:shadow-brass transition-all duration-500 text-sm font-medium uppercase tracking-luxury backdrop-blur-sm"
+            className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-teal-light/25 text-ivory/90 hover:border-amber/60 hover:bg-amber/[0.08] hover:shadow-amber transition-all duration-500 text-sm font-medium uppercase tracking-luxury backdrop-blur-sm"
             style={{ fontFamily: FONT_UI }}
           >
             Explore Expertise
@@ -449,41 +324,48 @@ export function CinematicHero() {
           </a>
         </motion.div>
 
-        {/* Practice-area ticker — film-strip marquee */}
+        {/* Credibility chips — static discipline pills */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: reduce ? 0 : 1, delay: reduce ? 0 : 0.8 }}
-          className="mt-14 md:mt-16 relative"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduce ? 0 : 0.8,
+            delay: reduce ? 0 : 0.72,
+            ease: EASE_PREMIUM,
+          }}
+          className="mt-12 md:mt-14"
         >
           <div className="flex items-center gap-3 mb-4">
-            <span className="h-px w-8 bg-brass/40" />
-            <span className="text-[10px] font-mono-editorial uppercase tracking-luxury text-brass/70">
+            <span className="h-px w-8 bg-gradient-to-r from-teal-light/50 to-amber/50" />
+            <span
+              className="text-[10px] uppercase tracking-luxury text-teal-light/80"
+              style={{ fontFamily: FONT_MONO }}
+            >
               Disciplines
             </span>
-            <span className="h-px flex-1 bg-gradient-to-r from-brass/30 to-transparent" />
+            <span className="h-px flex-1 bg-gradient-to-r from-amber/30 to-transparent" />
           </div>
-          <div className="relative overflow-hidden">
-            {/* Edge fades */}
-            <div className="absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-charcoal to-transparent z-10 pointer-events-none" />
-            <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-charcoal to-transparent z-10 pointer-events-none" />
-            <motion.div
-              className="flex gap-8 whitespace-nowrap"
-              animate={reduce ? {} : { x: ["0%", "-50%"] }}
-              transition={{ duration: 32, repeat: Infinity, ease: "linear" }}
-            >
-              {[...PRACTICE_TICKER, ...PRACTICE_TICKER, ...PRACTICE_TICKER, ...PRACTICE_TICKER].map(
-                (label, i) => (
-                  <span
-                    key={i}
-                    className="inline-flex items-center gap-3 text-sm font-ui uppercase tracking-[0.18em] text-ivory/55"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-brass/60" aria-hidden="true" />
-                    {label}
-                  </span>
-                )
-              )}
-            </motion.div>
+          <div className="flex flex-wrap gap-2.5">
+            {DISCIPLINES.map((label, i) => (
+              <motion.span
+                key={label}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: reduce ? 0 : 0.5,
+                  delay: reduce ? 0 : 0.8 + i * 0.08,
+                  ease: EASE_PREMIUM,
+                }}
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-ivory/12 bg-ivory/[0.04] backdrop-blur-sm text-xs md:text-[13px] text-ivory/70 hover:border-teal-light/40 hover:text-ivory/90 hover:bg-teal/[0.10] transition-colors duration-300"
+                style={{ fontFamily: FONT_UI }}
+              >
+                <span
+                  className="h-1 w-1 rounded-full bg-gradient-to-r from-teal-light to-amber"
+                  aria-hidden="true"
+                />
+                {label}
+              </motion.span>
+            ))}
           </div>
         </motion.div>
 
@@ -491,84 +373,61 @@ export function CinematicHero() {
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: reduce ? 0 : 0.8, delay: reduce ? 0 : 0.95 }}
-          className="mt-12 md:mt-14 pt-6 border-t border-ivory/10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-8 text-xs font-ui uppercase tracking-[0.18em] text-ivory/55"
+          transition={{
+            duration: reduce ? 0 : 0.8,
+            delay: reduce ? 0 : 0.95,
+          }}
+          className="mt-12 md:mt-14 pt-6 border-t border-ivory/10 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-8 text-xs uppercase tracking-[0.18em] text-ivory/55"
+          style={{ fontFamily: FONT_UI }}
         >
           <span className="inline-flex items-center gap-2">
-            <MapPin className="h-3.5 w-3.5 text-brass" strokeWidth={1.5} />
+            <MapPin className="h-3.5 w-3.5 text-teal-light" strokeWidth={1.5} />
             Menlyn Maine · Pretoria · South Africa
           </span>
-          <span className="hidden sm:inline-block h-3 w-px bg-ivory/20" aria-hidden="true" />
+          <span
+            className="hidden sm:inline-block h-3 w-px bg-ivory/20"
+            aria-hidden="true"
+          />
           <span className="inline-flex items-center gap-2">
-            <span className="h-1 w-1 rounded-full bg-brass-light" aria-hidden="true" />
+            <Scale className="h-3.5 w-3.5 text-amber" strokeWidth={1.5} />
             Majority black-owned
           </span>
-          <span className="hidden sm:inline-block h-3 w-px bg-ivory/20" aria-hidden="true" />
+          <span
+            className="hidden sm:inline-block h-3 w-px bg-ivory/20"
+            aria-hidden="true"
+          />
           <a
             href="tel:+27120000000"
-            className="inline-flex items-center gap-2 hover:text-brass-light transition-colors duration-300"
+            className="inline-flex items-center gap-2 hover:text-amber transition-colors duration-300"
           >
-            <Phone className="h-3.5 w-3.5 text-brass" strokeWidth={1.5} />
+            <Phone className="h-3.5 w-3.5 text-amber" strokeWidth={1.5} />
             +27 12 000 0000
           </a>
         </motion.div>
       </motion.div>
 
-      {/* -------- Scroll cue (bottom center) -------------------------- */}
+      {/* -------- Scroll cue (bottom center) — single infinite animation */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: reduce ? 0 : 1.4, duration: reduce ? 0 : 0.9 }}
+        transition={{ delay: reduce ? 0 : 1.3, duration: reduce ? 0 : 0.9 }}
         className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-2"
         aria-hidden="true"
       >
-        <span className="text-[10px] uppercase tracking-luxury text-ivory/45 font-mono-editorial">
+        <span
+          className="text-[10px] uppercase tracking-luxury text-ivory/45"
+          style={{ fontFamily: FONT_MONO }}
+        >
           Scroll to explore
         </span>
         <div className="relative w-px h-12 bg-ivory/15 overflow-hidden">
           <motion.div
-            className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-brass to-transparent"
+            className="absolute top-0 left-0 right-0 h-4 bg-gradient-to-b from-teal-light via-amber to-transparent"
             animate={reduce ? {} : { y: [-16, 48] }}
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeIn" }}
           />
         </div>
       </motion.div>
     </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Bracket — corner brass framing element                              */
-/* ------------------------------------------------------------------ */
-function Bracket({
-  className = "",
-  corner,
-}: {
-  className?: string;
-  corner: "tl" | "tr" | "bl" | "br";
-}) {
-  const paths: Record<typeof corner, string> = {
-    tl: "M2 32 L2 2 L32 2",
-    tr: "M2 2 L32 2 L32 32",
-    bl: "M2 2 L2 32 L32 32",
-    br: "M2 32 L32 32 L32 2",
-  };
-  return (
-    <motion.svg
-      aria-hidden="true"
-      initial={{ opacity: 0, scale: 0.6 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.9, delay: 0.4, ease: EASE_PREMIUM }}
-      className={`absolute w-8 h-8 md:w-10 md:h-10 text-brass/60 pointer-events-none z-10 ${className}`}
-      viewBox="0 0 34 34"
-      fill="none"
-    >
-      <path
-        d={paths[corner]}
-        stroke="currentColor"
-        strokeWidth="1.2"
-        strokeLinecap="round"
-      />
-    </motion.svg>
   );
 }

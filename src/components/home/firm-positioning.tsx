@@ -37,11 +37,11 @@ export function FirmPositioning() {
   const reduce = useReducedMotion();
 
   return (
-    <section className="relative py-16 md:py-24 bg-ivory overflow-hidden grain-overlay">
-      {/* Subtle gradient mesh background (very subtle, opacity ~0.05) */}
+    <section className="relative py-16 md:py-24 bg-ivory overflow-hidden grain-overlay band-jewel-top">
+      {/* Rich aurora mesh overlay — atmospheric depth (jewel tones) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-mesh-warm opacity-[0.05] pointer-events-none"
+        className="absolute inset-0 bg-mesh-aurora opacity-50 pointer-events-none"
       />
 
       {/* Dot grid background pattern — architectural rhythm at low opacity */}
@@ -103,12 +103,16 @@ export function FirmPositioning() {
               <h2
                 className="text-4xl md:text-5xl lg:text-6xl font-semibold leading-[1.05] text-charcoal text-balance"
                 style={{
-                  fontFamily: "var(--font-cormorant), Georgia, serif",
+                  fontFamily:
+                    "var(--font-fraunces), var(--font-cormorant), Georgia, serif",
                   letterSpacing: "-0.015em",
+                  fontOpticalSizing: "auto",
+                  fontVariationSettings:
+                    '"opsz" 60, "SOFT" 0, "WONK" 0',
                 }}
               >
                 Built for complexity.{" "}
-                <span className="relative inline-block text-forest">
+                <span className="relative inline-block text-gradient-aurora-rich">
                   Trusted for clarity.
                   <svg
                     className="absolute -bottom-2 left-0 w-full"
@@ -195,8 +199,8 @@ export function FirmPositioning() {
                       "group relative p-6 rounded-2xl border overflow-hidden",
                       "transition-[box-shadow,border-color] duration-500",
                       isDark
-                        ? "bg-gradient-forest border-white/[0.06] shadow-premium-md hover:shadow-forest-lg hover:border-brass/30"
-                        : "bg-gradient-ivory border-border shadow-premium-md hover:shadow-brass-lg hover:border-forest/30",
+                        ? "bg-gradient-forest border-white/[0.06] shadow-teal hover:shadow-teal-lg hover:border-teal/30"
+                        : "bg-gradient-ivory border-border shadow-amber hover:shadow-teal-lg hover:border-amber/30",
                       i % 2 === 1 ? "mt-8" : ""
                     )}
                   >

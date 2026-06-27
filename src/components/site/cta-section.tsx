@@ -20,7 +20,12 @@ export function CTASection({
   const reduce = useReducedMotion();
 
   return (
-    <section className={variant === "dark" ? "relative overflow-hidden bg-charcoal text-ivory grain-overlay" : "relative overflow-hidden bg-ivory-warm grain-overlay"}>
+    <section className={variant === "dark" ? "relative overflow-hidden bg-charcoal text-ivory grain-overlay band-jewel-top" : "relative overflow-hidden bg-ivory-warm grain-overlay band-jewel-top"}>
+      {/* Vibrant jewel mesh overlay for rich colour depth */}
+      <div
+        aria-hidden="true"
+        className={variant === "dark" ? "absolute inset-0 bg-mesh-deep-jewel opacity-70 pointer-events-none mix-blend-screen" : "absolute inset-0 bg-mesh-jewel-light opacity-50 pointer-events-none"}
+      />
       {/* Background structure */}
       <div className="absolute inset-0 pointer-events-none">
         {variant === "dark" && (

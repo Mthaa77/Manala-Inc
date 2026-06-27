@@ -28,8 +28,13 @@ export function OfficePresence() {
   return (
     <section
       aria-labelledby="office-presence-heading"
-      className="relative overflow-hidden bg-gradient-ivory"
+      className="relative overflow-hidden bg-gradient-ivory band-jewel-top"
     >
+      {/* Vibrant jewel-tone mesh overlay — adds multi-color depth */}
+      <div
+        aria-hidden
+        className="absolute inset-0 bg-mesh-jewel-light opacity-40 pointer-events-none"
+      />
       {/* Vibrant mesh gradient — atmospheric depth */}
       <div
         aria-hidden
@@ -157,18 +162,16 @@ export function OfficePresence() {
             <h2
               id="office-presence-heading"
               className="text-[clamp(2rem,3.5vw,2.75rem)] leading-[1.05] tracking-[-0.02em] text-charcoal mb-5"
-              style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+              style={{
+                fontFamily:
+                  'var(--font-fraunces), var(--font-cormorant), Georgia, serif',
+                fontWeight: 500,
+                fontOpticalSizing: 'auto',
+                fontVariationSettings: '"opsz" 60, "SOFT" 0, "WONK" 0',
+              }}
             >
               Where to find us.{" "}
-              <span
-                style={{
-                  background:
-                    "linear-gradient(120deg, #7A6238 0%, #A88A57 40%, #B07556 80%)",
-                  WebkitBackgroundClip: "text",
-                  backgroundClip: "text",
-                  WebkitTextFillColor: "transparent",
-                }}
-              >
+              <span className="text-gradient-teal-amber">
                 Visit us.
               </span>
             </h2>
@@ -267,7 +270,7 @@ export function OfficePresence() {
             }}
             className="lg:col-span-5 lg:sticky lg:top-28"
           >
-            <div className="relative rounded-2xl overflow-hidden bg-gradient-forest-radial text-ivory shadow-forest-lg grain-overlay">
+            <div className="relative rounded-2xl overflow-hidden bg-gradient-forest-radial text-ivory shadow-forest-lg grain-overlay border-glow-teal">
               {/* Inner gradient hairline */}
               <div
                 aria-hidden
@@ -284,8 +287,8 @@ export function OfficePresence() {
               />
 
               <div className="relative p-8 md:p-10">
-                {/* Stylized map */}
-                <div className="relative aspect-[5/4] rounded-xl overflow-hidden bg-forest-deep/40 border border-brass/15 mb-6">
+                {/* Stylized map — teal glow border for jewel-tone accent */}
+                <div className="relative aspect-[5/4] rounded-xl overflow-hidden bg-forest-deep/40 border border-teal/25 mb-6">
                   {/* Abstract Pretoria grid */}
                   <svg
                     className="absolute inset-0 w-full h-full"
@@ -380,7 +383,7 @@ export function OfficePresence() {
                   <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
                     <div>
                       <div
-                        className="text-[9px] uppercase tracking-[0.22em] text-brass/90 mb-0.5"
+                        className="text-[9px] uppercase tracking-[0.22em] text-amber/90 mb-0.5"
                         style={{ fontFamily: FONT_MONO }}
                       >
                         Located in
@@ -388,9 +391,12 @@ export function OfficePresence() {
                       <div
                         className="text-[1.1rem] leading-tight text-ivory"
                         style={{
-                          fontFamily: FONT_DISPLAY,
+                          fontFamily:
+                            'var(--font-fraunces), var(--font-cormorant), Georgia, serif',
                           fontStyle: "italic",
                           fontWeight: 500,
+                          fontOpticalSizing: 'auto',
+                          fontVariationSettings: '"opsz" 36',
                         }}
                       >
                         Menlyn Maine · Pretoria
@@ -400,7 +406,7 @@ export function OfficePresence() {
                       href={DIRECTIONS_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-ivory/10 border border-brass/25 backdrop-blur-sm text-[10px] uppercase tracking-[0.16em] text-brass hover:bg-ivory/20 transition-colors"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-ivory/10 border border-teal/30 backdrop-blur-sm text-[10px] uppercase tracking-[0.16em] text-amber hover:bg-teal/20 hover:border-teal/50 transition-colors"
                       style={{ fontFamily: FONT_MONO }}
                       aria-label="Open in Google Maps"
                     >
@@ -419,17 +425,23 @@ export function OfficePresence() {
                   ].map((stat) => (
                     <div
                       key={stat.label}
-                      className="rounded-lg border border-brass/15 bg-charcoal-soft/30 p-3"
+                      className="rounded-lg border border-teal/15 bg-charcoal-soft/30 p-3"
                     >
                       <div
-                        className="text-[9px] uppercase tracking-[0.18em] text-brass/80 mb-1"
+                        className="text-[9px] uppercase tracking-[0.18em] text-teal-light/80 mb-1"
                         style={{ fontFamily: FONT_MONO }}
                       >
                         {stat.label}
                       </div>
                       <div
                         className="text-[14px] text-ivory"
-                        style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+                        style={{
+                          fontFamily:
+                            'var(--font-fraunces), var(--font-cormorant), Georgia, serif',
+                          fontWeight: 500,
+                          fontOpticalSizing: 'auto',
+                          fontVariationSettings: '"opsz" 36',
+                        }}
                       >
                         {stat.value}
                       </div>
@@ -440,7 +452,7 @@ export function OfficePresence() {
                 {/* CTA */}
                 <Link
                   href="/contact"
-                  className="group relative flex w-full items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-brass text-ivory text-sm font-medium shadow-brass transition-all duration-300 hover:shadow-brass-lg overflow-hidden"
+                  className="group relative flex w-full items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-brass text-ivory text-sm font-medium shadow-amber transition-all duration-300 hover:shadow-amber overflow-hidden"
                   style={{ fontFamily: FONT_UI }}
                 >
                   <span
@@ -484,7 +496,7 @@ function InfoCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="relative rounded-xl border border-ivory-deep/60 bg-ivory p-4 transition-all duration-300 hover:border-brass/40 hover:shadow-premium-sm">
+    <div className="relative rounded-xl border border-ivory-deep/60 bg-ivory p-4 transition-all duration-300 hover:border-teal/40 hover:shadow-teal">
       <div className="flex items-start gap-3.5">
         <div className="shrink-0 inline-flex items-center justify-center h-10 w-10 rounded-lg bg-gradient-forest shadow-forest">
           <Icon className="h-4.5 w-4.5 text-ivory" strokeWidth={1.5} />
@@ -504,7 +516,7 @@ function InfoCard({
               href={href}
               target={external ? "_blank" : undefined}
               rel={external ? "noopener noreferrer" : undefined}
-              className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-brass hover:text-brass-deep transition-colors"
+              className="mt-2 inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.18em] text-teal hover:text-teal-deep transition-colors"
               style={{ fontFamily: FONT_MONO }}
             >
               {cta}

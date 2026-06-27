@@ -11,8 +11,13 @@ export function HomeFaq() {
   const featured = generalFaqs.slice(0, 5);
 
   return (
-    <section className="py-16 md:py-24 bg-ivory">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="relative overflow-hidden py-16 md:py-24 bg-ivory band-jewel-top">
+      {/* Vibrant jewel mesh overlay for rich colour depth */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-mesh-jewel-light opacity-50 pointer-events-none"
+      />
+      <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
         <div className="grid lg:grid-cols-12 gap-10 lg:gap-16">
           {/* Left: heading */}
           <div className="lg:col-span-5">
@@ -20,6 +25,8 @@ export function HomeFaq() {
               eyebrow="Common Questions"
               title="Frequently asked questions."
               description="Answers to the questions clients most often ask before engaging the firm. For specific matters, please contact us directly."
+              gradient
+              gradientVariant="teal-amber"
             />
             <div className="mt-8 hidden lg:block">
               <CtaButton href="/contact" variant="outline" withArrow>

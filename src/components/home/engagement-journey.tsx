@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 /* ------------------------------------------------------------------ */
 /*  Premium font constants (Tailwind 4 safe)                          */
 /* ------------------------------------------------------------------ */
-const FONT_DISPLAY = 'var(--font-cormorant), Georgia, "Times New Roman", serif';
+const FONT_DISPLAY = 'var(--font-fraunces), var(--font-cormorant), Georgia, "Times New Roman", serif';
 const FONT_UI = 'var(--font-jakarta), system-ui, -apple-system, sans-serif';
 const FONT_MONO = 'var(--font-plex-mono), ui-monospace, "SF Mono", monospace';
 
