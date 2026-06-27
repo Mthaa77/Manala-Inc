@@ -402,7 +402,7 @@ export function PracticeAreaCard({
           {/* Tagline */}
           <p
             className={cn(
-              "text-stone leading-relaxed mb-5 flex-1",
+              "text-charcoal-soft leading-relaxed mb-5 flex-1",
               featured ? "text-base" : "text-sm"
             )}
           >
@@ -481,7 +481,7 @@ export function PracticeAreaCard({
           </div>
 
           {/* -------- Matter count + FAQ count meta -------------------- */}
-          <div className="mb-4 flex items-center gap-2 text-xs text-stone/60">
+          <div className="mb-4 flex items-center gap-2 text-xs text-charcoal-soft/70">
             <span
               aria-hidden="true"
               className={cn("inline-block h-1 w-1 rounded-full", t.stepFill, "opacity-60")}

@@ -138,9 +138,9 @@ const GRADIENT_CLASS: Record<
 };
 
 const SIZE_CLASS: Record<NonNullable<AnimatedSectionHeadingProps["size"]>, string> = {
-  md: "text-2xl md:text-3xl lg:text-4xl",
-  lg: "text-3xl md:text-4xl lg:text-5xl",
-  xl: "text-4xl md:text-5xl lg:text-6xl",
+  md: "text-3xl md:text-4xl lg:text-5xl",
+  lg: "text-4xl md:text-5xl lg:text-6xl",
+  xl: "text-5xl md:text-6xl lg:text-7xl",
 };
 
 export function AnimatedSectionHeading({
@@ -200,8 +200,8 @@ export function AnimatedSectionHeading({
             fontOpticalSizing: "auto",
             fontVariationSettings: '"opsz" 60, "SOFT" 0, "WONK" 0',
             textShadow: gradient
-              ? "0 2px 4px rgba(28,27,25,0.06), 0 10px 28px -6px rgba(28,27,25,0.10)"
-              : "0 2px 4px rgba(28,27,25,0.08), 0 12px 32px -8px rgba(28,27,25,0.12), 0 1px 0 rgba(255,255,255,0.5)",
+              ? "0 1px 2px rgba(28,27,25,0.04), 0 4px 12px rgba(28,27,25,0.08), 0 16px 40px -8px rgba(28,27,25,0.12)"
+              : "0 1px 2px rgba(28,27,25,0.06), 0 4px 12px rgba(28,27,25,0.10), 0 16px 40px -8px rgba(28,27,25,0.14), 0 1px 0 rgba(255,255,255,0.5)",
           }}
         >
           {title}

@@ -120,7 +120,7 @@ export function TrustIndicators() {
                           aria-label="Verified"
                         />
                       </div>
-                      <p className="text-xs text-stone leading-relaxed mt-1">
+                      <p className="text-xs text-charcoal-soft leading-relaxed mt-1">
                         {indicator.description}
                       </p>
                     </div>
@@ -162,7 +162,7 @@ export function TrustIndicators() {
                         aria-label="Verified"
                       />
                     </div>
-                    <p className="text-xs text-stone leading-relaxed mt-1">
+                    <p className="text-xs text-charcoal-soft leading-relaxed mt-1">
                       {indicator.description}
                     </p>
                   </div>
