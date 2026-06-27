@@ -17,6 +17,7 @@ import { RouteTransitionProgress } from "@/components/site/route-transition-prog
 import { BackToTop } from "@/components/site/back-to-top";
 import { MobileFab } from "@/components/site/mobile-fab";
 import { LazyOverlays } from "@/components/site/lazy-overlays";
+import { FloatingContact } from "@/components/site/floating-contact";
 import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
@@ -161,6 +162,7 @@ export default function RootLayout({
         <Footer />
         <BackToTop />
         <MobileFab />
+        <FloatingContact />
         <CookieConsentBanner />
         <LazyOverlays />
         <Toaster />
