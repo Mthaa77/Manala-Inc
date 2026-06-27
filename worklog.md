@@ -3361,3 +3361,24 @@ Stage Summary:
 - .env.example documents the single required env var (DATABASE_URL for Prisma SQLite).
 - Commit 89d7220 contains the cleanup on top of existing history (UUID-named prior commits preserved — user may squash if desired).
 - Next step for user: create GitHub repo, generate Personal Access Token, add remote, push.
+
+---
+Task ID: 6
+Agent: main (orchestrator)
+Task: Push cleaned repo to GitHub using user-provided Personal Access Token.
+
+Work Log:
+- User provided classic PAT (ghp_...) with full `repo` scope (plus admin:org, workflow, etc.).
+- Verified token via GET /user — username confirmed: Gee7pips.
+- Created private repo via POST /user/repos: Gee7pips/manala-website (private, default branch main, no auto_init).
+- Added remote with token-embedded URL, renamed local branch to main, ran `git push -u origin main`.
+- Push succeeded — all 19 commits + 228 files uploaded.
+- Verified via API: repo exists at https://github.com/Gee7pips/manala-website, private, default_branch=main, top-level contents match expected (src/, public/, prisma/, .env.example, README.md, etc.). .env NOT present (gitignored correctly).
+- Scrubbed token from local .git/config via `git remote set-url` → replaced with clean https://github.com/Gee7pips/manala-website.git URL. Confirmed 0 occurrences of "ghp_" in .git/config.
+
+Stage Summary:
+- LIVE REPO: https://github.com/Gee7pips/manala-website (private)
+- 228 files, 5.7MB, 19 commits pushed to main branch.
+- No secrets in repo (.env, db/custom.db, tokens all excluded).
+- Local .git/config cleaned — token no longer stored locally.
+- ACTION ITEM FOR USER: Revoke the PAT at https://github.com/settings/tokens since it was shared in plaintext.
