@@ -209,7 +209,7 @@ function MagneticCard({
         {/* Tag — mono editorial */}
         <div className="flex items-center justify-between mb-6">
           <span
-            className="text-[10px] uppercase tracking-luxury text-brass/70"
+            className="text-[10px] uppercase tracking-luxury text-brass"
             style={{ fontFamily: "var(--font-plex-mono), monospace" }}
           >
             {value.tag}
@@ -240,7 +240,7 @@ function MagneticCard({
         </h3>
 
         {/* Description */}
-        <p className="text-sm md:text-base text-stone leading-relaxed">
+        <p className="text-sm md:text-base text-charcoal-soft leading-relaxed">
           {value.description}
         </p>
 
