@@ -88,6 +88,24 @@ const SLIDES: Slide[] = [
     alt: "Thato Manala — Kgora Ledwaba Attorney, Manala & Co Incorporated",
     position: "center 32%",
   },
+  {
+    src: "/images/hero-carousel/building-exterior-1600.jpg",
+    srcMobile: "/images/hero-carousel/building-exterior-800.jpg",
+    alt: "Manala & Co Incorporated offices — modern professional building at Park Lane West",
+    position: "center 45%",
+  },
+  {
+    src: "/images/hero-carousel/building-atrium-1600.jpg",
+    srcMobile: "/images/hero-carousel/building-atrium-800.jpg",
+    alt: "Manala & Co Incorporated — modern collaborative office atrium with contemporary spaces",
+    position: "center 50%",
+  },
+  {
+    src: "/images/hero-carousel/building-office-1600.jpg",
+    srcMobile: "/images/hero-carousel/building-office-800.jpg",
+    alt: "Manala & Co Incorporated — open-plan office workspace with professional setup",
+    position: "center 40%",
+  },
 ];
 
 const SLIDE_DURATION = 6000; // ms each slide is visible

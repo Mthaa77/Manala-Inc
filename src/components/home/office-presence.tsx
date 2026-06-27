@@ -2,7 +2,10 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { MapPin, Clock, Phone, Mail, ExternalLink, ArrowRight } from "lucide-react";
+import Image from "next/image";
+import { MapPin, Clock, Phone, Mail, ExternalLink, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { useState, useEffect } from "react";
+import { cn } from "@/lib/utils";
 import { siteConfig } from "@/data/siteConfig";
 
 /* ------------------------------------------------------------------ */
@@ -22,8 +25,52 @@ const DIRECTIONS_URL = `https://www.google.com/maps/search/?api=1&query=${encode
 /* ------------------------------------------------------------------ */
 /*  Component                                                         */
 /* ------------------------------------------------------------------ */
+/* Building images for carousel */
+const BUILDING_IMAGES = [
+  {
+    src: "/images/hero-carousel/building-exterior-1600.jpg",
+    srcMobile: "/images/hero-carousel/building-exterior-800.jpg",
+    alt: "Manala & Co offices — modern building exterior at Park Lane West, Menlyn Maine",
+    caption: "Modern Professional Building",
+  },
+  {
+    src: "/images/hero-carousel/building-atrium-1600.jpg",
+    srcMobile: "/images/hero-carousel/building-atrium-800.jpg",
+    alt: "Collaborative office atrium with contemporary spaces",
+    caption: "Collaborative Workspace",
+  },
+  {
+    src: "/images/hero-carousel/building-office-1600.jpg",
+    srcMobile: "/images/hero-carousel/building-office-800.jpg",
+    alt: "Open-plan office workspace with professional setup and city views",
+    caption: "Modern Office Environment",
+  },
+];
+
 export function OfficePresence() {
   const reduce = useReducedMotion();
+  const [activeImage, setActiveImage] = useState(0);
+  const [autoplay, setAutoplay] = useState(true);
+
+  useEffect(() => {
+    if (reduce || !autoplay) return;
+    const interval = setInterval(() => {
+      setActiveImage((prev) => (prev + 1) % BUILDING_IMAGES.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [autoplay, reduce]);
+
+  const nextImage = () => {
+    setAutoplay(false);
+    setActiveImage((prev) => (prev + 1) % BUILDING_IMAGES.length);
+  };
+
+  const prevImage = () => {
+    setAutoplay(false);
+    setActiveImage(
+      (prev) => (prev - 1 + BUILDING_IMAGES.length) % BUILDING_IMAGES.length
+    );
+  };
 
   return (
     <section
@@ -287,109 +334,83 @@ export function OfficePresence() {
               />
 
               <div className="relative p-8 md:p-10">
-                {/* Stylized map — teal glow border for jewel-tone accent */}
+                {/* Building image carousel */}
                 <div className="relative aspect-[5/4] rounded-xl overflow-hidden bg-forest-deep/40 border border-teal/25 mb-6">
-                  {/* Abstract Pretoria grid */}
-                  <svg
-                    className="absolute inset-0 w-full h-full"
-                    viewBox="0 0 500 400"
-                    preserveAspectRatio="none"
-                    fill="none"
-                    aria-hidden
-                  >
-                    {/* Major roads (horizontal) */}
-                    <line x1="0" y1="120" x2="500" y2="120" stroke="#A88A57" strokeWidth="1.2" opacity="0.35" />
-                    <line x1="0" y1="220" x2="500" y2="220" stroke="#A88A57" strokeWidth="1.5" opacity="0.5" />
-                    <line x1="0" y1="300" x2="500" y2="300" stroke="#A88A57" strokeWidth="1" opacity="0.25" />
-                    {/* Major roads (vertical) */}
-                    <line x1="130" y1="0" x2="130" y2="400" stroke="#A88A57" strokeWidth="1" opacity="0.25" />
-                    <line x1="250" y1="0" x2="250" y2="400" stroke="#A88A57" strokeWidth="1.5" opacity="0.5" />
-                    <line x1="370" y1="0" x2="370" y2="400" stroke="#A88A57" strokeWidth="1" opacity="0.25" />
-                    {/* Diagonal artery */}
-                    <line x1="0" y1="400" x2="500" y2="0" stroke="#A88A57" strokeWidth="1" opacity="0.18" />
-                    <line x1="0" y1="0" x2="500" y2="400" stroke="#A88A57" strokeWidth="0.8" opacity="0.15" />
-                    {/* Subtle blocks */}
-                    <rect x="150" y="140" width="80" height="60" stroke="#F6F2EA" strokeWidth="0.5" opacity="0.06" />
-                    <rect x="280" y="240" width="70" height="50" stroke="#F6F2EA" strokeWidth="0.5" opacity="0.06" />
-                    <rect x="60" y="240" width="60" height="50" stroke="#F6F2EA" strokeWidth="0.5" opacity="0.06" />
-                    <rect x="380" y="140" width="80" height="60" stroke="#F6F2EA" strokeWidth="0.5" opacity="0.06" />
+                  {/* Images */}
+                  {BUILDING_IMAGES.map((image, idx) => (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: activeImage === idx ? 1 : 0 }}
+                      transition={{ duration: 0.6 }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={image.src}
+                        alt={image.alt}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        priority={idx === 0}
+                      />
+                      {/* Gradient overlay for text contrast */}
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            "linear-gradient(to top, rgba(15,14,10,0.7) 0%, transparent 50%)",
+                        }}
+                      />
+                    </motion.div>
+                  ))}
 
-                    {/* Pulsing location marker at center */}
-                    <g>
-                      {/* Outer pulse rings */}
-                      <circle
-                        cx="250"
-                        cy="200"
-                        r="30"
-                        stroke="#C2A679"
-                        strokeWidth="1"
-                        opacity="0.4"
-                      >
-                        {!reduce && (
-                          <animate
-                            attributeName="r"
-                            from="20"
-                            to="45"
-                            dur="2.6s"
-                            repeatCount="indefinite"
-                          />
+                  {/* Navigation controls */}
+                  <button
+                    onClick={prevImage}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-ivory/10 border border-teal/30 backdrop-blur-sm hover:bg-teal/20 hover:border-teal/50 transition-colors"
+                    aria-label="Previous image"
+                  >
+                    <ChevronLeft className="h-5 w-5 text-ivory" />
+                  </button>
+                  <button
+                    onClick={nextImage}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 p-2 rounded-full bg-ivory/10 border border-teal/30 backdrop-blur-sm hover:bg-teal/20 hover:border-teal/50 transition-colors"
+                    aria-label="Next image"
+                  >
+                    <ChevronRight className="h-5 w-5 text-ivory" />
+                  </button>
+
+                  {/* Dot indicators */}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
+                    {BUILDING_IMAGES.map((_, idx) => (
+                      <button
+                        key={idx}
+                        onClick={() => {
+                          setAutoplay(false);
+                          setActiveImage(idx);
+                        }}
+                        className={cn(
+                          "h-2 rounded-full transition-all",
+                          activeImage === idx
+                            ? "w-6 bg-ivory"
+                            : "w-2 bg-ivory/40 hover:bg-ivory/60"
                         )}
-                        {!reduce && (
-                          <animate
-                            attributeName="opacity"
-                            from="0.6"
-                            to="0"
-                            dur="2.6s"
-                            repeatCount="indefinite"
-                          />
-                        )}
-                      </circle>
-                      <circle
-                        cx="250"
-                        cy="200"
-                        r="20"
-                        stroke="#C2A679"
-                        strokeWidth="1.2"
-                        opacity="0.6"
-                      >
-                        {!reduce && (
-                          <animate
-                            attributeName="r"
-                            from="14"
-                            to="30"
-                            dur="2.6s"
-                            begin="0.8s"
-                            repeatCount="indefinite"
-                          />
-                        )}
-                        {!reduce && (
-                          <animate
-                            attributeName="opacity"
-                            from="0.7"
-                            to="0"
-                            dur="2.6s"
-                            begin="0.8s"
-                            repeatCount="indefinite"
-                          />
-                        )}
-                      </circle>
-                      {/* Center pin */}
-                      <circle cx="250" cy="200" r="8" fill="#A88A57" />
-                      <circle cx="250" cy="200" r="3" fill="#F6F2EA" />
-                    </g>
-                  </svg>
+                        aria-label={`Go to image ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
 
                   {/* Label overlay */}
-                  <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-3">
+                  <div className="absolute bottom-3 left-3 right-12 flex items-end gap-3">
                     <div>
                       <div
                         className="text-[9px] uppercase tracking-[0.22em] text-amber/90 mb-0.5"
                         style={{ fontFamily: FONT_MONO }}
                       >
-                        Located in
+                        {BUILDING_IMAGES[activeImage].caption}
                       </div>
                       <div
-                        className="text-[1.1rem] leading-tight text-ivory"
+                        className="text-[1rem] leading-tight text-ivory"
                         style={{
                           fontFamily:
                             'var(--font-fraunces), var(--font-cormorant), Georgia, serif',
@@ -402,17 +423,6 @@ export function OfficePresence() {
                         Menlyn Maine · Pretoria
                       </div>
                     </div>
-                    <a
-                      href={DIRECTIONS_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-ivory/10 border border-teal/30 backdrop-blur-sm text-[10px] uppercase tracking-[0.16em] text-amber hover:bg-teal/20 hover:border-teal/50 transition-colors"
-                      style={{ fontFamily: FONT_MONO }}
-                      aria-label="Open in Google Maps"
-                    >
-                      Map
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
                   </div>
                 </div>
 
