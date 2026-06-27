@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { CountUp } from "@/components/site/count-up";
+import { cn } from "@/lib/utils";
 
 /* -------------------------------------------------------------------------- */
 /* Data                                                                       */
@@ -50,8 +51,14 @@ export function ImpactStatsBanner() {
   return (
     <section
       aria-label="Firm impact and credentials"
-      className="relative border-y border-border/60 bg-ivory-warm/30 overflow-hidden"
+      className="relative border-y border-border/60 bg-ivory-warm/30 overflow-hidden band-jewel-top"
     >
+      {/* Vibrant jewel mesh overlay — multi-colour atmospheric depth */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-mesh-jewel-light opacity-55 pointer-events-none"
+      />
+
       {/* Subtle architectural SVG guide lines */}
       <svg
         className="absolute inset-0 w-full h-full opacity-[0.03] pointer-events-none"
@@ -75,6 +82,10 @@ export function ImpactStatsBanner() {
         }}
         aria-hidden="true"
       />
+
+      {/* Ambient colour orbs — teal + brass + copper for richness */}
+      <div aria-hidden className="absolute top-0 left-[15%] w-[300px] h-[300px] rounded-full opacity-[0.06] blur-3xl bg-teal pointer-events-none" />
+      <div aria-hidden className="absolute bottom-0 right-[20%] w-[280px] h-[280px] rounded-full opacity-[0.05] blur-3xl bg-brass pointer-events-none" />
 
       {/* Subtle brass horizontal line above stats */}
       <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brass/30 to-transparent" />
@@ -103,8 +114,15 @@ export function ImpactStatsBanner() {
                     ease: [0.22, 1, 0.36, 1],
                   }}
                 >
-                  {/* Animated counter */}
-                  <div className="font-serif text-5xl lg:text-6xl font-semibold text-forest transition-all duration-500 group-hover:scale-105 group-hover:text-forest-light">
+                  {/* Animated counter — multi-colour jewel gradient fill */}
+                  <div
+                    className="font-serif text-5xl lg:text-6xl font-semibold text-gradient-jewel transition-all duration-500 group-hover:scale-105"
+                    style={{
+                      fontFamily: "var(--font-fraunces), var(--font-cormorant), Georgia, serif",
+                      fontOpticalSizing: "auto",
+                      fontVariationSettings: '"opsz" 60',
+                    }}
+                  >
                     <CountUp
                       value={stat.value}
                       suffix={stat.suffix}
@@ -113,14 +131,12 @@ export function ImpactStatsBanner() {
                     />
                   </div>
 
-                  {/* Decorative dot pattern */}
+                  {/* Decorative accent bar — per-stat colour cycle */}
                   <div
                     className="flex items-center justify-center gap-1 mt-3 mb-3"
                     aria-hidden="true"
                   >
-                    <span className="h-1 w-1 rounded-full bg-brass/40" />
-                    <span className="h-1 w-1 rounded-full bg-brass/60" />
-                    <span className="h-1 w-1 rounded-full bg-brass/40" />
+                    <span className={cn("h-1 w-6 rounded-full", ["bg-teal", "bg-brass", "bg-copper", "bg-teal-light", "bg-amber"][i % 5])} />
                   </div>
 
                   {/* Label */}
@@ -134,11 +150,15 @@ export function ImpactStatsBanner() {
                   </p>
                 </motion.div>
 
-                {/* Brass vertical divider (between items, not after last) */}
+                {/* Gradient vertical divider (between items, not after last) */}
                 {i < stats.length - 1 && (
                   <div
-                    className="h-16 w-px bg-border/40 self-center flex-shrink-0"
+                    className="h-16 w-px self-center flex-shrink-0"
                     aria-hidden="true"
+                    style={{
+                      background:
+                        "linear-gradient(to bottom, transparent, rgba(15,107,102,0.30), rgba(168,138,87,0.40), rgba(176,117,86,0.30), transparent)",
+                    }}
                   />
                 )}
               </div>
@@ -162,8 +182,15 @@ export function ImpactStatsBanner() {
                   ease: [0.22, 1, 0.36, 1],
                 }}
               >
-                {/* Animated counter */}
-                <div className="font-serif text-5xl font-semibold text-forest transition-all duration-500 group-hover:scale-105 group-hover:text-forest-light">
+                {/* Animated counter — multi-colour jewel gradient fill */}
+                <div
+                  className="font-serif text-5xl font-semibold text-gradient-jewel transition-all duration-500 group-hover:scale-105"
+                  style={{
+                    fontFamily: "var(--font-fraunces), var(--font-cormorant), Georgia, serif",
+                    fontOpticalSizing: "auto",
+                    fontVariationSettings: '"opsz" 60',
+                  }}
+                >
                   <CountUp
                     value={stat.value}
                     suffix={stat.suffix}
@@ -172,14 +199,12 @@ export function ImpactStatsBanner() {
                   />
                 </div>
 
-                {/* Decorative dot pattern */}
+                {/* Decorative accent bar — per-stat colour cycle */}
                 <div
                   className="flex items-center justify-center gap-1 mt-3 mb-3"
                   aria-hidden="true"
                 >
-                  <span className="h-1 w-1 rounded-full bg-brass/40" />
-                  <span className="h-1 w-1 rounded-full bg-brass/60" />
-                  <span className="h-1 w-1 rounded-full bg-brass/40" />
+                  <span className={cn("h-1 w-6 rounded-full", ["bg-teal", "bg-brass", "bg-copper", "bg-teal-light", "bg-amber"][i % 5])} />
                 </div>
 
                 {/* Label */}

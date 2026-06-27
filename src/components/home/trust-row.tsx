@@ -11,6 +11,7 @@ import {
   FileCheck,
   type LucideIcon,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 /* ------------------------------------------------------------------ */
 /* TrustRow — cinematic dual-row marquee                               */
@@ -26,24 +27,25 @@ interface TrustItem {
   icon: LucideIcon;
   label: string;
   meta: string;
+  accent: "teal" | "brass" | "copper";
 }
 
 const TOP_ROW: TrustItem[] = [
-  { icon: MapPin, label: "Menlyn Maine", meta: "Pretoria · GP" },
-  { icon: Layers, label: "Multidisciplinary Practice", meta: "Legal + Financial" },
-  { icon: Scale, label: "Integrated Perspective", meta: "Law × Accounting" },
-  { icon: ShieldCheck, label: "Confidential Support", meta: "Discreet · Privileged" },
-  { icon: Landmark, label: "Majority Black-Owned", meta: "B-BBEE Aligned" },
-  { icon: FileCheck, label: "POPIA Compliant", meta: "PAIA Accessible" },
+  { icon: MapPin, label: "Menlyn Maine", meta: "Pretoria · GP", accent: "teal" },
+  { icon: Layers, label: "Multidisciplinary Practice", meta: "Legal + Financial", accent: "brass" },
+  { icon: Scale, label: "Integrated Perspective", meta: "Law × Accounting", accent: "copper" },
+  { icon: ShieldCheck, label: "Confidential Support", meta: "Discreet · Privileged", accent: "teal" },
+  { icon: Landmark, label: "Majority Black-Owned", meta: "B-BBEE Aligned", accent: "brass" },
+  { icon: FileCheck, label: "POPIA Compliant", meta: "PAIA Accessible", accent: "copper" },
 ];
 
 const BOTTOM_ROW: TrustItem[] = [
-  { icon: Scale, label: "Employment Law", meta: "CCMA · Labour Court" },
-  { icon: Landmark, label: "Competition Law", meta: "Merge Notifications" },
-  { icon: ShieldCheck, label: "Civil Litigation", meta: "High Court · ADR" },
-  { icon: Layers, label: "Public Law", meta: "Administrative · Constitutional" },
-  { icon: FileCheck, label: "Forensic Investigations", meta: "Internal · Regulatory" },
-  { icon: MapPin, label: "Pretoria · South Africa", meta: "25°46′S · 28°16′E" },
+  { icon: Scale, label: "Employment Law", meta: "CCMA · Labour Court", accent: "brass" },
+  { icon: Landmark, label: "Competition Law", meta: "Merge Notifications", accent: "copper" },
+  { icon: ShieldCheck, label: "Civil Litigation", meta: "High Court · ADR", accent: "teal" },
+  { icon: Layers, label: "Public Law", meta: "Administrative · Constitutional", accent: "brass" },
+  { icon: FileCheck, label: "Forensic Investigations", meta: "Internal · Regulatory", accent: "copper" },
+  { icon: MapPin, label: "Pretoria · South Africa", meta: "25°46′S · 28°16′E", accent: "teal" },
 ];
 
 export function TrustRow() {
@@ -148,12 +150,41 @@ function MarqueeRow({
 }
 
 function MarqueeItem({ item }: { item: TrustItem }) {
+  // Per-item accent colour mapping for visual variety across the marquee
+  const accentMap = {
+    teal: {
+      ring: "border-teal/30 group-hover:border-teal/60 group-hover:bg-teal/10",
+      icon: "text-teal-light group-hover:text-teal",
+      connector: "from-transparent via-teal/40 to-transparent",
+      glow: "group-hover:shadow-[0_0_18px_-2px_rgba(15,107,102,0.45)]",
+    },
+    brass: {
+      ring: "border-brass/30 group-hover:border-brass/60 group-hover:bg-brass/10",
+      icon: "text-brass-light group-hover:text-brass",
+      connector: "from-transparent via-brass/40 to-transparent",
+      glow: "group-hover:shadow-[0_0_18px_-2px_rgba(168,138,87,0.45)]",
+    },
+    copper: {
+      ring: "border-copper/30 group-hover:border-copper/60 group-hover:bg-copper/10",
+      icon: "text-copper-light group-hover:text-copper",
+      connector: "from-transparent via-copper/40 to-transparent",
+      glow: "group-hover:shadow-[0_0_18px_-2px_rgba(176,117,86,0.45)]",
+    },
+  } as const;
+  const a = accentMap[item.accent];
+
   return (
     <div className="group inline-flex items-center gap-3 md:gap-4 cursor-default">
-      {/* Icon — brass ring */}
-      <div className="relative flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full border border-brass/30 bg-brass/[0.04] text-brass-light transition-all duration-500 group-hover:border-brass/60 group-hover:bg-brass/10 group-hover:scale-110">
-        <item.icon className="h-3.5 w-3.5 md:h-4 md:w-4" strokeWidth={1.5} />
-        <span className="absolute inset-0 rounded-full border border-brass/20 opacity-0 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500" />
+      {/* Icon — accent-coloured ring */}
+      <div
+        className={cn(
+          "relative flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-full border bg-white/[0.04] transition-all duration-500 group-hover:scale-110",
+          a.ring,
+          a.glow
+        )}
+      >
+        <item.icon className={cn("h-3.5 w-3.5 md:h-4 md:w-4 transition-colors duration-300", a.icon)} strokeWidth={1.5} />
+        <span className={cn("absolute inset-0 rounded-full border opacity-0 group-hover:opacity-100 group-hover:scale-150 transition-all duration-500", a.ring)} />
       </div>
       {/* Label + meta */}
       <div className="flex items-baseline gap-2 md:gap-3">
@@ -170,10 +201,10 @@ function MarqueeItem({ item }: { item: TrustItem }) {
           {item.meta}
         </span>
       </div>
-      {/* Brass connector */}
+      {/* Accent connector */}
       <span
         aria-hidden
-        className="ml-2 md:ml-4 h-3 w-px bg-gradient-to-b from-transparent via-brass/40 to-transparent"
+        className={cn("ml-2 md:ml-4 h-3 w-px bg-gradient-to-b", a.connector)}
       />
     </div>
   );

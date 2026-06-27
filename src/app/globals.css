@@ -64,6 +64,7 @@
   --color-stone: var(--stone);
   --color-stone-light: var(--stone-light);
   --color-copper: var(--copper);
+  --color-copper-light: var(--copper-light);
   --color-copper-deep: var(--copper-deep);
 
   /* Jewel-tone palette — Phase 15 vibrant additions */
@@ -93,6 +94,7 @@
   --brass-light: #C2A679;    /* lighter brass for highlights */
   --stone: #8C8579;          /* stone grey neutral */
   --copper: #B07556;         /* warm copper accent (optional) */
+  --copper-light: #C98B7A;   /* lighter copper for highlights on dark */
 
   /* Extended premium palette — Phase 12 additions for richer gradients + depth */
   --forest-deep: #1A241D;    /* deepest forest, near-black green for contrast */
@@ -976,6 +978,13 @@
 }
 @utility text-gradient-warm-rich {
   background: linear-gradient(135deg, #8A553E 0%, #B07556 30%, #D89B3F 60%, #C2A679 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+@utility text-gradient-amber-soft {
+  background: linear-gradient(120deg, #E8D9B8 0%, #D89B3F 45%, #C2A679 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

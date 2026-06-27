@@ -3184,3 +3184,59 @@ Unresolved Issues / Next-Phase Recommendations:
 3. **editorial-pullquote** (idx 10) has no mesh/band — could add a subtle jewel divider.
 4. **Cookie banner** still overlaps hero on first visit (pre-existing).
 5. **Cron job reverts work** — the webDevReview cron (#234694) reverted the previous session's work. This session's work may also be reverted if the cron runs a git checkout. Should investigate the cron's behaviour.
+
+---
+Task ID: 5
+Agent: main (session continuation)
+Task: Add official company images uploaded by user (R.jpeg team group photo + 5W6A8879.jpg partners photo)
+
+Work Log:
+- Analyzed both uploaded images via VLM CLI:
+  - R.jpeg: 6-person team group portrait (3 men, 3 women), studio setting, formal attire → ideal for Team section
+  - 5W6A8879.jpg: two partners in modern lounge with warm pink/purple ambient lighting → ideal for Leadership/About section, adds colour variety
+- Optimized both images with sharp into responsive sizes (640/1024/1600/2400w, JPG + WebP):
+  - team-group-*.jpg/webp (27–226KB per size)
+  - partners-*.jpg/webp (34–258KB per size)
+  - Placed in /public/images/
+- Integrated team group photo into TeamPreview as large editorial feature banner:
+  - Full-width image (16/10 mobile, 2/1 desktop) with parallax scroll effect
+  - Dual gradient scrims (charcoal bottom + brass/forest soft-light) for caption legibility + colour harmony
+  - "Official Portrait" badge (top-left, animated pulse dot), "Manala & Co · 2026" stamp (top-right, backdrop-blur pill)
+  - Bottom caption block with italic Fraunces headline "One coordinated team — not adjacent practices." + location pill
+  - Premium corner accent marks (brass hairline borders)
+  - All animation gated by useReducedMotion()
+- Integrated partners photo into FirmPositioning right column (above existing 2x2 stat grid):
+  - 4/3 aspect portrait with parallax scroll
+  - Warm gradient overlay (charcoal bottom + brass/teal soft-light) harmonizes image's ambient pink/purple lighting with site palette
+  - "Leadership" badge (top-left), italic Fraunces caption "Strategic counsel, delivered with commercial instinct."
+  - Corner accent marks, shadow-teal-lg border treatment
+  - Preserved all existing stat panels below
+- Added new `text-gradient-amber-soft` utility to globals.css (soft amber #E8D9B8→#D89B3F→#C2A679) for caption text on dark image overlays
+- Updated next.config.ts: images.qualities [75, 85], formats [avif, webp], allowedDevOrigins for space-z.ai preview
+- Verified: bun run lint 0 errors, dev server clean compile, agent-browser confirms both images render, VLM scores 8/10 visual richness on both sections, no cropping issues
+
+Stage Summary:
+- Both official company images successfully integrated into the homepage with premium editorial framing
+- TeamPreview now leads with the real team group photo (powerful social proof) before the 3 individual cards
+- FirmPositioning now features the partners portrait as a leadership visual, adding warmth and human presence
+- Image optimization: responsive sizes + WebP format + AVIF support configured
+- Colour harmony: warm gradient overlays bridge the photos' ambient lighting with the site's ivory/forest/brass palette
+- Remaining: 3 lower sections (trust-row, impact-stats-banner, editorial-pullquote) still use muted palettes per prior worklog note — could add mesh/band for consistency with Phase 15 jewel palette
+
+---
+Task ID: 5-b
+Agent: main (session continuation)
+Task: Colour/gradient enrichment for 3 remaining muted sections (prior pending task follow-up)
+
+Work Log:
+- ImpactStatsBanner: added band-jewel-top, bg-mesh-jewel-light (55% opacity), ambient teal+brass colour orbs, multi-colour jewel gradient text on stat numbers (text-gradient-jewel), per-stat colour-cycled accent bars (teal/brass/copper/teal-light/amber), gradient vertical dividers, Fraunces font on numbers
+- EditorialPullquote: added band-jewel-top, bg-mesh-jewel-light (45% opacity), ambient teal+brass+copper colour orbs, vibrant jewel gradient fill on oversized quotation mark (text-gradient-jewel), Fraunces font with optical sizing on quote, warm-tinted text-shadow
+- TrustRow: added per-item accent colour cycling (teal/brass/copper) across all 12 marquee items — each icon ring, icon colour, connector, and hover glow now uses its assigned accent colour for visible variety across the dual-row marquee
+- Added --copper-light token (#C98B7A) to globals.css :root + registered --color-copper-light in @theme inline block for Tailwind utility generation
+- Added cn import to trust-row.tsx and impact-stats-banner.tsx
+
+Stage Summary:
+- All 3 previously-muted sections now have jewel mesh overlays, gradient text fills, and ambient colour orbs consistent with the Phase 15 palette
+- TrustRow marquee now shows visible colour variety (teal/brass/copper cycling) instead of uniform brass
+- VLM confirms stat numbers render with multi-colour gradient (teal to orange)
+- Verification: bun run lint 0 errors, dev server 200, agent-browser confirms page renders

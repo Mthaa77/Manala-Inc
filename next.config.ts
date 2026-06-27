@@ -7,6 +7,11 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
   reactStrictMode: false,
+  images: {
+    qualities: [75, 85],
+    formats: ["image/avif", "image/webp"],
+  },
+  allowedDevOrigins: ["*.space-z.ai"],
 };
 
 export default nextConfig;

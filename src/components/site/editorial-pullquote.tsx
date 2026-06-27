@@ -94,7 +94,7 @@ export function EditorialPullquote({
   return (
     <section
       className={cn(
-        "relative overflow-hidden grain-overlay",
+        "relative overflow-hidden grain-overlay band-jewel-top",
         // Subtle warm gradient — gives the section depth without
         // competing with the dark forest positioning section above.
         "bg-gradient-to-b from-ivory via-ivory-warm/40 to-ivory",
@@ -102,6 +102,16 @@ export function EditorialPullquote({
       )}
       aria-label="Editorial pullquote"
     >
+      {/* Vibrant jewel mesh overlay — multi-colour atmospheric depth */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-mesh-jewel-light opacity-45 pointer-events-none"
+      />
+
+      {/* Ambient colour orbs — teal + brass + copper for richness */}
+      <div aria-hidden className="absolute top-1/4 -left-20 w-[320px] h-[320px] rounded-full opacity-[0.05] blur-3xl bg-teal pointer-events-none" />
+      <div aria-hidden className="absolute bottom-1/4 -right-20 w-[360px] h-[360px] rounded-full opacity-[0.06] blur-3xl bg-brass pointer-events-none" />
+      <div aria-hidden className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] rounded-full opacity-[0.03] blur-3xl bg-copper pointer-events-none" />
       {/* Decorative vertical brass hairlines — desktop-only newspaper-style framing */}
       <div
         aria-hidden="true"
@@ -135,12 +145,15 @@ export function EditorialPullquote({
           ))}
         </motion.div>
 
-        {/* Oversized decorative opening quotation mark */}
+        {/* Oversized decorative opening quotation mark — vibrant jewel gradient fill */}
         <motion.div
           aria-hidden="true"
-          className="font-serif text-brass leading-[0.8] select-none"
+          className="font-serif leading-[0.8] select-none text-gradient-jewel"
           style={{
             fontSize: "clamp(6rem, 14vw, 9.5rem)",
+            fontFamily: "var(--font-fraunces), var(--font-cormorant), Georgia, serif",
+            fontOpticalSizing: "auto",
+            fontVariationSettings: '"opsz" 144',
           }}
           variants={markVariants}
           initial="hidden"
@@ -150,7 +163,7 @@ export function EditorialPullquote({
           <span className="block">&ldquo;</span>
         </motion.div>
 
-        {/* The quote itself */}
+        {/* The quote itself — Fraunces display serif with subtle warm shadow */}
         <motion.blockquote
           variants={quoteVariants}
           initial="hidden"
@@ -165,6 +178,12 @@ export function EditorialPullquote({
             "text-3xl md:text-4xl lg:text-5xl",
             "max-w-[860px]"
           )}
+          style={{
+            fontFamily: "var(--font-fraunces), var(--font-cormorant), Georgia, serif",
+            fontOpticalSizing: "auto",
+            fontVariationSettings: '"opsz" 60, "SOFT" 0, "WONK" 0',
+            textShadow: "0 2px 4px rgba(28,27,25,0.06), 0 16px 40px -10px rgba(168,138,87,0.18)",
+          }}
         >
           {quote}
         </motion.blockquote>
