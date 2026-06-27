@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Info } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { CTASection } from "@/components/site/cta-section";
+import { SectionDivider } from "@/components/site/section-divider";
 import { InsightsExplorer } from "@/components/site/insights-explorer";
 import { InsightsStats } from "@/components/site/insights-stats";
 import { ReadingListPanel } from "@/components/site/reading-list-panel";
@@ -39,6 +40,8 @@ export default function InsightsPage() {
         title="Practical legal perspectives, clearly explained."
         description="Plain-language articles on the legal and regulatory issues affecting South African businesses. Written by Manala & Co Incorporated for clients and the wider public."
         breadcrumbs={[{ label: "Insights", href: "/insights" }]}
+        accent="teal"
+        decorative="monogram"
       />
 
       <InsightsStats insights={published} />
@@ -47,12 +50,14 @@ export default function InsightsPage() {
         <ReadingListPanel />
       </SubtleReveal>
 
-      <section className="py-20 md:py-28 bg-ivory">
+      <section className="py-20 md:py-28 bg-gradient-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <AnimatedSectionHeading
             eyebrow="All Insights"
             title="Recent perspectives."
             description="Articles are added across our practice areas. Categories include Employment Law, Competition Law, Civil Litigation & ADR, and firm perspective pieces."
+            gradient
+            gradientVariant="teal-amber"
             className="mb-10 md:mb-12"
           />
 
@@ -83,6 +88,8 @@ export default function InsightsPage() {
           </SubtleReveal>
         </div>
       </section>
+
+      <SectionDivider className="my-4" />
 
       <CTASection />
     </>

@@ -52,10 +52,12 @@ async function ContactPageInner({
         title="Discuss your matter with clarity and confidence."
         description="Reach our Pretoria office by phone or email, or send a brief, non-confidential enquiry through the form below. We will respond within one business day."
         breadcrumbs={[{ label: "Contact" }]}
+        accent="forest"
+        decorative="ring"
       />
 
       {/* Contact details + form */}
-      <section className="relative bg-ivory py-20 md:py-28">
+      <section className="relative bg-gradient-ivory py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
             {/* Left: contact details */}
@@ -65,6 +67,8 @@ async function ContactPageInner({
                   eyebrow="Office Details"
                   title="Where to find us."
                   description="Our offices are located in Menlyn Maine, Pretoria. Visits are by appointment."
+                  gradient
+                  gradientVariant="aurora"
                   className="mb-10"
                 />
               </SubtleReveal>
@@ -279,7 +283,7 @@ function InfoCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-border bg-card p-5 md:p-6 transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-forest/20">
+    <div className="group relative overflow-hidden rounded-xl border border-border bg-card p-5 md:p-6 transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-forest/30 hover:bg-forest/[0.03]">
       {/* Brass top accent — slides in on hover */}
       <div
         aria-hidden="true"

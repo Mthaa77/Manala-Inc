@@ -112,6 +112,15 @@ export default async function SectorDetailPage({ params }: PageProps) {
           { label: "Sectors", href: "/sectors" },
           { label: sector.name },
         ]}
+        accent="teal"
+        decorative="lines"
+        meta={
+          <>
+            <span>{sector.name}</span>
+            <span className="text-brass/40">/</span>
+            <span>{sector.tagline}</span>
+          </>
+        }
       >
         <div className="flex flex-col items-start gap-3 pt-2 sm:flex-row sm:items-center">
           <CtaButton href="/contact" variant="primary" size="lg" withArrow>

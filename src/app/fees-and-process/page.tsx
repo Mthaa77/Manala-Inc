@@ -116,10 +116,12 @@ export default function FeesAndProcessPage() {
         title="Clear fees. Structured process. No surprises."
         description="We believe clients should understand how their matter will be billed and how it will be handled from the outset. This page sets out our consultation process, fee approaches, contingency policy, and what to expect when you engage us."
         breadcrumbs={[{ label: "Fees & Process", href: "/fees-and-process" }]}
+        accent="forest"
+        decorative="lines"
       />
 
       {/* Initial Consultation */}
-      <section className="py-20 md:py-28 bg-ivory">
+      <section className="py-20 md:py-28 bg-gradient-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-5">
@@ -200,7 +202,7 @@ export default function FeesAndProcessPage() {
           <div className="grid sm:grid-cols-2 gap-6 md:gap-8">
             {feeApproaches.map((approach, i) => (
               <SubtleReveal key={approach.title} delay={i * 0.1}>
-                <div className="group h-full p-7 md:p-8 rounded-2xl border border-border bg-card hover:border-forest/30 hover:shadow-sm transition-all duration-500">
+                <div className="group h-full p-7 md:p-8 rounded-2xl border border-border bg-card hover:border-forest/40 hover:bg-forest/[0.03] hover:shadow-sm transition-all duration-500">
                   <div className="flex items-start justify-between gap-4 mb-5">
                     <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-forest/8 border border-forest/15 text-forest group-hover:bg-forest group-hover:text-ivory transition-colors duration-500">
                       <approach.icon className="h-5 w-5" strokeWidth={1.5} />
@@ -266,6 +268,8 @@ export default function FeesAndProcessPage() {
             title="A clear path from enquiry to delivery."
             description="From the moment you contact us to the conclusion of your matter, the process is structured and communicated. Here is what to expect at each step."
             align="center"
+            gradient
+            gradientVariant="aurora"
             className="mb-14 md:mb-16"
           />
 

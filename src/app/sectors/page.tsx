@@ -3,6 +3,7 @@ import { Ear, Network, Layers, Info } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { CtaButton } from "@/components/site/cta-button";
 import { CTASection } from "@/components/site/cta-section";
+import { SectionDivider } from "@/components/site/section-divider";
 import { SectorCard } from "@/components/site/sector-card";
 import {
   AnimatedSectionHeading,
@@ -64,6 +65,8 @@ export default function SectorsPage() {
         title="Sector-aware counsel for clients navigating complexity."
         description="Our multidisciplinary structure maps to the realities of the sectors we serve — bringing legal and financial perspective to the regulatory, commercial and dispute risks clients face across corporate, public, regulated and individual contexts."
         breadcrumbs={[{ label: "Sectors" }]}
+        accent="teal"
+        decorative="lines"
       >
         <div className="flex flex-col items-start gap-3 pt-2 sm:flex-row sm:items-center">
           <CtaButton href="/contact" variant="primary" size="lg" withArrow>
@@ -89,6 +92,8 @@ export default function SectorsPage() {
             eyebrow="Industries"
             title="Sectors we serve."
             description="The sectors below reflect the contexts in which our disciplines most regularly combine. Each card sets out the typical challenges clients in that sector bring to us and the practice areas most commonly engaged."
+            gradient
+            gradientVariant="teal-amber"
             className="mb-14 max-w-3xl"
           />
 
@@ -116,7 +121,7 @@ export default function SectorsPage() {
           <StaggerGroup className="grid gap-6 md:grid-cols-3 md:gap-8">
             {approachSteps.map((step) => (
               <StaggerItem key={step.title} className="h-full">
-                <div className="group relative h-full overflow-hidden rounded-2xl border border-border bg-card p-8 transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.2)]">
+                <div className="group relative h-full overflow-hidden rounded-2xl border border-border bg-card p-8 transition-all duration-500 hover:border-teal/30 hover:bg-teal/[0.03] hover:shadow-[0_20px_50px_-20px_rgba(15,107,102,0.20)]">
                   {/* Hover gradient */}
                   <div className="absolute inset-0 bg-gradient-to-br from-forest/[0.04] to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
                   {/* Top brass line */}
@@ -172,6 +177,8 @@ export default function SectorsPage() {
           </SubtleReveal>
         </div>
       </section>
+
+      <SectionDivider className="my-4" />
 
       <CTASection
         heading="Tell us about the sector you operate in."

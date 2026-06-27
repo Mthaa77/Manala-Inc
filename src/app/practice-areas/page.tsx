@@ -5,6 +5,7 @@ import { PracticeAreaComparison } from "@/components/site/practice-area-comparis
 import { PracticeTriageWizard } from "@/components/site/practice-triage-wizard";
 import { CTASection } from "@/components/site/cta-section";
 import { CtaButton } from "@/components/site/cta-button";
+import { SectionDivider } from "@/components/site/section-divider";
 import {
   AnimatedSectionHeading,
   SubtleReveal,
@@ -67,6 +68,8 @@ export default function PracticeAreasPage() {
         title="Five integrated practice areas. One coordinated team."
         description="From workplace disputes and regulatory exposure to commercial litigation and forensic investigations, our practice areas are designed to meet the legal and financial challenges faced by modern organisations — together."
         breadcrumbs={[{ label: "Practice Areas" }]}
+        accent="copper"
+        decorative="ring"
       >
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-2">
           <CtaButton href="/contact" variant="primary" size="lg" withArrow>
@@ -94,6 +97,8 @@ export default function PracticeAreasPage() {
             eyebrow="The Disciplines"
             title="Explore each practice area."
             description="Each area below is structured around the matters we most commonly handle, the approach we take, and the questions clients ask. Click through for detail."
+            gradient
+            gradientVariant="sunset"
             className="mb-14 max-w-3xl"
           />
 
@@ -138,7 +143,7 @@ export default function PracticeAreasPage() {
               <StaggerGroup className="space-y-6">
                 {valueProps.map((prop, i) => (
                   <StaggerItem key={prop.title}>
-                    <div className="group relative rounded-2xl border border-border bg-card p-8 md:p-10 transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.18)]">
+                    <div className="group relative rounded-2xl border border-border bg-card p-8 md:p-10 transition-all duration-500 hover:border-copper/30 hover:bg-copper/[0.03] hover:shadow-[0_20px_50px_-20px_rgba(176,117,86,0.18)]">
                       <div className="absolute top-0 left-0 right-0 h-px brass-line opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                       <div className="flex items-start gap-6">
                         <div className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-xl bg-forest/8 text-forest transition-all duration-500 group-hover:bg-forest group-hover:text-ivory">
@@ -177,6 +182,8 @@ export default function PracticeAreasPage() {
           </div>
         </div>
       </section>
+
+      <SectionDivider className="my-4" />
 
       <CTASection
         heading="Not sure which practice area your matter falls under?"

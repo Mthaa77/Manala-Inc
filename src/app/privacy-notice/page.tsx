@@ -320,6 +320,8 @@ export default function PrivacyNoticePage() {
         title="Privacy Notice"
         description="How Manala & Co Incorporated processes personal information in accordance with the Protection of Personal Information Act (POPIA)."
         breadcrumbs={[{ label: "Privacy Notice" }]}
+        accent="stone"
+        decorative="none"
       />
 
       <LegalLayout

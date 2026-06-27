@@ -94,6 +94,8 @@ export default function AboutPage() {
         title="A multidisciplinary law firm built for modern complexity."
         description="Manala & Co Incorporated is a majority black-owned multidisciplinary practice combining legal counsel with financial and accounting perspective, based in Menlyn Maine, Pretoria."
         breadcrumbs={[{ label: "About", href: "/about" }]}
+        accent="forest"
+        decorative="ring"
       >
         {/* Abstract architectural SVG visual — geometric forms, not literal */}
         <div className="relative mt-10 w-full max-w-3xl">
@@ -184,7 +186,7 @@ export default function AboutPage() {
       </PageHero>
 
       {/* Firm Overview */}
-      <section className="py-20 md:py-28 bg-ivory">
+      <section className="py-20 md:py-28 bg-gradient-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">
             <div className="lg:col-span-4">
@@ -506,12 +508,14 @@ export default function AboutPage() {
             title="The standards that shape how we work."
             description="Six commitments that frame every mandate we accept and every matter we handle."
             align="center"
+            gradient
+            gradientVariant="aurora"
             className="mb-14 md:mb-16"
           />
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {values.map((value, i) => (
               <SubtleReveal key={value.title} delay={i * 0.08}>
-                <div className="group relative h-full overflow-hidden p-7 md:p-8 rounded-2xl border border-border bg-card/80 glass-panel transition-all duration-500 hover:border-forest/30 hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.18)] hover:-translate-y-1">
+                <div className="group relative h-full overflow-hidden p-7 md:p-8 rounded-2xl border border-border bg-card/80 glass-panel transition-all duration-500 hover:border-forest/40 hover:bg-forest/[0.03] hover:shadow-[0_20px_50px_-20px_rgba(42,58,46,0.18)] hover:-translate-y-1">
                   {/* Brass top accent — slides in on hover */}
                   <div
                     aria-hidden="true"

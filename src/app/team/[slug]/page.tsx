@@ -83,6 +83,15 @@ export default async function TeamMemberPage({ params }: PageProps) {
         eyebrow={member.status}
         title={member.name}
         description={member.role}
+        accent="brass"
+        decorative="ring"
+        meta={
+          <>
+            <span>{member.role}</span>
+            <span className="text-brass/40">/</span>
+            <span>{member.practiceFocus[0]}</span>
+          </>
+        }
       />
 
       <section className="py-20 md:py-28 bg-ivory">

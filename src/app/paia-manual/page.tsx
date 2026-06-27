@@ -223,6 +223,8 @@ export default function PaiaManualPage() {
         title="PAIA Manual"
         description="Promotion of Access to Information Act manual and access rights for Manala & Co Incorporated."
         breadcrumbs={[{ label: "PAIA Manual" }]}
+        accent="stone"
+        decorative="none"
       />
 
       {/* Download area */}

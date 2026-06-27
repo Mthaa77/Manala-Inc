@@ -246,6 +246,8 @@ export default function TermsOfUsePage() {
         title="Terms of Use"
         description="The terms that govern use of the Manala & Co Incorporated website. Please read them carefully before using this site."
         breadcrumbs={[{ label: "Terms of Use" }]}
+        accent="stone"
+        decorative="none"
       />
 
       <LegalLayout

@@ -52,6 +52,8 @@ export default function GlossaryPage() {
         title="A plain-language guide to South African legal acronyms."
         description="The statutory and regulatory acronyms that appear across our practice areas and insights — defined accurately to their enabling statute, in plain language. Search by acronym, full form, or definition; filter by category."
         breadcrumbs={[{ label: "Legal Glossary" }]}
+        accent="brass"
+        decorative="lines"
       >
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm text-stone">
           <span className="inline-flex items-center gap-1.5">
@@ -76,7 +78,7 @@ export default function GlossaryPage() {
       </PageHero>
 
       {/* Explorer */}
-      <section className="bg-ivory py-20 md:py-28">
+      <section className="bg-gradient-ivory-radial py-20 md:py-28">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <SubtleReveal className="mb-10 md:mb-14">
             <p className="text-sm text-stone leading-relaxed max-w-3xl">

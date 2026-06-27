@@ -3382,3 +3382,158 @@ Stage Summary:
 - No secrets in repo (.env, db/custom.db, tokens all excluded).
 - Local .git/config cleaned — token no longer stored locally.
 - ACTION ITEM FOR USER: Revoke the PAT at https://github.com/settings/tokens since it was shared in plaintext.
+
+---
+Task ID: 7-c
+Agent: full-stack-developer (list page accents + enhancement)
+Task: Apply per-page accent/decorative props to 8 list-page PageHero usages and make 1-3 tasteful content-section enhancements per page.
+
+Work Log:
+- Read worklog tail + page-hero.tsx to confirm new API (accent, decorative, meta, tone props).
+- Read all 8 list pages (about, team, sectors, practice-areas, insights, fees-and-process, glossary, contact) to understand existing PageHero props + content section structure.
+- Added `accent` + `decorative` props to each PageHero call per the spec mapping (kept all existing props intact).
+- For each page, picked 1-3 additive content enhancements from the menu:
+  • About (forest/ring): bg-gradient-ivory on Firm Overview; gradient aurora on "Our Values" heading; forest hover tint on values cards.
+  • Team (brass/ring): bg-gradient-ivory on team grid; SectionDivider before CTASection.
+  • Sectors (teal/lines): gradient teal-amber on "Sectors we serve." heading; teal hover tint on approach cards; SectionDivider before CTASection.
+  • Practice Areas (copper/ring): gradient sunset on "Explore each practice area." heading; copper hover tint on value-prop cards; SectionDivider before CTASection.
+  • Insights (teal/monogram): bg-gradient-ivory on Recent perspectives section; gradient teal-amber on heading; SectionDivider before CTASection.
+  • Fees & Process (forest/lines): bg-gradient-ivory on Initial Consultation; forest hover tint on fee-approach cards; gradient aurora on "A clear path..." heading.
+  • Glossary (brass/lines): bg-gradient-ivory-radial on Explorer section. (SectionDivider already present; no inline cards/AnimatedSectionHeadings to upgrade without restructuring.)
+  • Contact (forest/ring): bg-gradient-ivory on contact details section; gradient aurora on "Where to find us." heading; forest hover tint on InfoCard component.
+- Verified SectionDivider import path exists at @/components/site/section-divider before adding usages.
+- Confirmed gradient utilities (bg-gradient-ivory, bg-gradient-ivory-radial) and gradient heading variants (aurora, sunset, teal-amber) all exist in globals.css / reveal.tsx.
+- Ran `bun run lint` → exit 0, clean.
+- Curl-tested all 8 routes → all 200; dev.log shows clean compiles, no errors.
+
+Stage Summary:
+- Files modified (8): src/app/{about,team,sectors,practice-areas,insights,fees-and-process,glossary,contact}/page.tsx.
+- Accent mapping applied exactly as specified (forest/brass/teal/copper/teal/forest/brass/forest across the 8 pages).
+- Each page received 1-3 additive enhancements (gradient bg, gradient heading variant, accent-tinted card hover, or SectionDivider). No layouts restructured, no content removed, no routing changed.
+- Lint passes (0 errors). Dev server compiles all 8 routes cleanly (200 responses, no errors in dev.log).
+- Worklog context saved to /agent-ctx/7-c-list-page-accents.md.
+
+---
+Task ID: 7-b
+Agent: full-stack-developer (PracticeAreaTemplate hero upgrade)
+Task: Upgrade the practice-area hero to the premium PageHero design language with per-area accent variants.
+
+Work Log:
+- Read worklog.md (recent context), practice-area-template.tsx (full), page-hero.tsx (full — studied ACCENTS map, FONT_DISPLAY/FONT_MONO, floating ring SVG, drifting orbs, architectural line art, bottom gradient fade, EASE_PREMIUM, useReducedMotion gating), and practiceAreas.ts (5 slugs + PracticeAreaShape).
+- Confirmed the 5 practice-area DETAIL pages render via PracticeAreaTemplate (server component), which had its own bespoke hero (~line 55) that did NOT use the upgraded PageHero.
+- Decided to extract the upgraded hero into a new client sub-component (practice-area-hero.tsx) rather than adding "use client" to the whole template — keeps the template server-side, isolates framer-motion scroll parallax, matches the codebase pattern of separate client files (reveal.tsx, practice-area-sub-nav.tsx, etc.).
+- Created src/components/site/practice-area-hero.tsx ("use client"):
+  • ACCENT_BY_SLUG map deriving accent from slug (no data-file changes):
+      employment-law → brass
+      competition-law → teal
+      civil-litigation-adr → copper
+      administrative-constitutional-law → forest
+      forensic-investigations → burgundy
+  • ACCENTS token map (mirrors PageHero's AccentTokens) with orbA/orbB/line/eyebrowLine/hairline/ring/ringGlow plus visualPrimary/visualSecondary/visualAccent/badgeBg for the re-tinted geometric visual.
+  • FONT_DISPLAY, FONT_MONO, FONT_UI, EASE_PREMIUM constants copied verbatim from PageHero.
+  • Two drifting accent orbs (top-right 640px @ opacity 0.07, bottom-left 520px @ opacity 0.06), blur-3xl, framer-motion useScroll + useTransform parallax gated by useReducedMotion.
+  • Floating concentric brass ring (180×180 SVG, 3 circles + 4 compass-rose tick marks) top-right, scroll parallax (y: 0→-60, rotate: 0→24), accent-tinted stroke, hidden on reduced-motion.
+  • Soft radial glow behind the ring (ringGlow rgba).
+  • Architectural line art SVG (2 vertical hairlines + 2 horizontal brass rules + 1 diagonal accent) at opacity 0.05, accent-tinted.
+  • Corner brass accents (top-left + bottom-right hairline pairs, desktop only).
+  • Breadcrumbs in IBM Plex Mono (text-[12px], letterSpacing 0.02em) with sr-only Home label, ChevronRight dividers in brass/60.
+  • Eyebrow "Practice Area" in Plex Mono (text-[11px], tracking-luxury, letterSpacing 0.18em) with accent gradient rule.
+  • Title in Fraunces/Cormorant (fontOpticalSizing auto, fontVariationSettings '"opsz" 60, "SOFT" 0, "WONK" 0', letterSpacing -0.028em, soft textShadow) at text-4xl/5xl/[3.75rem], leading-[1.04], text-balance.
+  • Summary paragraph in Jakarta UI font, text-lg/xl, max-w-2xl.
+  • CTA row (Discuss This Matter / Other Practice Areas) preserved.
+  • Right column: preserved the abstract geometric visual (monolith + ivory slab + brass ring + stone sphere) but re-tinted via accent tokens (visualPrimary fills the monolith, visualSecondary for inner circles/ring/small block, visualAccent for brass detail lines, badgeBg for the floating icon badge). Grid lines also tinted with visualPrimary at 0.15 opacity.
+  • Staggered framer-motion reveal (initial opacity:0 y:18→22, animate opacity:1 y:0) with EASE_PREMIUM [0.22,1,0.36,1] and delays 0.05/0.12/0.20/0.28/0.32/0.36. All gated by useReducedMotion — when reduced, initial={false} so content renders static with no offset, and the floating ring is omitted entirely.
+  • Bottom gradient fade (h-16 from-transparent to-ivory-warm/60) + centred accent hairline (w-28, accent gradient).
+  • Moved PracticeAreaVisual + PracticeIcon helpers into the new file (they were only used by the hero).
+- Updated practice-area-template.tsx:
+  • Imported PracticeAreaHero from ./practice-area-hero.
+  • Replaced the entire old <section> hero block (~80 lines) with a single <PracticeAreaHero area={area} />.
+  • Removed the now-unused old PracticeAreaVisual and PracticeIcon function definitions (truncated file from 751 → 380 lines).
+  • Cleaned up unused imports: removed `Link` from next/link and `ChevronRight`/`Home` from lucide-react (they were only used by the old inline breadcrumbs). Kept `Check` (Who This Service Is For list) and `ArrowRight` (CTA section).
+  • All existing content sections preserved unchanged: sticky PracticeAreaSubNav, Overview + Who It's For, Common Matters grid, Our Approach timeline, FAQ + JSON-LD, Related Insights, Secure Enquiry CTA, closing CTASection.
+- Ran `bun run lint` — clean, 0 errors.
+- Verified all 5 practice-area routes compile and return HTTP 200:
+    /practice-areas/employment-law                     200 (compile 655ms)
+    /practice-areas/competition-law                    200 (compile 649ms)
+    /practice-areas/civil-litigation-adr               200 (compile 132ms)
+    /practice-areas/administrative-constitutional-law  200 (compile 633ms)
+    /practice-areas/forensic-investigations            200 (compile 146ms)
+- Verified per-area accent colours render in the HTML:
+    employment-law → #A88A57 (brass) ✓
+    competition-law → #0F6B66 (teal) ✓
+    civil-litigation-adr → #B07556 (copper) ✓
+    administrative-constitutional-law → #2A3A2E (forest) ✓
+    forensic-investigations → #7A2E2E (burgundy) ✓
+- Verified premium design elements render: var(--font-fraunces) on the title, letter-spacing:-0.028em, the floating ring SVG (r="80" circle), and the bottom centred accent hairline (bottom-0 left-1/2).
+
+Stage Summary:
+- The 5 practice-area DETAIL pages now share the same premium "subtle hero" design language as the upgraded PageHero: drifting accent orbs, a floating concentric-ring with scroll parallax, faint architectural line art, Cormorant/Fraunces display title with soft shadow, IBM Plex Mono breadcrumbs + eyebrow, staggered reveal, corner brass accents, and a bottom gradient fade + centred accent hairline.
+- Each area gets a distinct accent derived from its slug (no data-file changes): employment=brass, competition=teal, civil-litigation=copper, admin/constitutional=forest, forensics=burgundy. The accent drives the orbs, ring, line art, eyebrow rule, bottom hairline, AND the re-tinted abstract geometric visual (monolith fill, inner circles, ring, badge background) so the whole hero feels cohesive.
+- Files modified:
+    • NEW  src/components/site/practice-area-hero.tsx (client sub-component, ~520 lines)
+    • EDIT src/components/site/practice-area-template.tsx (old inline hero + PracticeAreaVisual + PracticeIcon removed; now imports & renders <PracticeAreaHero>; trimmed from 751 → 380 lines; unused imports cleaned)
+- All motion gated by useReducedMotion (static render when reduced: no parallax, no initial offset, no floating ring).
+- Lint clean. Dev server compiles all 5 practice-area routes with HTTP 200, no errors. All existing content sections (sub-nav, overview, common matters, approach, FAQ, insights, CTA) preserved unchanged.
+
+---
+Task ID: 7-d
+Agent: full-stack-developer (detail + legal page accents)
+Task: Apply per-page accent + decorative (and meta where appropriate) props to the detail/legal pages that use <PageHero>, per the 7-d spec table.
+
+Work Log:
+- Read worklog tail (~120 lines) — confirmed 7-a upgraded PageHero (accent/decorative/meta/tone props), 7-b upgraded the practice-area detail hero (custom PracticeAreaHero — not touched by this task), 7-c applied accents to the 8 list pages.
+- Re-read src/components/site/page-hero.tsx to confirm the new API: accent, decorative, meta (ReactNode rendered in IBM Plex Mono with divided segments), tone. Backward compatible — all existing props preserved.
+- Read each target page + the underlying data files (team.ts, sectors.ts, insights.ts) to identify which fields exist before constructing meta rows.
+- Modified 5 pages:
+  • team/[slug]/page.tsx — added accent="brass", decorative="ring", meta={member.role / member.practiceFocus[0]}.
+  • sectors/[slug]/page.tsx — added accent="teal", decorative="lines", meta={sector.name / sector.tagline}.
+  • privacy-notice/page.tsx — added accent="stone", decorative="none" (no meta).
+  • paia-manual/page.tsx — added accent="stone", decorative="none" (no meta).
+  • terms-of-use/page.tsx — added accent="stone", decorative="none" (no meta).
+- Skipped insights/[slug]/page.tsx — it uses a bespoke <section className="article-hero-grain"> hero (NOT <PageHero>), already shows category + reading time + publish date inline via its own meta strip. Per the task constraint, did not force a PageHero refactor — left untouched and noted here.
+- Ran `bun run lint` → exit 0, clean.
+- Curl-tested all touched routes — all 200:
+    /team/{thato-raymond-manala,kgora-ledwaba,pfananani-munzhedzi}                              200
+    /sectors/{corporate-and-commercial,public-sector-and-soes,regulated-industries,
+              entrepreneurs-and-smes,executives-and-senior-professionals,
+              individuals-in-disputes}                                                          200
+    /privacy-notice, /paia-manual, /terms-of-use                                                200
+- Verified per-page accent colours render in the HTML:
+    team        → #A88A57 (brass) ✓
+    sectors     → #0F6B66 (teal)  ✓
+    3 legal     → #8C8579 (stone) ✓
+- Verified decorative element renders correctly:
+    team        → floating ring present (compass-rose tick x1="90" y1="6")  ✓
+    sectors     → architectural lines present (x1="20" y1="20")              ✓
+    3 legal     → NO floating decorative SVG (decorative="none")             ✓
+- Verified meta rows render:
+    team    → "Chief Executive Officer" (member.role) in hero meta           ✓
+    sectors → "Boards, executives..." (sector.tagline) in hero meta          ✓
+- dev.log shows clean compiles on every touched route, no errors.
+
+Stage Summary:
+- Files modified (5): src/app/team/[slug]/page.tsx, src/app/sectors/[slug]/page.tsx, src/app/privacy-notice/page.tsx, src/app/paia-manual/page.tsx, src/app/terms-of-use/page.tsx.
+- Accent mapping applied exactly as specified: team=brass/ring, sectors=teal/lines, privacy-notice=stone/none, paia-manual=stone/none, terms-of-use=stone/none.
+- Meta rows added on the 2 detail pages: team (role / primary practice focus), sectors (name / tagline). No meta on the 3 legal pages per spec.
+- insights/[slug] intentionally skipped — uses a bespoke article hero, not <PageHero>; the editorial intent of the meta prop (category + reading time + publish date) is already satisfied natively by its own meta strip.
+- Lint clean. Dev server compiles all 5 modified routes with HTTP 200, no errors. All existing PageHero props (eyebrow, title, description, breadcrumbs, children) preserved — purely additive changes.
+- Worklog context saved to /agent-ctx/7-d-detail-legal-page-accents.md.
+
+---
+Task ID: 7 (orchestration)
+Agent: main (orchestrator)
+Task: Upgrade and enhance all sub-pages — add a premium subtle hero section at the top of each page for a full premium experience.
+
+Work Log:
+- Inventoried all pages: ~15 pages use shared PageHero (about, team, sectors, insights, fees, glossary, contact, practice-areas index, team/[slug], sectors/[slug], insights/[slug], 3 legal pages); 5 practice-area detail pages use custom PracticeAreaTemplate hero.
+- Rewrote shared `src/components/site/page-hero.tsx` (Task 7-a) into a premium subtle hero: Cormorant/Fraunces display title with text-shadow, IBM Plex Mono eyebrow + breadcrumbs, two drifting accent orbs with scroll parallax, floating concentric brass ring (top-right) with rotate parallax, architectural line-art SVG, per-page accent variant system (forest/brass/teal/copper/burgundy/stone), optional meta row, optional decorative variant (ring/lines/monogram/none), bottom gradient fade + centred accent hairline, full useReducedMotion gating.
+- Delegated Task 7-b to subagent: upgraded PracticeAreaTemplate hero → new PracticeAreaHero client component matching the premium language, with per-area accent mapping (employment=brass, competition=teal, civil-lit=copper, admin-constitutional=forest, forensics=burgundy). Template trimmed 751→380 lines.
+- Delegated Task 7-c to subagent: applied accent+decorative props to 8 list pages + 1-3 tasteful content enhancements each (gradient section backgrounds, gradient section headings, accent-tinted card hovers, SectionDividers).
+- Delegated Task 7-d to subagent: applied accents to detail + legal pages. team/[slug]=brass+ring+meta(role/focus), sectors/[slug]=teal+lines+meta(name/tagline), 3 legal pages=stone+none. insights/[slug] skipped (uses its own bespoke article hero that already has a meta strip).
+- QA via agent-browser (Task 7-e): verified About (forest+ring), employment-law detail (brass+ring), Team (brass+ring), Sectors (teal+lines), Privacy-notice (stone+none), Insights (teal+monogram "M&"). All render Fraunces display title + accent orbs + correct decorative element. Mobile 390x844: 36px title, no overflow, visible. Sticky footer pattern confirmed (min-h-screen on main). Console: only HMR logs, zero errors/warnings. Dev log: all routes 200. Lint: exit 0.
+
+Stage Summary:
+- Every interior page now has a premium subtle hero with atmospheric depth (drifting accent orbs), a floating parallax decorative element, editorial Cormorant/Fraunces typography, mono breadcrumbs, and a per-page accent colour theme that makes each page feel distinct yet cohesive.
+- Accent mapping: about=forest, team=brass, sectors=teal, practice-areas=copper, insights=teal, fees=forest, glossary=brass, contact=forest, legal pages=stone. Practice detail pages: employment=brass, competition=teal, civil-lit=copper, admin-constitutional=forest, forensics=burgundy.
+- All motion gated by useReducedMotion(). Backward-compatible API (existing PageHero usages still work). Lint clean, dev server clean, browser-verified.
+- Files changed: src/components/site/page-hero.tsx (rewritten), src/components/site/practice-area-template.tsx (trimmed), src/components/site/practice-area-hero.tsx (new), 8 list page files, 5 detail/legal page files.

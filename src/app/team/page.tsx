@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AlertCircle } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
 import { CTASection } from "@/components/site/cta-section";
+import { SectionDivider } from "@/components/site/section-divider";
 import { TeamExplorer } from "@/components/site/team-explorer";
 import { SubtleReveal } from "@/components/site/reveal";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
@@ -35,10 +36,12 @@ export default function TeamPage() {
         title="A focused team for serious matters."
         description="Legal professionals committed to integrated, client-focused counsel. Credentials, admissions and qualifications are being finalised with the firm and will be published here once confirmed."
         breadcrumbs={[{ label: "Team", href: "/team" }]}
+        accent="brass"
+        decorative="ring"
       />
 
       {/* Team grid */}
-      <section className="py-20 md:py-28 bg-ivory">
+      <section className="py-20 md:py-28 bg-gradient-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <TeamExplorer members={teamMembers} />
 
@@ -64,6 +67,8 @@ export default function TeamPage() {
           </SubtleReveal>
         </div>
       </section>
+
+      <SectionDivider className="my-4" />
 
       <CTASection />
     </>
