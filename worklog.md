@@ -3282,3 +3282,59 @@ Stage Summary:
 - `sharp` added as a dependency for image optimization (used in build script only, not runtime).
 - All interactivity browser-verified. No regressions to existing content/gradients.
 - Outstanding from prior sessions (still pending): "Add more colours and gradients / upgrade typography" enrichment task, and real imagery integration in other homepage sections (sectors, fees, office, team, insights).
+
+---
+Task ID: 6
+Agent: main
+Task: (1) Add typewriter text-writing effect to part of the hero headline sentence. (2) Upgrade the Practice Areas section — make it more colourful and vibrant with advanced interactive components and premium typography/fonts.
+
+Work Log:
+
+=== Part 1: Hero Typewriter Effect ===
+- Created `src/components/site/typewriter-text.tsx` — reusable TypewriterText component that cycles through an array of phrases, typing each character at configurable speed, pausing, then deleting and moving to the next. Features:
+  • Blinking amber cursor (▍) at 560ms blink cycle, solid #D89B3F fill (overrides parent gradient's transparent -webkit-text-fill-color)
+  • Reduced-motion fallback: renders first phrase statically, no cursor blink, no typing/deleting
+  • Configurable: typeSpeed, deleteSpeed, holdDuration, restartDelay, cursorChar, cursorBlinkMs
+  • aria-hidden (decorative — surrounding static text preserves sentence meaning)
+  • Lazy initial state for reduced-motion users (avoids setState-in-effect lint error)
+- Integrated into `cinematic-hero.tsx` headline line 3. The "&" stays static; the typewriter cycles through 5 phrases: "regulatory complexity.", "workplace disputes.", "competition matters.", "commercial conflict.", "forensic enquiries." — showcasing the firm's multidisciplinary reach.
+- Applied `text-gradient-teal-amber` class to the typewriter span so the typed text is teal-to-amber gradient. Cursor explicitly sets `WebkitTextFillColor: "#D89B3F"` to override the parent's transparent fill.
+
+=== Part 2: Practice Areas Section Upgrade ===
+- Added `theme: PracticeAreaTheme` field to the PracticeArea interface in `src/data/practiceAreas.ts`. Assigned each of the 5 areas a signature jewel-tone: Employment=teal, Competition=amber, Litigation=burgundy, Public Law=forest, Forensics=copper.
+- Completely rewrote `src/components/site/practice-area-card.tsx` with a THEME_TOKENS system (Record<PracticeAreaTheme, ThemeTokens>) providing per-theme:
+  • Tailwind classes for static styling (accent text, pill borders, step fills, title gradient, hover shadow, glow orb)
+  • Inline-style values for dynamic hover states (icon idle/solid bg, glow rgb, accent rgb) — needed because group-hover/card: variants can't be concatenated at runtime via cn()
+- Card interactions (all gated by useReducedMotion):
+  • 3D perspective tilt (±3deg) following cursor (preserved from prior version)
+  • Radial spotlight reveal tracking cursor, now theme-tinted (was brass, now per-theme colour)
+  • Animated conic gradient border that appears on hover and rotates 360° over 8s (paCardSpin keyframe added to globals.css)
+  • Icon container: idle = subtle theme tint, hover = solid theme colour with theme glow shadow; icon colour flips ivory on hover
+  • Title fills with theme gradient on hover (text-gradient-teal-amber, text-gradient-sunset-bold, text-gradient-burgundy-brass, text-gradient-forest, text-gradient-brass-copper)
+  • 4 approach step dots that fill with theme colour on hover (staggered 80ms each)
+  • 3 common-matter pills reveal on hover (staggered 60ms, theme-coloured borders/dots)
+  • Expanding ring on icon hover, brass dot, corner accent lines, dot grid texture
+  • Matter count + FAQ count + step count meta row
+  • CTA with animated underline that grows on hover
+- Completely rewrote `src/components/home/practice-areas-grid.tsx` section wrapper:
+  • Rich jewel-tone mesh background (bg-mesh-jewel-light at 50% opacity)
+  • 3 floating colour orbs (teal, amber, burgundy) with slow drift animations (orbFloat/orbFloatSlow, reduced-motion safe)
+  • Multi-colour brass hairline accent at top (teal→brass→amber gradient)
+  • Colour key legend showing all 5 theme colours with labels (Employment, Competition, Litigation, Public Law, Forensics)
+  • Vibrant CTA card with animated conic gradient backdrop (30s slow rotation, blurred 40px, 5 jewel-tone stops), dark charcoal overlay, sparkles icon, gradient CTA button, grain texture
+
+=== Verification ===
+- Lint: 0 errors (bun run lint clean)
+- Dev server: all GET / return 200, no runtime errors, compiles in ~300ms
+- Hero typewriter: verified cycling through all 5 phrases via textContent sampling over 20s. Cursor confirmed amber #D89B3F (216,155,63) via pixel analysis — 3360 amber pixels at the cursor's DOM rect when opacity=1. VLM confirms cursor visible.
+- Practice areas (desktop 1440x900): VLM scores — colour vibrancy 8/10, premium feel 9/10. Confirmed: 5 cards with different coloured icon containers, colour key legend visible, 4 approach dots per card, common-matter pills, CTA card with swirling gradient backdrop + gradient button.
+- Practice areas hover: VLM confirms all 7 hover effects — conic gradient border, solid teal icon, ivory icon colour, matter pills, teal approach dots, gradient title fill, glow orb.
+- Practice areas (mobile iPhone 14): cards stack vertically, themed colours visible, colour key wraps nicely, 8/10 mobile UX.
+- CTA card: VLM confirms dark charcoal card with colourful swirling gradient, correct heading, teal-to-amber gradient button.
+
+Stage Summary:
+- Hero headline line 3 now features a dynamic typewriter effect cycling through 5 practice-area phrases with a blinking amber cursor and teal-to-amber gradient text — adding motion and showcasing the firm's breadth.
+- Practice Areas section transformed from uniform brass-themed cards into a vibrant, colour-coded showcase where each of the 5 disciplines has its own jewel-tone identity (teal, amber, burgundy, forest, copper) driving icon containers, hover glows, conic gradient borders, approach dots, matter pills, and title gradients.
+- New reusable TypewriterText component available for future use across the site.
+- THEME_TOKENS system in practice-area-card.tsx makes it trivial to add new themed areas or adjust colours.
+- All animations respect useReducedMotion. All interactivity browser-verified.

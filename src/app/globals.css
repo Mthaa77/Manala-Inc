@@ -835,6 +835,11 @@
   0%, 100% { opacity: 0.4; transform: scale(1); }
   50% { opacity: 0.7; transform: scale(1.1); }
 }
+/* Conic gradient border rotation for practice-area cards. */
+@keyframes paCardSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
 @keyframes shimmerLine {
   0% { transform: translateX(-100%) scaleX(0.3); }
   50% { transform: translateX(50%) scaleX(1); }

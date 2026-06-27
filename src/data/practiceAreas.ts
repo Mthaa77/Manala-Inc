@@ -5,6 +5,18 @@ export type PracticeAreaSlug =
   | "administrative-constitutional-law"
   | "forensic-investigations";
 
+/**
+ * Signature colour theme per practice area. Drives the icon container
+ * background, hover glow, accent hairlines, gradient borders, and tag
+ * colours so each card has its own jewel-tone identity.
+ */
+export type PracticeAreaTheme =
+  | "teal"
+  | "burgundy"
+  | "amber"
+  | "copper"
+  | "forest";
+
 export interface PracticeAreaFaq {
   question: string;
   answer: string;
@@ -16,6 +28,8 @@ export interface PracticeArea {
   shortTitle: string;
   tagline: string;
   icon: "scale" | "gavel" | "landmark" | "fileSearch" | "shieldCheck" | "building";
+  /** Signature colour theme for vibrant card differentiation. */
+  theme: PracticeAreaTheme;
   summary: string;
   overview: string[];
   whoItsFor: string[];
@@ -37,6 +51,7 @@ export const practiceAreas: PracticeArea[] = [
     shortTitle: "Employment",
     tagline: "Workplace disputes, executive appointments and CCMA representation.",
     icon: "scale",
+    theme: "teal",
     summary:
       "Strategic employment law counsel for employers and employees across disciplinary processes, CCMA and Labour Court proceedings, restructuring and executive engagements.",
     overview: [
@@ -101,6 +116,7 @@ export const practiceAreas: PracticeArea[] = [
     shortTitle: "Competition",
     tagline: "Compliance, mergers and Competition Tribunal representation.",
     icon: "scale",
+    theme: "amber",
     summary:
       "Competition law advisory and representation under the Competition Act 89 of 1998, covering prohibited practices, merger notification and Tribunal proceedings.",
     overview: [
@@ -165,6 +181,7 @@ export const practiceAreas: PracticeArea[] = [
     shortTitle: "Litigation & ADR",
     tagline: "Commercial disputes, arbitration, mediation and court representation.",
     icon: "gavel",
+    theme: "burgundy",
     summary:
       "Civil litigation and alternative dispute resolution across commercial, contractual and tribunal disputes, with representation in the High Court and before arbitral tribunals.",
     overview: [
@@ -229,6 +246,7 @@ export const practiceAreas: PracticeArea[] = [
     shortTitle: "Public Law",
     tagline: "Administrative action review, procurement and constitutional matters.",
     icon: "landmark",
+    theme: "forest",
     summary:
       "Administrative and constitutional law advisory and litigation, including review of administrative action under PAJA, procurement disputes and constitutional challenges.",
     overview: [
@@ -293,6 +311,7 @@ export const practiceAreas: PracticeArea[] = [
     shortTitle: "Forensics",
     tagline: "Independent investigations into misconduct, fraud and governance failures.",
     icon: "fileSearch",
+    theme: "copper",
     summary:
       "Independent forensic investigations into fraud, misconduct and governance failures, combining legal analysis with structured fact-finding to support disciplinary, civil or regulatory outcomes.",
     overview: [

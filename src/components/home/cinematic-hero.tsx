@@ -11,6 +11,7 @@ import {
 } from "framer-motion";
 import { ArrowUpRight, MapPin, Phone, Scale, Pause, Play } from "lucide-react";
 import { CtaButton } from "@/components/site/cta-button";
+import { TypewriterText } from "@/components/site/typewriter-text";
 
 /* ------------------------------------------------------------------ */
 /* Cinematic Hero — attorney portrait carousel + editorial typography  */
@@ -41,6 +42,17 @@ const DISCIPLINES = [
   "Civil Litigation & ADR",
   "Public & Administrative Law",
   "Forensic Investigations",
+];
+
+/* Phrases cycled by the typewriter on headline line 3. The leading "& " is  */
+/* static; the typewriter writes out each phrase in turn, showcasing the      */
+/* firm's multidisciplinary reach.                                            */
+const TYPEWRITER_PHRASES = [
+  "regulatory complexity.",
+  "workplace disputes.",
+  "competition matters.",
+  "commercial conflict.",
+  "forensic enquiries.",
 ];
 
 /* ---------- Carousel slides ---------------------------------------- */
@@ -414,7 +426,16 @@ export function CinematicHero() {
             >
               &amp;
             </span>{" "}
-            regulatory complexity.
+            <TypewriterText
+              phrases={TYPEWRITER_PHRASES}
+              typeSpeed={70}
+              deleteSpeed={35}
+              holdDuration={1900}
+              restartDelay={450}
+              className="text-gradient-teal-amber"
+              cursorChar="▍"
+              cursorBlinkMs={560}
+            />
           </motion.span>
         </h1>
 
