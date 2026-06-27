@@ -2,6 +2,7 @@ import { CinematicHero } from "@/components/home/cinematic-hero";
 import { TrustRow } from "@/components/home/trust-row";
 import { ImpactStatsBanner } from "@/components/home/impact-stats-banner";
 import { WelcomeTriage } from "@/components/home/welcome-triage";
+import { CEOWelcome } from "@/components/home/ceo-welcome";
 import { ValueProposition } from "@/components/home/value-proposition";
 import { TrustIndicators } from "@/components/home/trust-indicators";
 import { PracticeAreasGrid } from "@/components/home/practice-areas-grid";
@@ -47,6 +48,8 @@ export default function HomePage() {
         visitors self-orient before browsing practice areas.
       */}
       <WelcomeTriage />
+
+      <CEOWelcome />
 
       <ValueProposition />
       <TrustIndicators />
