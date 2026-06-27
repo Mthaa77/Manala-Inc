@@ -16,6 +16,14 @@ export interface TeamMember {
   qualifications: string[]; // placeholder — to be confirmed by firm
   languages: string[];
   email?: string;
+  /**
+   * Portrait image paths (1600w desktop + 800w mobile). Sourced from the
+   * official attorney studio portraits in /public/images/hero-carousel/.
+   * When undefined, the UI falls back to a monogram placeholder.
+   */
+  image?: string;
+  imageMobile?: string;
+  imageAlt?: string;
   // Fields marked pending — do not publish unverified credentials
   pendingFields: string[];
 }
@@ -27,6 +35,9 @@ export const teamMembers: TeamMember[] = [
     role: "Chief Executive Officer",
     status: "Director",
     bio: "Thato Raymond Manala leads Manala & Co Incorporated with a focus on integrated legal and financial counsel. He has appeared as attorney of record in publicly reported Special Tribunal and High Court matters, and leads the firm's positioning as a multidisciplinary, transformation-driven practice.",
+    image: "/images/hero-carousel/attorney-4-1600.jpg",
+    imageMobile: "/images/hero-carousel/attorney-4-800.jpg",
+    imageAlt: "Thato Raymond Manala — Director and Chief Executive Officer, Manala & Co Incorporated",
     practiceFocus: ["Civil Litigation", "Public Law", "Forensic Investigations", "Commercial Disputes"],
     practiceAreas: [
       "civil-litigation-adr",
@@ -49,6 +60,9 @@ export const teamMembers: TeamMember[] = [
     role: "Candidate Attorney",
     status: "Candidate Attorney",
     bio: "Kgora Ledwaba is a candidate attorney at Manala & Co Incorporated, supporting the firm's practice across its core areas. Full biography and academic background to be confirmed.",
+    image: "/images/hero-carousel/attorney-2-1600.jpg",
+    imageMobile: "/images/hero-carousel/attorney-2-800.jpg",
+    imageAlt: "Kgora Ledwaba — Candidate Attorney, Manala & Co Incorporated",
     practiceFocus: ["Employment Law", "Civil Litigation", "Legal Research"],
     practiceAreas: ["employment-law", "civil-litigation-adr"],
     qualifications: ["Pending firm confirmation"],
@@ -65,6 +79,9 @@ export const teamMembers: TeamMember[] = [
     role: "Legal Professional",
     status: "Role to be confirmed",
     bio: "Pfananani Munzhedzi is part of the Manala & Co Incorporated team. Role, practice focus and biography to be confirmed by the firm.",
+    image: "/images/hero-carousel/attorney-3-1600.jpg",
+    imageMobile: "/images/hero-carousel/attorney-3-800.jpg",
+    imageAlt: "Pfananani Munzhedzi — Legal Professional, Manala & Co Incorporated",
     practiceFocus: ["Pending confirmation"],
     practiceAreas: [],
     qualifications: ["Pending firm confirmation"],

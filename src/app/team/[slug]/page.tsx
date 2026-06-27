@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import {
-  User,
   Mail,
   AlertCircle,
   Languages,
@@ -13,6 +12,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { CtaButton } from "@/components/site/cta-button";
 import { CTASection } from "@/components/site/cta-section";
 import { SubtleReveal } from "@/components/site/reveal";
+import { TeamPortrait } from "@/components/site/team-portrait";
 import { BreadcrumbJsonLd } from "@/components/site/json-ld";
 import { teamMembers, getTeamMember } from "@/data/team";
 import { siteConfig } from "@/data/siteConfig";
@@ -97,30 +97,10 @@ export default async function TeamMemberPage({ params }: PageProps) {
       <section className="py-20 md:py-28 bg-ivory">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-16">
-            {/* Left: Portrait placeholder */}
+            {/* Left: Premium portrait with 3D tilt */}
             <div className="lg:col-span-5">
               <SubtleReveal>
-                <div className="relative aspect-[3/4] overflow-hidden rounded-2xl bg-gradient-to-br from-forest/20 via-ivory-warm to-brass/15 border border-border">
-                  {/* Placeholder portrait — replace with approved photography */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="flex h-32 w-32 items-center justify-center rounded-full bg-ivory/60 backdrop-blur-sm border border-border">
-                      <User className="h-14 w-14 text-stone" strokeWidth={1} />
-                    </div>
-                  </div>
-                  {/* Editorial overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-charcoal/35 via-transparent to-transparent" />
-                  {/* Brass corner accent */}
-                  <div className="absolute top-5 right-5 h-1 w-10 brass-line" />
-                  {/* Status label */}
-                  <div className="absolute bottom-5 left-5 right-5">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ivory/85 backdrop-blur-sm border border-border">
-                      <span className="h-1.5 w-1.5 rounded-full bg-brass" />
-                      <span className="text-xs font-medium text-charcoal">
-                        {member.status}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <TeamPortrait member={member} />
               </SubtleReveal>
 
               {/* Quick contact card */}

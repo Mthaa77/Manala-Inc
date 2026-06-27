@@ -3537,3 +3537,24 @@ Stage Summary:
 - Accent mapping: about=forest, team=brass, sectors=teal, practice-areas=copper, insights=teal, fees=forest, glossary=brass, contact=forest, legal pages=stone. Practice detail pages: employment=brass, competition=teal, civil-lit=copper, admin-constitutional=forest, forensics=burgundy.
 - All motion gated by useReducedMotion(). Backward-compatible API (existing PageHero usages still work). Lint clean, dev server clean, browser-verified.
 - Files changed: src/components/site/page-hero.tsx (rewritten), src/components/site/practice-area-template.tsx (trimmed), src/components/site/practice-area-hero.tsx (new), 8 list page files, 5 detail/legal page files.
+
+---
+Task ID: 8
+Agent: main (orchestrator)
+Task: Upgrade the "Our Team" section — revamp using the same image, premium design and interactive components.
+
+Work Log:
+- Inventoried current state: team-preview.tsx (homepage section) had a group banner but the 3 TeamCards below used a User-icon PLACEHOLDER (no real portrait). team/[slug] detail page also used a User-icon placeholder. 4 attorney portraits (attorney-1 through 4) were available but only used in the home hero carousel.
+- Added `image`, `imageMobile`, `imageAlt` fields to TeamMember interface in src/data/team.ts. Mapped each member to a portrait: Thato Raymond Manala → attorney-4 (already labelled as Thato in the carousel), Kgora Ledwaba → attorney-2, Pfananani Munzhedzi → attorney-3.
+- Rewrote src/components/site/team-card.tsx into a premium interactive card: actual portrait (next/image fill) with Ken Burns hover zoom (scale 1→1.06, 1200ms), 3D mouse-tracking tilt (max ±6°, spring-smoothed via useSpring/useMotionValue), cursor-following glare sheen (radial gradient via useTransform), layered gradient scrims (charcoal base + brass/forest colour wash), hover-reveal bio panel (grid-rows 0fr→1fr transition), animated brass L-corner accents (translate in on hover), status pill + index number, premium typography (Fraunces name, Plex Mono role eyebrow + "View Profile"), practice-focus tags. Full useReducedMotion gating (tilt + glare disabled, zoom kept).
+- Revamped src/components/home/team-preview.tsx: kept the group banner (parallax image + layered scrims + corner accents) and added a parallax-drifting "team at a glance" glass-card stats overlay (count-up: 3 professionals, 5 disciplines). Added a 4-column count-up stats strip below the banner (3 / 5 / 1 / 100%) with teal-amber gradient numbers. Uses the new premium TeamCard. Richer atmosphere (3 drifting orbs: brass + forest + teal).
+- Created src/components/site/team-portrait.tsx — premium framed portrait for the detail page: actual image with slow idle Ken Burns drift + cursor 3D tilt, layered scrims, animated brass L-corners, role eyebrow (top), name + status glass pill (bottom). Full reduced-motion gating.
+- Updated src/app/team/[slug]/page.tsx to use <TeamPortrait> instead of the User-icon placeholder. Removed unused User import.
+- Fixed Next.js image quality: team-portrait used quality={88} (not in config) → changed to {85} (allowed by next.config.ts qualities:[75,85]).
+- QA via agent-browser: homepage team section renders group banner + glass stats card + 4-column stats strip + 3 portrait cards (attorney-4/2/3). 3D tilt confirmed working (matrix3d transform with rotation values). /team page uses new cards with portraits. Detail page (/team/thato-raymond-manala) shows real portrait (attorney-4) with brass corners + status pill — VLM confirmed "real photo, brass corner accents, CEO status pill, name+role displayed, no glitches". Mobile 390x844: 3 cards, 342px width, no overflow. Lint: exit 0. Dev log: clean.
+
+Stage Summary:
+- The "Our Team" section is now premium and interactive: real attorney portraits (replacing User-icon placeholders), 3D mouse-tracking tilt, Ken Burns zoom, cursor glare sheen, hover-reveal bios, animated brass accents, count-up stats strip, glass-card stats overlay on the group banner.
+- Same group photo retained (per user request "using the same image"); individual portraits sourced from existing attorney-carousel assets (no new images needed).
+- Files changed: src/data/team.ts (image fields), src/components/site/team-card.tsx (rewritten), src/components/home/team-preview.tsx (revamped), src/components/site/team-portrait.tsx (new), src/app/team/[slug]/page.tsx (use TeamPortrait).
+- Lint clean, dev server clean, browser-verified on desktop + mobile + detail page.
