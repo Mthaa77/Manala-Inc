@@ -1,26 +1,31 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
   motion,
   useScroll,
   useTransform,
   useReducedMotion,
+  AnimatePresence,
 } from "framer-motion";
-import { ArrowUpRight, MapPin, Phone, Scale } from "lucide-react";
+import { ArrowUpRight, MapPin, Phone, Scale, Pause, Play } from "lucide-react";
 import { CtaButton } from "@/components/site/cta-button";
 
 /* ------------------------------------------------------------------ */
-/* Cinematic Hero — vibrant jewel-tone editorial composition            */
+/* Cinematic Hero — attorney portrait carousel + editorial typography  */
 /* ------------------------------------------------------------------ */
-/* Performance-first + visually rich. Uses next/image (priority) for    */
-/* the atmosphere image, a single static jewel-tone gradient stack     */
-/* (teal → forest → burgundy → amber) instead of drifting orbs, and    */
-/* Fraunces variable serif for the headline with optical sizing.       */
-/* Motion is minimal: scroll parallax on content + image, staggered    */
-/* entrance on headline lines, one infinite scroll cue. All gated by   */
-/* useReducedMotion().                                                 */
+/* Background image carousel that loops through official company       */
+/* portraits with smooth crossfade + slow Ken Burns zoom. All images  */
+/* are stacked absolutely + always rendered (decoded once, no flicker) */
+/* and toggled via opacity. Includes:                                  */
+/*  • 6s per slide, 1.6s crossfade, slow scale 1 → 1.08                */
+/*  • Progress bar at the bottom showing time until next slide         */
+/*  • Clickable dot indicators (bottom-right)                          */
+/*  • Pause / play toggle (bottom-right) + pause on hover/focus        */
+/*  • Keyboard ← → navigation when the hero is focused                 */
+/*  • Reduced-motion: static first image, no zoom, no auto-advance     */
+/*  • First image priority-preloaded for fast LCP                      */
 /* ------------------------------------------------------------------ */
 
 const EASE_PREMIUM = [0.22, 1, 0.36, 1] as const;
@@ -38,15 +43,66 @@ const DISCIPLINES = [
   "Forensic Investigations",
 ];
 
+/* ---------- Carousel slides ---------------------------------------- */
+type Slide = {
+  src: string;
+  srcMobile: string;
+  alt: string;
+  position: string; // object-position for landscape crops
+};
+
+const SLIDES: Slide[] = [
+  {
+    src: "/images/hero-carousel/attorney-1-1600.jpg",
+    srcMobile: "/images/hero-carousel/attorney-1-800.jpg",
+    alt: "Attorney of Manala & Co Incorporated — professional studio portrait",
+    position: "center 35%",
+  },
+  {
+    src: "/images/hero-carousel/attorney-2-1600.jpg",
+    srcMobile: "/images/hero-carousel/attorney-2-800.jpg",
+    alt: "Attorney of Manala & Co Incorporated — professional studio portrait",
+    position: "center 32%",
+  },
+  {
+    src: "/images/hero-carousel/attorney-3-1600.jpg",
+    srcMobile: "/images/hero-carousel/attorney-3-800.jpg",
+    alt: "Attorney of Manala & Co Incorporated — professional studio portrait",
+    position: "center 30%",
+  },
+  {
+    src: "/images/hero-carousel/attorney-4-1600.jpg",
+    srcMobile: "/images/hero-carousel/attorney-4-800.jpg",
+    alt: "Thato Manala — Kgora Ledwaba Attorney, Manala & Co Incorporated",
+    position: "center 32%",
+  },
+];
+
+const SLIDE_DURATION = 6000; // ms each slide is visible
+const FADE_DURATION = 1600; // ms crossfade
+
 export function CinematicHero() {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
+  const [active, setActive] = useState(0);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [manualPaused, setManualPaused] = useState(false);
+  const paused = hoverPaused || manualPaused;
+  const [progress, setProgress] = useState(0); // 0..1 within current slide
 
+  // Refs for the interval loop (avoid stale closures + self-referential tick)
+  const pausedRef = useRef(false);
+  const accumulatedRef = useRef(0); // active (non-paused) ms in current slide
+  const lastTickRef = useRef(0);
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
+
+  /* ---- Scroll parallax (content + image stack) -------------------- */
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   });
-
   const yContent = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -100]);
   const opacityContent = useTransform(
     scrollYProgress,
@@ -54,37 +110,124 @@ export function CinematicHero() {
     [1, reduce ? 1 : 0]
   );
   const yImage = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 60]);
-  const scaleImage = useTransform(
+  // Fast fade for fixed-position overlay controls (dots, progress bar, scroll cue)
+  // so they vanish before the next section appears and don't clash with BackToTop.
+  const opacityControls = useTransform(
     scrollYProgress,
-    [0, 1],
-    [1, reduce ? 1 : 1.1]
+    [0, 0.12],
+    [1, reduce ? 1 : 0]
   );
+
+  /* ---- Auto-advance carousel (interval-driven, pause-aware) -------- */
+  // Uses refs so the interval never needs to be torn down on pause toggles.
+  // Pause simply stops accumulating elapsed time; resume continues smoothly.
+  useEffect(() => {
+    if (reduce) return; // no auto-advance in reduced-motion
+    lastTickRef.current = performance.now();
+    const interval = setInterval(() => {
+      const now = performance.now();
+      const delta = now - lastTickRef.current;
+      lastTickRef.current = now;
+      if (pausedRef.current) return; // frozen while paused
+      accumulatedRef.current += delta;
+      const p = Math.min(accumulatedRef.current / SLIDE_DURATION, 1);
+      setProgress(p);
+      if (p >= 1) {
+        setActive((a) => (a + 1) % SLIDES.length);
+        accumulatedRef.current = 0;
+      }
+    }, 50);
+    return () => clearInterval(interval);
+  }, [reduce]);
+
+  /* ---- Keyboard navigation when hero is focused -------------------- */
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setActive((a) => (a + 1) % SLIDES.length);
+      accumulatedRef.current = 0;
+      lastTickRef.current = performance.now();
+      setProgress(0);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setActive((a) => (a - 1 + SLIDES.length) % SLIDES.length);
+      accumulatedRef.current = 0;
+      lastTickRef.current = performance.now();
+      setProgress(0);
+    } else if (e.key === " " || e.key === "Spacebar") {
+      e.preventDefault();
+      setManualPaused((p) => !p);
+    }
+  };
+
+  const goTo = (i: number) => {
+    setActive(i);
+    accumulatedRef.current = 0;
+    lastTickRef.current = performance.now();
+    setProgress(0);
+  };
 
   return (
     <section
       ref={ref}
       aria-label="Manala & Co Incorporated — strategic legal support"
-      className="relative min-h-[100svh] w-full overflow-hidden bg-charcoal text-ivory"
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+      onFocus={() => setHoverPaused(true)}
+      onBlur={() => setHoverPaused(false)}
+      className="group relative min-h-[100svh] w-full overflow-hidden bg-charcoal text-ivory outline-none"
     >
-      {/* -------- Atmosphere image (priority preloaded, responsive) ---- */}
+      {/* -------- Carousel: stacked image layers (crossfade + Ken Burns) -- */}
       <motion.div
         aria-hidden="true"
-        style={{ y: yImage, scale: scaleImage }}
+        style={{ y: yImage }}
         className="absolute inset-0 pointer-events-none"
       >
-        <Image
-          src="/images/hero-atmosphere.png"
-          alt=""
-          fill
-          priority
-          fetchPriority="high"
-          sizes="100vw"
-          className="object-cover"
-        />
+        {SLIDES.map((slide, i) => {
+          const isActive = i === active;
+          return (
+            <div
+              key={slide.src}
+              className="absolute inset-0"
+              style={{
+                opacity: isActive ? 1 : 0,
+                transition: `opacity ${FADE_DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+                zIndex: isActive ? 2 : 1,
+              }}
+            >
+              {/* Ken Burns zoom layer (only animates when active) */}
+              <motion.div
+                className="absolute inset-0"
+                initial={false}
+                animate={
+                  isActive && !reduce
+                    ? { scale: 1.08, x: "-1.5%" }
+                    : { scale: 1, x: "0%" }
+                }
+                transition={{
+                  duration: SLIDE_DURATION / 1000,
+                  ease: "easeOut",
+                }}
+              >
+                <Image
+                  src={slide.src}
+                  alt={slide.alt}
+                  fill
+                  priority={i === 0}
+                  fetchPriority={i === 0 ? "high" : "auto"}
+                  loading={i === 0 ? "eager" : "lazy"}
+                  sizes="100vw"
+                  className="object-cover"
+                  style={{ objectPosition: slide.position }}
+                />
+              </motion.div>
+            </div>
+          );
+        })}
       </motion.div>
 
-      {/* -------- Vibrant jewel-tone gradient stack -------------------- */}
-      {/* Deep teal → forest → burgundy overlay for rich colour, not flat dark. */}
+      {/* -------- Vibrant jewel-tone gradient stack (text legibility) ---- */}
+      {/* Deep teal → forest → burgundy overlay for rich colour cohesion. */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-85 mix-blend-multiply"
@@ -99,10 +242,10 @@ export function CinematicHero() {
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            "linear-gradient(95deg, rgba(21,20,15,0.90) 0%, rgba(21,20,15,0.72) 28%, rgba(21,20,15,0.45) 55%, rgba(21,20,15,0.25) 100%)",
+            "linear-gradient(95deg, rgba(21,20,15,0.92) 0%, rgba(21,20,15,0.74) 28%, rgba(21,20,15,0.48) 55%, rgba(21,20,15,0.28) 100%)",
         }}
       />
-      {/* Jewel mesh — teal + amber + burgundy radials for vibrant atmospheric depth. */}
+      {/* Jewel mesh — teal + amber + burgundy radials for vibrant depth. */}
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none opacity-70 mix-blend-soft-light"
@@ -146,7 +289,7 @@ export function CinematicHero() {
       {/* -------- Main content (scroll-parallax) ----------------------- */}
       <motion.div
         style={{ y: yContent, opacity: opacityContent }}
-        className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 min-h-[100svh] flex flex-col justify-center pt-28 pb-28 md:pt-32 md:pb-32"
+        className="relative z-10 mx-auto max-w-7xl px-6 lg:px-12 min-h-[100svh] flex flex-col justify-center pt-28 pb-32 md:pt-32 md:pb-36"
       >
         {/* Eyebrow — firm name with live status dot */}
         <motion.div
@@ -406,14 +549,116 @@ export function CinematicHero() {
         </motion.div>
       </motion.div>
 
-      {/* -------- Scroll cue (bottom center) — single infinite animation */}
+      {/* -------- Carousel controls (fixed bottom-right, scroll-fade) -- */}
+      {!reduce && (
+        <motion.div
+          style={{ opacity: opacityControls }}
+          className="fixed bottom-6 right-4 md:right-8 z-30 flex items-center gap-3 pointer-events-auto"
+          role="group"
+          aria-label="Hero carousel controls"
+        >
+          {/* Slide dots */}
+          <div className="flex items-center gap-2">
+            {SLIDES.map((slide, i) => (
+              <button
+                key={slide.src}
+                type="button"
+                onClick={() => goTo(i)}
+                aria-label={`Go to slide ${i + 1}`}
+                aria-pressed={i === active}
+                className="group/dot relative h-2.5 w-2.5 rounded-full transition-all duration-300"
+                style={{
+                  backgroundColor:
+                    i === active ? "rgba(216,155,63,0.95)" : "rgba(246,242,234,0.25)",
+                  transform: i === active ? "scale(1.15)" : "scale(1)",
+                }}
+              >
+                <span className="absolute inset-0 rounded-full ring-1 ring-ivory/10 group-hover/dot:ring-amber/40 transition" />
+              </button>
+            ))}
+          </div>
+
+          {/* Divider */}
+          <span
+            className="h-4 w-px bg-ivory/20"
+            aria-hidden="true"
+          />
+
+          {/* Pause / play */}
+          <button
+            type="button"
+            onClick={() => setManualPaused((p) => !p)}
+            aria-label={manualPaused ? "Play carousel" : "Pause carousel"}
+            aria-pressed={manualPaused}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-ivory/15 bg-ivory/[0.04] backdrop-blur-md text-ivory/70 hover:text-amber hover:border-amber/50 hover:bg-amber/[0.08] transition-all duration-300"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {manualPaused ? (
+                <motion.span
+                  key="play"
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Play className="h-3.5 w-3.5" strokeWidth={2} />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="pause"
+                  initial={{ opacity: 0, scale: 0.6 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.6 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Pause className="h-3.5 w-3.5" strokeWidth={2} />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+
+          {/* Slide counter */}
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 text-[10px] uppercase tracking-luxury text-ivory/50 tabular-nums"
+            style={{ fontFamily: FONT_MONO }}
+            aria-hidden="true"
+          >
+            <span className="text-amber">{String(active + 1).padStart(2, "0")}</span>
+            <span className="text-ivory/30">/</span>
+            <span>{String(SLIDES.length).padStart(2, "0")}</span>
+          </span>
+        </motion.div>
+      )}
+
+      {/* -------- Progress bar (fixed bottom edge, scroll-fade) --------- */}
+      {!reduce && (
+        <motion.div
+          style={{ opacity: opacityControls }}
+          className="fixed bottom-0 left-0 right-0 h-[3px] z-30 bg-ivory/10 pointer-events-none"
+          aria-hidden="true"
+        >
+          <div
+            className="h-full bg-gradient-to-r from-teal-light via-amber to-brass-light"
+            style={{
+              width: `${progress * 100}%`,
+              transition: paused ? "none" : "width 80ms linear",
+            }}
+          />
+        </motion.div>
+      )}
+
+      {/* -------- Scroll cue (fixed bottom center, scroll-fade) ---------- */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: reduce ? 0 : 1.3, duration: reduce ? 0 : 0.9 }}
-        className="absolute bottom-7 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-2"
+        style={{ opacity: opacityControls }}
+        className="fixed bottom-6 left-1/2 -translate-x-1/2 z-30 hidden md:flex flex-col items-center gap-2 pointer-events-none"
         aria-hidden="true"
       >
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: reduce ? 0 : 1.3, duration: reduce ? 0 : 0.9 }}
+          className="flex flex-col items-center gap-2"
+        >
         <span
           className="text-[10px] uppercase tracking-luxury text-ivory/45"
           style={{ fontFamily: FONT_MONO }}
@@ -427,6 +672,7 @@ export function CinematicHero() {
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeIn" }}
           />
         </div>
+        </motion.div>
       </motion.div>
     </section>
   );

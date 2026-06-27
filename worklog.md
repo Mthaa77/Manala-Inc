@@ -3240,3 +3240,45 @@ Stage Summary:
 - TrustRow marquee now shows visible colour variety (teal/brass/copper cycling) instead of uniform brass
 - VLM confirms stat numbers render with multi-colour gradient (teal to orange)
 - Verification: bun run lint 0 errors, dev server 200, agent-browser confirms page renders
+
+---
+Task ID: 4
+Agent: main
+Task: Upgrade hero section with a background image carousel that loops official company images with smooth transition animations. User uploaded 4 attorney portraits: 5W6A8784.jpg, 5W6A8815.jpg, R (1).jpeg, Thato_Manala_Kgora_Ledwaba_Attorney.jpg.
+
+Work Log:
+- Inspected all 4 uploaded images with `file` command — all 1654×2480 portrait JPEGs (Canon EOS R, Lightroom-processed). Used VLM to identify subjects: 2 women + 2 men, all professional studio portraits in formal attire.
+- Installed `sharp` and wrote `/tmp/optimize-hero.mjs` to produce 3 variants per image: 1600×2400 JPEG (q82, mozjpeg), 800×1200 JPEG (q80, mobile), 1600×2400 WebP (q78). Total output: 12 files / 1.5MB in `public/images/hero-carousel/attorney-{1..4}-{1600,800}.jpg` + `-1600.webp`.
+- Rewrote `src/components/home/cinematic-hero.tsx` (681 lines). Replaced the single static `/images/hero-atmosphere.png` background with a 4-slide carousel:
+  • All 4 images stacked absolutely, always rendered (decoded once, no flicker), toggled via CSS `opacity` transition (1.6s cubic-bezier crossfade).
+  • Slow Ken Burns zoom on each active slide: `scale: 1 → 1.08, x: 0 → -1.5%` over 6s.
+  • 6s per slide, infinite loop, rAF-free `setInterval(50ms)` driving both slide-advance and a smooth progress bar.
+  • Pause-aware timing via refs (`pausedRef`, `accumulatedRef`, `lastTickRef`) — pause freezes accumulation, resume continues smoothly without jump.
+  • First image `priority` + `fetchPriority="high"` for fast LCP; others `loading="lazy"`.
+  • Each slide has a custom `object-position` (center 30-35%) so faces stay framed on landscape desktop crops.
+- Controls (fixed bottom-right, z-30, scroll-fade opacity [0,0.12]→[1,0]):
+  • 4 clickable dot indicators (active = amber #D89B3F, inactive = ivory/25, scale 1.15 on active).
+  • Pause/play toggle button with `AnimatePresence` icon swap (Play/Pause from lucide).
+  • Slide counter "0X / 04" in IBM Plex Mono (hidden on mobile).
+- Progress bar: fixed bottom edge, 3px, teal-light→amber→brass-light gradient, width tracks `progress * 100%`.
+- Scroll cue: fixed bottom-center, "Scroll to explore" + animated vertical line, scroll-fade.
+- Keyboard a11y: section `tabIndex={0}`, ArrowLeft/Right navigates, Space toggles pause. Focus pauses (keyboard users), blur resumes.
+- Reduced-motion (`useReducedMotion`): static first slide, no Ken Burns, no auto-advance, no controls/progress bar — just a clean static hero.
+- Kept ALL existing content (eyebrow, headline, sub-deck, CTAs, credibility chips, meta strip) and gradient overlays unchanged.
+- Lint clean. Dev server compiles in ~200-300ms, all GET / return 200, no runtime errors.
+
+Verification (agent-browser at 1440×900 desktop + iPhone 14 mobile):
+- Auto-advance: confirmed slides change every ~6s, loops slide 4 → slide 1.
+- Dot navigation: clicking dot 3 jumps to slide 3 immediately, resets progress.
+- Pause button: toggles label (Pause↔Play) + aria-pressed, holds slide for 8s+ while paused.
+- Keyboard: ArrowRight advances, ArrowLeft goes back, Space toggles pause — all verified.
+- Fixed controls visible at viewport bottom on both desktop (top=844/900) and mobile.
+- VLM desktop scores: image quality 8/10, legibility 9/10, premium feel 8/10, controls 7/10.
+- VLM mobile scores: 9/10 — portrait well-cropped, headline legible, controls visible, no layout issues.
+
+Stage Summary:
+- Hero now features a fully functional background image carousel with 4 official attorney portraits, smooth 1.6s crossfades, 6s Ken Burns zoom per slide, infinite loop, full keyboard/mouse accessibility, pause-on-focus for keyboard users, and reduced-motion fallback.
+- Produced 12 optimized image assets (1.5MB total) in `public/images/hero-carousel/`.
+- `sharp` added as a dependency for image optimization (used in build script only, not runtime).
+- All interactivity browser-verified. No regressions to existing content/gradients.
+- Outstanding from prior sessions (still pending): "Add more colours and gradients / upgrade typography" enrichment task, and real imagery integration in other homepage sections (sectors, fees, office, team, insights).
