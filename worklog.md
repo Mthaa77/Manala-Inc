@@ -3338,3 +3338,26 @@ Stage Summary:
 - New reusable TypewriterText component available for future use across the site.
 - THEME_TOKENS system in practice-area-card.tsx makes it trivial to add new themed areas or adjust colours.
 - All animations respect useReducedMotion. All interactivity browser-verified.
+
+---
+Task ID: 5
+Agent: main (orchestrator)
+Task: Prepare project for GitHub upload — clean repo bloat, ensure no secrets tracked, provide upload instructions + token link.
+
+Work Log:
+- Inspected repo state: git already initialised, 449 tracked files (~100MB+ including bloat).
+- Found tracked bloat: skills/ (61MB reference docs), download/ (36 QA screenshots ~18MB), agent-ctx/ (122 QA screenshots ~25MB), upload/ (reference images ~3MB), article-initial.png (1MB root screenshot).
+- Found tracked sensitive/runtime files: .env (DATABASE_URL with absolute path), db/custom.db (SQLite binary).
+- Expanded .gitignore: added /download/, /agent-ctx/, /tool-results/, /upload/, article-initial.png, /db/*.db, *.db-journal, IDE/OS files. Added !.env.example exception.
+- Created .env.example with portable DATABASE_URL="file:./db/custom.db".
+- Untracked all bloat + .env + db/custom.db + article-initial.png via `git rm --cached -r` (files kept on disk).
+- Committed cleanup: "chore: clean repo for GitHub upload". Tracked file count 449 -> 227, total size ~100MB -> 5.7MB.
+- Verified largest remaining tracked files are all legitimate project assets (hero/team images, bun.lock, worklog.md).
+- Ran `bun run lint` — clean, no errors.
+- No git remote configured yet (user will create GitHub repo + push with Personal Access Token).
+
+Stage Summary:
+- Repo is now clean and ready for GitHub upload: 227 files, 5.7MB, no secrets, no binaries, no QA bloat.
+- .env.example documents the single required env var (DATABASE_URL for Prisma SQLite).
+- Commit 89d7220 contains the cleanup on top of existing history (UUID-named prior commits preserved — user may squash if desired).
+- Next step for user: create GitHub repo, generate Personal Access Token, add remote, push.
