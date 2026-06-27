@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -50,5 +51,29 @@ test
 prompt
 
 server.log
-# Skills directory
+
+# Skills reference docs (not part of project source)
 /skills/
+
+# QA / dev artifacts (screenshots, tool output, agent context)
+/download/
+/agent-ctx/
+/tool-results/
+/upload/
+article-initial.png
+
+# Local SQLite database (regenerate via `bun run db:push`)
+/db/*.db
+/db/*.db-journal
+*.db
+*.db-journal
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+ehthumbs.db
