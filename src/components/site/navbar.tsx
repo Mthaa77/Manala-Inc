@@ -27,6 +27,7 @@ import { useCallBack } from "@/lib/callback-store";
 import { useCommandPalette } from "@/lib/command-palette-store";
 import { cn } from "@/lib/utils";
 import { CtaButton } from "./cta-button";
+import { PremiumLogo } from "./premium-logo";
 
 /* ------------------------------------------------------------------ */
 /* Navbar — premium glass morphism + mega-menu + scroll-aware shrink   */
@@ -178,48 +179,8 @@ export function Navbar() {
                 scrolled ? "h-16" : "h-20"
               )}
             >
-              {/* Logo — premium with brass accent */}
-              <Link
-                href="/"
-                className="group flex items-center gap-3"
-                aria-label="Manala & Co Incorporated home"
-              >
-                <div className="relative">
-                  <div
-                    className={cn(
-                      "flex items-center justify-center rounded-md bg-gradient-forest text-ivory font-semibold shadow-forest transition-all duration-500 group-hover:scale-105 group-hover:shadow-forest-lg",
-                      scrolled ? "h-9 w-9 text-lg" : "h-11 w-11 text-xl"
-                    )}
-                    style={{ fontFamily: "var(--font-cormorant), Georgia, serif" }}
-                  >
-                    M
-                  </div>
-                  {/* Brass accent dot */}
-                  <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-brass shadow-brass transition-all duration-500 group-hover:scale-125 group-hover:bg-brass-light" />
-                  {/* Brass ring on hover */}
-                  <div className="absolute inset-0 rounded-md border border-brass/0 group-hover:border-brass/40 transition-all duration-500" />
-                </div>
-                <div className="flex flex-col leading-none">
-                  <span
-                    className={cn(
-                      "font-semibold tracking-tight transition-all duration-500 text-charcoal",
-                      scrolled ? "text-base" : "text-lg"
-                    )}
-                    style={{ fontFamily: "var(--font-cormorant), Georgia, serif" }}
-                  >
-                    Manala & Co
-                  </span>
-                  <span
-                    className={cn(
-                      "text-[10px] uppercase tracking-luxury font-medium transition-colors text-stone",
-                      scrolled ? "text-[9px]" : "text-[10px]"
-                    )}
-                    style={{ fontFamily: "var(--font-jakarta), system-ui, sans-serif" }}
-                  >
-                    Incorporated
-                  </span>
-                </div>
-              </Link>
+              {/* Logo — Premium 3D architectural mark */}
+              <PremiumLogo variant="navbar" scrolled={scrolled} />
 
               {/* Desktop nav */}
               <nav className="hidden lg:flex items-center gap-1">

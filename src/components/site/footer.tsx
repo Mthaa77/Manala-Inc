@@ -6,6 +6,7 @@ import { LegalNoticeBlock } from "./legal-notice-block";
 import { NewsletterSignup } from "./newsletter-signup";
 import { OfficeStatus } from "./office-status";
 import { CookiePolicyLink } from "./cookie-policy-link";
+import { PremiumLogo } from "./premium-logo";
 
 export function Footer() {
   return (
@@ -43,22 +44,9 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Firm */}
           <div className="lg:col-span-4">
-            <Link href="/" className="flex items-center gap-3 mb-6 group" aria-label="Manala & Co Incorporated home">
-              <div className="relative">
-                <div className="flex h-11 w-11 items-center justify-center rounded-md bg-forest text-ivory font-serif text-xl font-semibold transition-transform duration-300 group-hover:scale-105">
-                  M
-                </div>
-                <div className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-brass" />
-              </div>
-              <div className="flex flex-col leading-none">
-                <span className="font-serif text-lg font-semibold text-ivory tracking-tight">
-                  Manala & Co
-                </span>
-                <span className="text-[10px] uppercase tracking-luxury font-medium text-ivory/60">
-                  Incorporated
-                </span>
-              </div>
-            </Link>
+            <div className="mb-6">
+              <PremiumLogo variant="footer" />
+            </div>
             <p className="text-sm leading-relaxed text-ivory/70 max-w-sm mb-6">
               A majority black-owned multidisciplinary law firm in Menlyn Maine,
               Pretoria, providing integrated legal and financial support.
