@@ -21,9 +21,11 @@ export function PremiumLogo({ variant = "navbar", scrolled = false, className }:
   // Size and spacing configurations per variant
   const configs = {
     navbar: {
-      width: scrolled ? 140 : 160,
-      height: scrolled ? 28 : 32,
-      containerGap: scrolled ? "gap-2" : "gap-3",
+      width: scrolled ? 110 : 130,
+      height: scrolled ? 22 : 26,
+      containerGap: scrolled ? "gap-1.5" : "gap-2",
+      mobileWidth: 100,
+      mobileHeight: 20,
     },
     footer: {
       width: 200,
@@ -62,10 +64,13 @@ export function PremiumLogo({ variant = "navbar", scrolled = false, className }:
           height={config.height}
           priority
           className={cn(
-            "object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-lg",
-            variant === "navbar" && "hover:drop-shadow-xl"
+            "object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-lg rounded-lg",
+            variant === "navbar" && "hover:drop-shadow-xl md:rounded-lg rounded-md",
+            variant === "footer" && "rounded-lg",
+            variant === "hero" && "rounded-xl",
+            variant === "card" && "rounded-lg"
           )}
-          sizes={`(max-width: 768px) ${config.width * 0.75}px, ${config.width}px`}
+          sizes={`(max-width: 640px) ${config.mobileWidth || config.width * 0.75}px, (max-width: 768px) ${config.width * 0.85}px, ${config.width}px`}
         />
       </div>
     </Link>
