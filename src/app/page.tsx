@@ -1,4 +1,4 @@
-import { CinematicHero } from "@/components/home/cinematic-hero";
+import { PremiumHero } from "@/components/home/premium-hero";
 import { TrustRow } from "@/components/home/trust-row";
 import { ImpactStatsBanner } from "@/components/home/impact-stats-banner";
 import { WelcomeTriage } from "@/components/home/welcome-triage";
@@ -37,7 +37,7 @@ export default function HomePage() {
         require that every Question in the schema be visible on the page).
       */}
       <FAQJsonLd faqs={generalFaqs.slice(0, 5)} />
-      <CinematicHero />
+      <PremiumHero />
       <TrustRow />
       <ImpactStatsBanner />
 
