@@ -3,16 +3,15 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { Phone, CalendarPlus, Plus, X } from "lucide-react";
+import { MessageCircle, Mail, Plus, X } from "lucide-react";
 import { siteConfig } from "@/data/siteConfig";
 
 /**
  * Mobile-only floating action button cluster.
  *
  * Renders a small expanding FAB at the bottom-right of the viewport on mobile
- * (below the `md` breakpoint). The main button is a primary "Book Consultation"
- * shortcut. Tapping the small FAB toggle expands a small stack of secondary
- * actions (Call now, Book consultation).
+ * (below the `md` breakpoint). Tapping the main button expands a stack of
+ * secondary actions (WhatsApp, Email).
  *
  * Behaviour:
  * - Only renders on viewports narrower than `md` (768px).
@@ -79,38 +78,40 @@ export function MobileFab() {
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.9 }}
                 transition={{ duration: reduce ? 0 : 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
-                {/* Call now */}
-                <motion.a
-                  href={`tel:${siteConfig.phone.primary.replace(/\s/g, "")}`}
+                {/* WhatsApp */}
+                <motion.button
+                  onClick={() => {
+                    const url = `https://wa.me/27733761053?text=${encodeURIComponent('Hello Manala & Co, I would like to inquire about your services.')}`;
+                    window.open(url, '_blank');
+                  }}
                   className="group inline-flex items-center gap-2 rounded-full bg-ivory shadow-lg border border-border pl-3 pr-4 py-2.5 text-sm font-medium text-charcoal hover:bg-card transition-colors"
                   initial={reduce ? false : { opacity: 0, x: 12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: reduce ? 0 : 0.05 }}
-                  aria-label={`Call ${siteConfig.phone.primaryDisplay}`}
+                  aria-label="WhatsApp"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-forest/10 text-forest group-hover:bg-forest group-hover:text-ivory transition-colors">
-                    <Phone className="h-3.5 w-3.5" strokeWidth={2} />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brass/10 text-brass group-hover:bg-brass group-hover:text-ivory transition-colors">
+                    <MessageCircle className="h-3.5 w-3.5" strokeWidth={2} />
                   </span>
-                  <span className="tabular-nums">{siteConfig.phone.primaryDisplay}</span>
-                </motion.a>
+                  <span>WhatsApp</span>
+                </motion.button>
 
-                {/* Book a consultation */}
-                <motion.div
+                {/* Email */}
+                <motion.button
+                  onClick={() => {
+                    window.location.href = 'mailto:hello@manalaandco.co.za';
+                  }}
+                  className="group inline-flex items-center gap-2 rounded-full bg-forest shadow-lg pl-3 pr-4 py-2.5 text-sm font-medium text-ivory hover:bg-forest-light transition-colors"
                   initial={reduce ? false : { opacity: 0, x: 12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: reduce ? 0 : 0.1 }}
+                  aria-label="Send an email"
                 >
-                  <Link
-                    href="/contact"
-                    className="group inline-flex items-center gap-2 rounded-full bg-forest shadow-lg pl-3 pr-4 py-2.5 text-sm font-medium text-ivory hover:bg-forest-light transition-colors"
-                    aria-label="Book a consultation"
-                  >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ivory/15 text-ivory group-hover:bg-ivory/25 transition-colors">
-                      <CalendarPlus className="h-3.5 w-3.5" strokeWidth={2} />
-                    </span>
-                    Book a Consultation
-                  </Link>
-                </motion.div>
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ivory/15 text-ivory group-hover:bg-ivory/25 transition-colors">
+                    <Mail className="h-3.5 w-3.5" strokeWidth={2} />
+                  </span>
+                  Email
+                </motion.button>
               </motion.div>
             )}
           </AnimatePresence>

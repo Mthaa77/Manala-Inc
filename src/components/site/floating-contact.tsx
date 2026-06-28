@@ -7,7 +7,7 @@ import { useReducedMotion } from 'framer-motion';
 
 const CONTACT_INFO = {
   whatsapp: {
-    number: '+27123456789', // Replace with actual number
+    number: '+27733761053',
     message: 'Hello Manala & Co, I would like to inquire about your services.',
   },
   email: 'hello@manalaandco.co.za',
