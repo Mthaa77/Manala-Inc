@@ -50,19 +50,21 @@ export default function HomePage() {
       */}
       <WelcomeTriage />
 
-      {/*
-        Booking consultation — interactive calendar-based appointment scheduler
-        with multi-step form. Allows visitors to select date/time and provide
-        contact details for scheduling a confidential consultation directly
-        from the homepage, maximizing lead conversion.
-      */}
-      <BookingConsultation />
-
       <CEOWelcome />
 
       <ValueProposition />
       <TrustIndicators />
       <PracticeAreasGrid />
+
+      {/*
+        Booking consultation — interactive calendar-based appointment scheduler
+        with multi-step form. Allows visitors to select date/time and provide
+        contact details for scheduling a confidential consultation directly
+        from the homepage, maximizing lead conversion. Positioned after practice
+        areas so visitors know the firm's focus before booking.
+      */}
+      <BookingConsultation />
+
       <SectionDivider className="py-6 md:py-8" />
       <FirmPositioning />
       <HowWeWork />
