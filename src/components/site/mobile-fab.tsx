@@ -99,7 +99,7 @@ export function MobileFab() {
                 {/* Email */}
                 <motion.button
                   onClick={() => {
-                    window.location.href = 'mailto:hello@manalaandco.co.za';
+                    window.location.href = 'mailto:info@manala-inc.co.za';
                   }}
                   className="group inline-flex items-center gap-2 rounded-full bg-forest shadow-lg pl-3 pr-4 py-2.5 text-sm font-medium text-ivory hover:bg-forest-light transition-colors"
                   initial={reduce ? false : { opacity: 0, x: 12 }}

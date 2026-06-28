@@ -10,7 +10,7 @@ const CONTACT_INFO = {
     number: '+27733761053',
     message: 'Hello Manala & Co, I would like to inquire about your services.',
   },
-  email: 'hello@manalaandco.co.za',
+  email: 'info@manala-inc.co.za',
 };
 
 export function FloatingContact() {
