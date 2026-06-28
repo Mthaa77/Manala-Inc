@@ -63,49 +63,9 @@ const nextConfig: NextConfig = {
     return [];
   },
 
-  /* ---- Webpack Bundle Optimization ---- */
-  webpack: (config, { isServer }) => {
-    if (!isServer) {
-      config.optimization = {
-        ...config.optimization,
-        runtimeChunk: "single",
-        splitChunks: {
-          chunks: "all",
-          cacheGroups: {
-            default: false,
-            vendors: false,
-            /* Vendor libraries */
-            vendor: {
-              filename: "chunks/vendor-[contenthash].js",
-              test: /node_modules/,
-              priority: 10,
-            },
-            /* Heavy UI libraries */
-            framer: {
-              filename: "chunks/framer-[contenthash].js",
-              test: /[\\/]node_modules[\\/]framer-motion/,
-              priority: 20,
-            },
-            radix: {
-              filename: "chunks/radix-[contenthash].js",
-              test: /[\\/]node_modules[\\/]@radix-ui/,
-              priority: 20,
-            },
-            /* Common shared modules */
-            common: {
-              filename: "chunks/common-[contenthash].js",
-              minChunks: 2,
-              priority: 5,
-              reuseExistingChunk: true,
-              enforceSizeThreshold: 50000,
-            },
-          },
-        },
-      };
-    }
-
-    return config;
-  },
+  /* ---- Turbopack Configuration ---- */
+  /* Turbopack is the default bundler in Next.js 16 and handles optimization automatically */
+  turbopack: {},
 
   allowedDevOrigins: ["*.space-z.ai"],
 };
