@@ -56,29 +56,29 @@ const STEPS: Step[] = [
     id: "context",
     prompt: "Where is the situation playing out?",
     helper:
-      "Choose the setting that best describes your matter — we will route you to the right practice team.",
+      "Select the domain where your legal matter arises. This helps us route you to the practice team with deep expertise in that specific area.",
     options: [
       {
         label: "Workplace or employment",
-        description: "Dismissal, discipline, restructuring, executive exits, HR policy.",
+        description: "Dismissals, disciplinary procedures, restructuring, executive negotiations, employment contracts, or HR compliance matters.",
         icon: Building2,
         weights: { "employment-law": 3 },
       },
       {
         label: "Commercial or market conduct",
-        description: "Mergers, supplier agreements, pricing, market-share concerns.",
+        description: "M&A transactions, supplier negotiations, pricing concerns, competition issues, or market-conduct compliance.",
         icon: Briefcase,
         weights: { "competition-law": 3, "civil-litigation-adr": 1 },
       },
       {
         label: "A dispute heading to court",
-        description: "Breach of contract, partnership fallout, debt recovery, damages.",
+        description: "Breach of contract claims, partnership disputes, debt recovery, damages claims, or pre-litigation strategy.",
         icon: Scale,
         weights: { "civil-litigation-adr": 3, "employment-law": 1 },
       },
       {
         label: "A government or regulator decision",
-        description: "Licence refusal, tender award, administrative action, PAJA review.",
+        description: "Licence refusals, tender award challenges, administrative actions, PAJA reviews, or regulatory appeals.",
         icon: Landmark,
         weights: {
           "administrative-constitutional-law": 3,
@@ -87,7 +87,7 @@ const STEPS: Step[] = [
       },
       {
         label: "Misconduct, fraud or governance failure",
-        description: "Internal investigation, financial irregularity, whistleblower report.",
+        description: "Internal investigations, financial irregularity, whistleblower reports, fraud matters, or governance breakdowns.",
         icon: ShieldCheck,
         weights: { "forensic-investigations": 3, "civil-litigation-adr": 1 },
       },
@@ -97,11 +97,11 @@ const STEPS: Step[] = [
     id: "party",
     prompt: "Who are you in this matter?",
     helper:
-      "Your side of the matter helps us tailor the recommended approach and likely first conversation.",
+      "Understanding your role — whether you're representing a company, yourself, or managing governance — helps us tailor strategy and scope.",
     options: [
       {
-        label: "An employer or business",
-        description: "Corporate, SME or owner-managed entity seeking counsel.",
+        label: "An employer or business entity",
+        description: "Corporate, SME, or owner-managed entity seeking counsel on employment, competition, or general business matters.",
         icon: Building2,
         weights: {
           "employment-law": 1,
@@ -110,14 +110,14 @@ const STEPS: Step[] = [
         },
       },
       {
-        label: "An employee or executive",
-        description: "Individual facing dismissal, discipline, or negotiating an exit.",
+        label: "An employee or individual executive",
+        description: "Individual facing termination, discipline, severance negotiation, or executive employment issues.",
         icon: UserRound,
         weights: { "employment-law": 2 },
       },
       {
-        label: "A company, board or audit committee",
-        description: "Governance, investigation, or compliance oversight.",
+        label: "A board, audit committee or organisation",
+        description: "Governance oversight, internal investigations, compliance matters, or organisational risk management.",
         icon: Landmark,
         weights: {
           "forensic-investigations": 2,
@@ -127,7 +127,7 @@ const STEPS: Step[] = [
       },
       {
         label: "An individual or private party",
-        description: "Dispute with another private party — contract, damages, debt.",
+        description: "Personal dispute with another private party — contract breach, damages claim, debt recovery, or other civil matter.",
         icon: UserRound,
         weights: { "civil-litigation-adr": 2, "employment-law": 1 },
       },
@@ -137,11 +137,11 @@ const STEPS: Step[] = [
     id: "urgency",
     prompt: "How time-sensitive is the situation?",
     helper:
-      "Strict statutory deadlines apply to many labour, competition and procurement matters — timing affects strategy.",
+      "Statutory deadlines in labour, competition, and procurement law are critical. Your timeline affects our approach, resource allocation, and strategy.",
     options: [
       {
-        label: "Immediate — a deadline is approaching",
-        description: "e.g. CCMA referral within 30 days, tender review within tight window.",
+        label: "Immediate — a statutory deadline approaches",
+        description: "Critical deadlines like CCMA referral within 30 days, tender award challenges, or appeal deadlines within tight windows.",
         icon: Clock,
         weights: {
           "employment-law": 2,
@@ -151,7 +151,7 @@ const STEPS: Step[] = [
       },
       {
         label: "Developing — we want to act early",
-        description: "Early-stage negotiation, structuring, or pre-dispute advice.",
+        description: "Early-stage negotiation, proactive structuring, preventative advice before a dispute crystallises.",
         icon: ArrowRight,
         weights: {
           "competition-law": 2,
@@ -160,8 +160,8 @@ const STEPS: Step[] = [
         },
       },
       {
-        label: "Ongoing — a process to manage",
-        description: "Disciplinary enquiry, internal investigation, compliance programme.",
+        label: "Ongoing — an active process to manage",
+        description: "Active disciplinary enquiry, multi-phase investigation, ongoing compliance programme, or phased implementation.",
         icon: RefreshCw,
         weights: {
           "forensic-investigations": 2,
@@ -171,7 +171,7 @@ const STEPS: Step[] = [
       },
       {
         label: "Strategic — planning ahead",
-        description: "Policy drafting, transaction structuring, governance review.",
+        description: "Proactive policy drafting, transaction structuring, governance reviews, or risk mitigation before a crisis emerges.",
         icon: Sparkles,
         weights: {
           "competition-law": 1,
@@ -425,12 +425,10 @@ export function WelcomeTriage() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
             transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-5 text-base md:text-lg text-stone leading-relaxed"
+            className="mt-6 text-base md:text-lg text-stone leading-relaxed max-w-2xl mx-auto"
             style={{ fontFamily: FONT_UI }}
           >
-            Tell us a little about your matter and we will point you to the
-            right practice team — no jargon, no commitment. A confidential
-            conversation is the natural next step.
+            Answer three quick questions about your situation and we&apos;ll identify the right practice team for your matter. No legal jargon. No pressure. No commitment. Just clear guidance on next steps and a confidential consultation with the specialists you need.
           </motion.p>
         </div>
 
@@ -561,7 +559,7 @@ export function WelcomeTriage() {
                       {currentStep.helper}
                     </p>
 
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       {currentStep.options.map((option, i) => {
                         const isSelected = answers[currentStep.id] === i;
                         const Icon = option.icon;
@@ -571,25 +569,25 @@ export function WelcomeTriage() {
                             type="button"
                             onClick={() => handleSelect(i)}
                             className={cn(
-                              "group relative w-full text-left rounded-xl border transition-all duration-300 overflow-hidden",
-                              "px-4 py-3.5 flex items-start gap-4",
+                              "group relative w-full text-left rounded-xl border-2 transition-all duration-300 overflow-hidden",
+                              "px-5 py-4 flex items-start gap-4",
                               isSelected
-                                ? "border-brass shadow-inset-brass"
-                                : "border-ivory-deep/70 hover:border-brass/50 hover:shadow-premium-md",
+                                ? "border-brass shadow-lg"
+                                : "border-ivory-deep/40 hover:border-brass/60 hover:shadow-premium-lg",
                             )}
                             style={{
                               background: isSelected
-                                ? "linear-gradient(135deg, rgba(168,138,87,0.12) 0%, rgba(176,117,86,0.08) 50%, rgba(232,217,184,0.10) 100%)"
-                                : "linear-gradient(180deg, rgba(253,251,247,0.7) 0%, rgba(246,242,234,0.5) 100%)",
+                                ? "linear-gradient(135deg, rgba(168,138,87,0.15) 0%, rgba(176,117,86,0.10) 50%, rgba(232,217,184,0.12) 100%)"
+                                : "linear-gradient(180deg, rgba(253,251,247,0.85) 0%, rgba(246,242,234,0.6) 100%)",
                             }}
                           >
-                            {/* hover spotlight */}
+                            {/* Enhanced hover spotlight with stronger effect */}
                             <span
                               aria-hidden
-                              className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                              className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                               style={{
                                 background:
-                                  "radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), rgba(168,138,87,0.14), rgba(176,117,86,0.08) 40%, transparent 65%)",
+                                  "radial-gradient(circle 280px at var(--mx, 50%) var(--my, 50%), rgba(168,138,87,0.20), rgba(176,117,86,0.10) 40%, transparent 70%)",
                               }}
                             />
                             {/* Left accent bar on hover/selected */}
@@ -626,13 +624,13 @@ export function WelcomeTriage() {
                             </span>
                             <span className="relative flex-1 min-w-0">
                               <span
-                                className="block text-[15px] font-medium text-charcoal"
+                                className="block text-[15.5px] font-semibold text-charcoal leading-snug"
                                 style={{ fontFamily: FONT_UI }}
                               >
                                 {option.label}
                               </span>
                               <span
-                                className="block text-[13px] text-stone mt-0.5 leading-relaxed"
+                                className="block text-[13.5px] text-stone mt-1.5 leading-relaxed"
                                 style={{ fontFamily: FONT_UI }}
                               >
                                 {option.description}
@@ -738,14 +736,14 @@ function RecommendationCard({
         initial={reduce ? false : { opacity: 0, scale: 0.85 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: reduce ? 0 : 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest/10 border border-forest/20 mb-5"
+        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-forest/15 border border-forest/30 mb-6"
       >
-        <Sparkles className="h-3.5 w-3.5 text-forest" aria-hidden />
+        <Sparkles className="h-4 w-4 text-forest" aria-hidden />
         <span
-          className="text-[10px] uppercase tracking-[0.22em] text-forest"
+          className="text-[10px] font-semibold uppercase tracking-[0.22em] text-forest"
           style={{ fontFamily: FONT_MONO }}
         >
-          Recommended practice team
+          Your recommended practice team
         </span>
       </motion.div>
 
@@ -757,29 +755,29 @@ function RecommendationCard({
           delay: reduce ? 0 : 0.1,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-gradient-brass shadow-brass mb-5"
+        className="inline-flex items-center justify-center h-20 w-20 rounded-3xl bg-gradient-brass shadow-brass mb-7"
       >
-        <Icon className="h-7 w-7 text-ivory" strokeWidth={1.5} />
+        <Icon className="h-8 w-8 text-ivory" strokeWidth={1.4} />
       </motion.div>
 
       <h3
-        className="text-[clamp(1.75rem,3.5vw,2.5rem)] leading-tight text-charcoal mb-3"
-        style={{ fontFamily: FONT_DISPLAY, fontWeight: 500 }}
+        className="text-[clamp(1.9rem,4vw,2.75rem)] leading-tight text-charcoal mb-4 font-semibold"
+        style={{ fontFamily: FONT_DISPLAY, fontWeight: 600 }}
       >
         {top.title}
       </h3>
       <p
-        className="text-sm md:text-base text-stone max-w-xl mx-auto leading-relaxed mb-7"
+        className="text-sm md:text-base text-stone max-w-2xl mx-auto leading-relaxed mb-8"
         style={{ fontFamily: FONT_UI }}
       >
         {top.summary}
       </p>
 
       {/* Action row */}
-      <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-8">
+      <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-10">
         <Link
           href={`/practice-areas/${top.slug}`}
-          className="group relative inline-flex items-center gap-2 px-6 py-3 rounded-full bg-charcoal text-ivory text-sm font-medium transition-all duration-300 hover:bg-forest hover:shadow-premium-md overflow-hidden"
+          className="group relative inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-forest text-ivory text-sm font-semibold transition-all duration-300 hover:bg-charcoal hover:shadow-lg overflow-hidden"
           style={{ fontFamily: FONT_UI }}
         >
           <span
@@ -787,20 +785,21 @@ function RecommendationCard({
             className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
             style={{
               background:
-                "linear-gradient(110deg, transparent 30%, rgba(232,217,184,0.20) 50%, transparent 70%)",
+                "linear-gradient(110deg, transparent 30%, rgba(232,217,184,0.25) 50%, transparent 70%)",
               backgroundSize: "200% 100%",
               animation: reduce ? undefined : "shineSweep 1.6s ease",
             }}
           />
-          <span className="relative">Explore {top.shortTitle}</span>
-          <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1" />
+          <span className="relative">Learn more about {top.shortTitle}</span>
+          <ArrowRight className="relative h-4 w-4 transition-transform group-hover:translate-x-1.5" />
         </Link>
         <Link
           href="/contact"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-charcoal/15 bg-ivory text-charcoal text-sm font-medium transition-all duration-300 hover:border-brass hover:text-brass hover:shadow-premium-sm"
+          className="group inline-flex items-center gap-2 px-7 py-3.5 rounded-full border-2 border-brass bg-ivory text-charcoal text-sm font-semibold transition-all duration-300 hover:bg-brass hover:text-ivory hover:shadow-lg"
           style={{ fontFamily: FONT_UI }}
         >
-          Schedule a confidential consultation
+          <span className="relative">Book consultation</span>
+          <Clock className="relative h-4 w-4 transition-transform group-hover:scale-110" />
         </Link>
       </div>
 

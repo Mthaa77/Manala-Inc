@@ -433,7 +433,7 @@ export function Navbar() {
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
-              className="absolute right-0 top-0 h-full w-full max-w-md bg-ivory shadow-2xl flex flex-col"
+              className="absolute right-0 top-0 h-full w-full max-w-sm bg-gradient-to-b from-ivory to-ivory-warm shadow-2xl flex flex-col"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
@@ -483,14 +483,14 @@ export function Navbar() {
                 </div>
 
                 {/* Mobile: quick practice area list */}
-                <div className="mt-8 pt-6 border-t border-border/60">
+                <div className="mt-8 pt-6 border-t border-forest/10">
                   <p
-                    className="text-[10px] uppercase tracking-luxury text-stone mb-3"
+                    className="text-[10px] uppercase tracking-luxury text-stone mb-4 font-semibold"
                     style={{ fontFamily: "var(--font-plex-mono), monospace" }}
                   >
                     Practice Areas
                   </p>
-                  <div className="grid grid-cols-1 gap-2">
+                  <div className="flex flex-col gap-2">
                     {practiceAreas.map((area) => (
                       <Link
                         key={area.slug}

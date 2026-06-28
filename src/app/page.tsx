@@ -2,6 +2,7 @@ import { CinematicHero } from "@/components/home/cinematic-hero";
 import { TrustRow } from "@/components/home/trust-row";
 import { ImpactStatsBanner } from "@/components/home/impact-stats-banner";
 import { WelcomeTriage } from "@/components/home/welcome-triage";
+import { BookingConsultation } from "@/components/home/booking-consultation";
 import { CEOWelcome } from "@/components/home/ceo-welcome";
 import { ValueProposition } from "@/components/home/value-proposition";
 import { TrustIndicators } from "@/components/home/trust-indicators";
@@ -54,6 +55,16 @@ export default function HomePage() {
       <ValueProposition />
       <TrustIndicators />
       <PracticeAreasGrid />
+
+      {/*
+        Booking consultation — interactive calendar-based appointment scheduler
+        with multi-step form. Allows visitors to select date/time and provide
+        contact details for scheduling a confidential consultation directly
+        from the homepage, maximizing lead conversion. Positioned after practice
+        areas so visitors know the firm's focus before booking.
+      */}
+      <BookingConsultation />
+
       <SectionDivider className="py-6 md:py-8" />
       <FirmPositioning />
       <HowWeWork />

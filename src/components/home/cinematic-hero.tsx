@@ -326,7 +326,7 @@ export function CinematicHero() {
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduce ? 0 : 0.7, ease: EASE_PREMIUM }}
-          className="flex items-center gap-4 mb-8 md:mb-10"
+          className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-4 mb-6 sm:mb-8 md:mb-10"
         >
           <span className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-teal-light/30 bg-teal/[0.12] backdrop-blur-md">
             <span className="relative flex h-1.5 w-1.5">
@@ -370,7 +370,7 @@ export function CinematicHero() {
               delay: reduce ? 0 : 0.12,
               ease: EASE_PREMIUM,
             }}
-            className="block text-[clamp(2.8rem,8vw,7rem)]"
+            className="block text-[clamp(2.5rem,7vw,7rem)]"
           >
             Strategic legal counsel
           </motion.span>
@@ -383,7 +383,7 @@ export function CinematicHero() {
               delay: reduce ? 0 : 0.22,
               ease: EASE_PREMIUM,
             }}
-            className="block text-[clamp(2.8rem,8vw,7rem)]"
+            className="block text-[clamp(2.5rem,7vw,7rem)]"
           >
             for{" "}
             <span className="relative inline-block">
@@ -436,7 +436,7 @@ export function CinematicHero() {
               delay: reduce ? 0 : 0.32,
               ease: EASE_PREMIUM,
             }}
-            className="block text-[clamp(2.8rem,8vw,7rem)]"
+            className="block text-[clamp(2.5rem,7vw,7rem)]"
           >
             <span
               className="text-ivory/35 italic font-light"
@@ -483,7 +483,7 @@ export function CinematicHero() {
             delay: reduce ? 0 : 0.58,
             ease: EASE_PREMIUM,
           }}
-          className="mt-10 md:mt-12 flex flex-col sm:flex-row items-start sm:items-center gap-4"
+          className="mt-8 sm:mt-10 md:mt-12 flex flex-col xs:flex-row items-start xs:items-center gap-3 xs:gap-4"
         >
           <CtaButton
             href="/contact"
