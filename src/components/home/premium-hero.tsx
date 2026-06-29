@@ -37,11 +37,13 @@ const AUTO_PLAY_MS = 6000;
 
 /* ─── text loop content ───────────────────────────────────────────── */
 const TEXT_LOOP = [
-  'commercial disputes',
-  'employment law',
-  'regulatory matters',
-  'corporate governance',
-  'strategic counsel',
+  'commercial disputes and litigation',
+  'employment law and labour matters',
+  'regulatory compliance and governance',
+  'corporate transactions and M&A',
+  'strategic commercial counsel',
+  'administrative and constitutional matters',
+  'forensic investigations and disputes',
 ] as const;
 
 /* ─── component ───────────────────────────────────────────────────── */
@@ -74,7 +76,7 @@ export function PremiumHero() {
     if (reduce) return;
     textTimerRef.current = setTimeout(() => {
       setTextIndex(i => (i + 1) % TEXT_LOOP.length);
-    }, 3500);
+    }, 3200);
     return () => { if (textTimerRef.current) clearTimeout(textTimerRef.current); };
   }, [textIndex, reduce]);
 
@@ -205,42 +207,42 @@ export function PremiumHero() {
           </motion.h1>
 
           {/* tagline with animated text loop */}
-          <motion.div variants={textVariants} className="flex flex-col gap-2">
+          <motion.div variants={textVariants} className="flex flex-col gap-3 max-w-3xl">
             <p
-              className="text-[clamp(0.85rem,1.6vw,1rem)] font-light text-ivory/60 leading-relaxed tracking-wide"
+              className="text-[clamp(0.9rem,1.8vw,1.15rem)] font-light text-ivory/70 leading-relaxed tracking-wide"
               style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
             >
-              Strategic legal counsel for complex
+              Premium multidisciplinary legal services with integrated financial advice. We combine deep sector expertise with strategic commercial insight to deliver outcomes that matter.
             </p>
-            <div className="flex items-baseline gap-2 flex-wrap">
+            <div className="flex items-baseline gap-2 flex-wrap mt-1">
               <span
-                className="text-[clamp(1.1rem,1.8vw,1.3rem)] font-semibold text-brass"
+                className="text-[clamp(0.9rem,1.7vw,1.1rem)] font-semibold text-brass tracking-wide"
                 style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
               >
-                Specializing in
+                Expertise in:
               </span>
-              <div className="relative h-[1.3em] overflow-hidden">
+              <div className="relative min-w-[180px] h-[1.4em] overflow-hidden">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={textIndex}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 24 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.5, ease: 'easeInOut' }}
-                    className="absolute text-[clamp(1.1rem,1.8vw,1.3rem)] font-bold text-brass italic"
+                    exit={{ opacity: 0, y: -24 }}
+                    transition={{ duration: 0.6, ease: 'easeInOut' }}
+                    className="absolute text-[clamp(0.95rem,1.8vw,1.2rem)] font-bold text-brass italic whitespace-nowrap"
                     style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
                   >
                     {TEXT_LOOP[textIndex]}
                   </motion.span>
                 </AnimatePresence>
               </div>
-              <span
-                className="text-[clamp(0.85rem,1.6vw,1rem)] font-light text-ivory/60"
-                style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
-              >
-                across South Africa.
-              </span>
             </div>
+            <p
+              className="text-[clamp(0.85rem,1.6vw,1rem)] font-light text-ivory/60 leading-relaxed tracking-wide mt-1"
+              style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
+            >
+              Confidential counsel for complex matters. Attorney-client privilege. No obligation.
+            </p>
           </motion.div>
         </motion.div>
 
