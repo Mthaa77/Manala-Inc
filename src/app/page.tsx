@@ -4,6 +4,7 @@ import { ImpactStatsBanner } from "@/components/home/impact-stats-banner";
 import { WelcomeTriage } from "@/components/home/welcome-triage";
 import { BookingConsultation } from "@/components/home/booking-consultation";
 import { CEOWelcome } from "@/components/home/ceo-welcome";
+import { NotableMatterSection } from "@/components/home/notable-matters-section";
 import { ValueProposition } from "@/components/home/value-proposition";
 import { TrustIndicators } from "@/components/home/trust-indicators";
 import { PracticeAreasGrid } from "@/components/home/practice-areas-grid";
@@ -51,6 +52,8 @@ export default function HomePage() {
       <WelcomeTriage />
 
       <CEOWelcome />
+
+      <NotableMatterSection />
 
       <ValueProposition />
       <TrustIndicators />
