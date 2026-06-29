@@ -35,18 +35,31 @@ const SLIDES = [
 
 const AUTO_PLAY_MS = 6000;
 
+/* ─── text loop content ───────────────────────────────────────────── */
+const TEXT_LOOP = [
+  'commercial disputes and litigation',
+  'employment law and labour matters',
+  'regulatory compliance and governance',
+  'corporate transactions and M&A',
+  'strategic commercial counsel',
+  'administrative and constitutional matters',
+  'forensic investigations and disputes',
+] as const;
+
 /* ─── component ───────────────────────────────────────────────────── */
 export function PremiumHero() {
   const reduce  = useReducedMotion();
   const [index, setIndex]       = useState(0);
   const [dir,   setDir]         = useState<1 | -1>(1);
   const [ready, setReady]       = useState(false);
+  const [textIndex, setTextIndex] = useState(0);
   const timerRef                = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const textTimerRef            = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* mount fade-in */
   useEffect(() => { setReady(true); }, []);
 
-  /* auto-advance */
+  /* auto-advance carousel */
   const advance = useCallback((d: 1 | -1) => {
     setDir(d);
     setIndex(i => (i + d + SLIDES.length) % SLIDES.length);
@@ -57,6 +70,15 @@ export function PremiumHero() {
     timerRef.current = setTimeout(() => advance(1), AUTO_PLAY_MS);
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [index, advance, reduce]);
+
+  /* text loop animation — cycles through practice areas */
+  useEffect(() => {
+    if (reduce) return;
+    textTimerRef.current = setTimeout(() => {
+      setTextIndex(i => (i + 1) % TEXT_LOOP.length);
+    }, 3200);
+    return () => { if (textTimerRef.current) clearTimeout(textTimerRef.current); };
+  }, [textIndex, reduce]);
 
   const slide = SLIDES[index];
 
@@ -146,39 +168,82 @@ export function PremiumHero() {
             </span>
           </motion.div>
 
-          {/* H1 — Fraunces with optical sizing at display scale */}
+          {/* H1 — Fraunces with optical sizing + subtle shadow effect */}
           <motion.h1
             variants={textVariants}
             className="font-serif font-light leading-[0.95] tracking-tight text-ivory mb-6 md:mb-8"
             style={{
-              fontSize: 'clamp(3.5rem, 9vw, 8rem)',
-              fontVariationSettings: '"opsz" 144',
-              textShadow: '0 2px 40px rgba(0,0,0,0.35)',
+              fontSize: 'clamp(3.8rem, 10vw, 9rem)',
+              fontVariationSettings: '"opsz" 144, "wght" 300',
+              letterSpacing: '-0.02em',
+              textShadow: `
+                0 0.5px 1px rgba(0,0,0,0.15),
+                0 2px 8px rgba(0,0,0,0.25),
+                0 8px 32px rgba(0,0,0,0.35),
+                inset 0 0.5px 1px rgba(255,255,255,0.05)
+              `,
             }}
           >
             Manala<br />
-            <span
-              className="font-serif italic"
+            <motion.span
+              className="font-serif italic block"
               style={{
                 fontFamily: 'var(--font-cormorant), Georgia, serif',
                 fontStyle: 'italic',
-                fontSize: 'clamp(3rem, 8.5vw, 7.5rem)',
-                color: 'rgba(232,217,184,0.92)',
+                fontSize: 'clamp(3.2rem, 9.2vw, 8.5rem)',
+                color: 'rgba(168,138,87,0.95)',
+                textShadow: `
+                  0 0.5px 1.5px rgba(0,0,0,0.2),
+                  0 2px 12px rgba(168,138,87,0.25),
+                  0 12px 48px rgba(0,0,0,0.4)
+                `,
               }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
             >
               &amp; Co
-            </span>
+            </motion.span>
           </motion.h1>
 
-          {/* tagline */}
-          <motion.p
-            variants={textVariants}
-            className="text-[clamp(0.95rem,1.8vw,1.2rem)] font-light text-ivory/70 max-w-[42ch] leading-[1.65] tracking-wide"
-            style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
-          >
-            Strategic legal counsel for complex commercial,
-            employment, and regulatory matters across South Africa.
-          </motion.p>
+          {/* tagline with animated text loop */}
+          <motion.div variants={textVariants} className="flex flex-col gap-3 max-w-3xl">
+            <p
+              className="text-[clamp(0.9rem,1.8vw,1.15rem)] font-light text-ivory/70 leading-relaxed tracking-wide"
+              style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
+            >
+              Premium multidisciplinary legal services with integrated financial advice. We combine deep sector expertise with strategic commercial insight to deliver outcomes that matter.
+            </p>
+            <div className="flex items-baseline gap-2 flex-wrap mt-1">
+              <span
+                className="text-[clamp(0.9rem,1.7vw,1.1rem)] font-semibold text-brass tracking-wide"
+                style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
+              >
+                Expertise in:
+              </span>
+              <div className="relative min-w-[180px] h-[1.4em] overflow-hidden">
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={textIndex}
+                    initial={{ opacity: 0, y: 24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -24 }}
+                    transition={{ duration: 0.6, ease: 'easeInOut' }}
+                    className="absolute text-[clamp(0.95rem,1.8vw,1.2rem)] font-bold text-brass italic whitespace-nowrap"
+                    style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
+                  >
+                    {TEXT_LOOP[textIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </div>
+            </div>
+            <p
+              className="text-[clamp(0.85rem,1.6vw,1rem)] font-light text-ivory/60 leading-relaxed tracking-wide mt-1"
+              style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
+            >
+              Confidential counsel for complex matters. Attorney-client privilege. No obligation.
+            </p>
+          </motion.div>
         </motion.div>
 
         {/* BOTTOM — location + CTAs + slide controls */}
