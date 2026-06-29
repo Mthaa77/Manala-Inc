@@ -85,7 +85,7 @@ const SLIDES: Slide[] = [
   {
     src: "/images/hero-carousel/attorney-4-1600.jpg",
     srcMobile: "/images/hero-carousel/attorney-4-800.jpg",
-    alt: "Thato Manala — Kgora Ledwaba Attorney, Manala & Co Incorporated",
+    alt: "Thato Manala — Director, Manala & Co Incorporated",
     position: "center 32%",
   },
   {
