@@ -221,7 +221,7 @@ export function PremiumHero() {
               >
                 Expertise in:
               </span>
-              <div className="relative min-w-[180px] h-[1.4em] overflow-hidden">
+              <div className="relative min-w-[clamp(200px,60vw,480px)] h-[1.4em] overflow-visible">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={textIndex}
