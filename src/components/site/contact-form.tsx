@@ -26,7 +26,7 @@ import { cn } from "@/lib/utils";
 import { contactFormSchema, type ContactFormValues } from "@/lib/validations";
 
 interface ContactFormProps {
-  /** Optional pre-filled note (e.g. "Enquiring about Thato Raymond Manala"). */
+  /** Optional pre-filled note (e.g. "Enquiring about Thato Manala"). */
   attorneyNote?: string;
   className?: string;
 }

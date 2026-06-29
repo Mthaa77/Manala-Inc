@@ -55,7 +55,7 @@ export function CEOWelcome() {
             <div className="relative aspect-[3/4] rounded-2xl overflow-hidden shadow-forest-lg border border-brass/20">
               <Image
                 src="/images/team/thato-ceo-1600.jpg"
-                alt="Thato Manala — Founder & CEO, Manala & Co Incorporated"
+                alt="Thato Manala — Director, Manala & Co Incorporated"
                 fill
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 40vw"
@@ -132,7 +132,7 @@ export function CEOWelcome() {
                   Thato Manala
                 </div>
                 <div className="text-sm text-muted-foreground">
-                  Founder & Chief Executive Officer
+                  Director
                 </div>
                 <div className="text-xs text-brass/70 pt-2">
                   Manala & Co Incorporated

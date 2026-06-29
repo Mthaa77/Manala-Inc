@@ -183,15 +183,7 @@ export function TeamCard({ member, index = 0, compact = false }: TeamCardProps) 
               </span>
             </div>
 
-            {/* Index number (top-right) — editorial */}
-            <div className="absolute top-4 right-4 z-10">
-              <span
-                className="text-[11px] font-medium text-ivory/70"
-                style={{ fontFamily: FONT_MONO, letterSpacing: "0.1em" }}
-              >
-                {String(index + 1).padStart(2, "0")} / 03
-              </span>
-            </div>
+
 
             {/* Animated brass L-corner accents (top-right, draws in on hover) */}
             <div className="absolute top-3 right-3 z-10 pointer-events-none">

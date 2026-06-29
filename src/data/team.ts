@@ -30,14 +30,14 @@ export interface TeamMember {
 
 export const teamMembers: TeamMember[] = [
   {
-    slug: "thato-raymond-manala",
-    name: "Thato Raymond Manala",
-    role: "Chief Executive Officer",
+    slug: "thato-manala",
+    name: "Thato Manala",
+    role: "Director",
     status: "Director",
-    bio: "Thato Raymond Manala leads Manala & Co Incorporated with a focus on integrated legal and financial counsel. He has appeared as attorney of record in publicly reported Special Tribunal and High Court matters, and leads the firm's positioning as a multidisciplinary, transformation-driven practice.",
+    bio: "Thato Manala leads Manala & Co Incorporated with a focus on integrated legal and financial counsel. He has appeared as attorney of record in publicly reported Special Tribunal and High Court matters, and leads the firm's positioning as a multidisciplinary, transformation-driven practice.",
     image: "/images/hero-carousel/attorney-4-1600.jpg",
     imageMobile: "/images/hero-carousel/attorney-4-800.jpg",
-    imageAlt: "Thato Raymond Manala — Director and Chief Executive Officer, Manala & Co Incorporated",
+    imageAlt: "Thato Manala — Director, Manala & Co Incorporated",
     practiceFocus: ["Civil Litigation", "Public Law", "Forensic Investigations", "Commercial Disputes"],
     practiceAreas: [
       "civil-litigation-adr",
