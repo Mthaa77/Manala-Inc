@@ -148,7 +148,7 @@ export function PremiumHero() {
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-brass via-brass/80 to-transparent z-20 pointer-events-none" />
 
       {/* ── MAIN CONTENT ──────────────────────────────────────────── */}
-      <div className="relative z-10 h-full flex flex-col justify-between px-6 sm:px-10 md:px-16 lg:px-20 pt-28 md:pt-32 pb-10 md:pb-14">
+      <div className="relative z-10 h-full flex flex-col justify-between px-4 sm:px-8 md:px-12 lg:px-16 pt-20 md:pt-24 lg:pt-28 pb-8 md:pb-10 lg:pb-12 overflow-y-auto">
 
         {/* TOP — wordmark + headline */}
         <motion.div
@@ -171,9 +171,9 @@ export function PremiumHero() {
           {/* H1 — Fraunces with optical sizing + subtle shadow effect */}
           <motion.h1
             variants={textVariants}
-            className="font-serif font-light leading-[0.95] tracking-tight text-ivory mb-6 md:mb-8"
+            className="font-serif font-light leading-[0.95] tracking-tight text-ivory mb-4 md:mb-6"
             style={{
-              fontSize: 'clamp(3.8rem, 10vw, 9rem)',
+              fontSize: 'clamp(2.8rem, 8vw, 6.5rem)',
               fontVariationSettings: '"opsz" 144, "wght" 300',
               letterSpacing: '-0.02em',
               textShadow: `
@@ -190,7 +190,7 @@ export function PremiumHero() {
               style={{
                 fontFamily: 'var(--font-cormorant), Georgia, serif',
                 fontStyle: 'italic',
-                fontSize: 'clamp(3.2rem, 9.2vw, 8.5rem)',
+                fontSize: 'clamp(2.4rem, 7.5vw, 6rem)',
                 color: 'rgba(168,138,87,0.95)',
                 textShadow: `
                   0 0.5px 1.5px rgba(0,0,0,0.2),
@@ -207,29 +207,29 @@ export function PremiumHero() {
           </motion.h1>
 
           {/* tagline with animated text loop */}
-          <motion.div variants={textVariants} className="flex flex-col gap-3 max-w-3xl">
+          <motion.div variants={textVariants} className="flex flex-col gap-2.5 max-w-2xl">
             <p
-              className="text-[clamp(0.9rem,1.8vw,1.15rem)] font-light text-ivory/70 leading-relaxed tracking-wide"
+              className="text-[clamp(0.8rem,1.6vw,1rem)] font-light text-ivory/70 leading-relaxed tracking-wide"
               style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
             >
               Premium multidisciplinary legal services with integrated financial advice. We combine deep sector expertise with strategic commercial insight to deliver outcomes that matter.
             </p>
-            <div className="flex items-baseline gap-2 flex-wrap mt-1">
+            <div className="flex items-baseline gap-2 flex-wrap">
               <span
-                className="text-[clamp(0.9rem,1.7vw,1.1rem)] font-semibold text-brass tracking-wide"
+                className="text-[clamp(0.8rem,1.5vw,0.95rem)] font-semibold text-brass tracking-wide whitespace-nowrap"
                 style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
               >
                 Expertise in:
               </span>
-              <div className="relative min-w-[clamp(200px,60vw,480px)] h-[1.4em] overflow-visible">
+              <div className="relative min-w-[clamp(160px,50vw,420px)] h-[1.3em] overflow-visible">
                 <AnimatePresence mode="wait">
                   <motion.span
                     key={textIndex}
-                    initial={{ opacity: 0, y: 24 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -24 }}
-                    transition={{ duration: 0.6, ease: 'easeInOut' }}
-                    className="absolute text-[clamp(0.95rem,1.8vw,1.2rem)] font-bold text-brass italic whitespace-nowrap"
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.5, ease: 'easeInOut' }}
+                    className="absolute text-[clamp(0.8rem,1.6vw,1.05rem)] font-bold text-brass italic whitespace-nowrap"
                     style={{ fontFamily: 'var(--font-cormorant), Georgia, serif' }}
                   >
                     {TEXT_LOOP[textIndex]}
@@ -238,7 +238,7 @@ export function PremiumHero() {
               </div>
             </div>
             <p
-              className="text-[clamp(0.85rem,1.6vw,1rem)] font-light text-ivory/60 leading-relaxed tracking-wide mt-1"
+              className="text-[clamp(0.75rem,1.4vw,0.9rem)] font-light text-ivory/60 leading-relaxed tracking-wide"
               style={{ fontFamily: 'var(--font-jakarta), system-ui, sans-serif' }}
             >
               Confidential counsel for complex matters. Attorney-client privilege. No obligation.
