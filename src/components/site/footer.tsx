@@ -246,10 +246,22 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-6 text-center">
+        <div className="mt-6 text-center space-y-2">
           <p className="text-xs text-ivory/40">
             © {new Date().getFullYear()} {siteConfig.legalName}. All rights reserved.
             Attorneys operating in South Africa, subject to the Legal Practice Council.
+          </p>
+          <p className="text-xs text-ivory/35">
+            Designed and Developed by{' '}
+            <a
+              href="https://wa.me/27724026893"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-brass hover:text-brass-light transition-colors underline"
+              aria-label="Contact Carter Digitals on WhatsApp"
+            >
+              Carter Digitals
+            </a>
           </p>
         </div>
       </div>
