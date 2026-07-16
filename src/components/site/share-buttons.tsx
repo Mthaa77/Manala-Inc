@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Linkedin, Facebook, Twitter, Link2, Check, Share2 } from "lucide-react";
+import { toast } from "sonner";
 
 /**
  * Returns `false` during SSR and the first client render, then `true`
@@ -92,7 +93,9 @@ export function ShareButtons({ title, slug }: ShareButtonsProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      /* clipboard unavailable */
+      toast.error("Couldn't copy", {
+        description: "Your browser blocked clipboard access. Copy the URL from the address bar instead.",
+      });
     }
   };
 

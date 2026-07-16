@@ -62,14 +62,20 @@ export function CallBackModal() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const data = await res.json();
-      if (data.success) {
+      let data: { success?: boolean; message?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        // Non-JSON response (e.g. an unexpected server error page).
+      }
+      if (res.ok && data.success) {
         setStatus("success");
       } else {
         setStatus("error");
         setErrorMessage(data.message || "Something went wrong.");
       }
-    } catch {
+    } catch (err) {
+      console.error("[callback-modal] Failed to submit call-back request:", err);
       setStatus("error");
       setErrorMessage("Network error. Please try again.");
     }

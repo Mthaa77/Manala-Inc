@@ -10,6 +10,22 @@ export const dynamic = "force-dynamic";
  * Lightweight call-back request from the "Request a Call Back" modal.
  */
 export async function POST(req: NextRequest) {
+  try {
+    return await handlePost(req);
+  } catch (err) {
+    console.error("[callback] Unhandled error processing call-back request:", err);
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "We could not process your request due to a server error. Please try again later or call us directly.",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+async function handlePost(req: NextRequest) {
   const ip = getClientIp(req);
 
   if (!rateLimit(ip, 5, 10 * 60 * 1000)) {
