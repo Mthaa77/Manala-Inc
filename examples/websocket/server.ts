@@ -2,11 +2,22 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 
 const httpServer = createServer()
+
+// Restrict Socket.IO CORS to an explicit allowlist. Configure
+// SOCKET_ALLOWED_ORIGINS as a comma-separated list of trusted origins
+// (e.g. "https://manala-inc.co.za,https://www.manala-inc.co.za").
+// Falls back to localhost for local development only. Never use "*" in
+// production — it allows any site to open cross-origin connections.
+const allowedOrigins = (process.env.SOCKET_ALLOWED_ORIGINS ?? 'http://localhost:3000')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean)
+
 const io = new Server(httpServer, {
   // DO NOT change the path, it is used by Caddy to forward the request to the correct port
   path: '/',
   cors: {
-    origin: "*",
+    origin: allowedOrigins,
     methods: ["GET", "POST"]
   },
   pingTimeout: 60000,
