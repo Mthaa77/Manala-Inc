@@ -13,6 +13,22 @@ export const dynamic = "force-dynamic";
  * Production integration: sync to email provider (Mailchimp, Buttondown, Resend Audiences).
  */
 export async function POST(req: NextRequest) {
+  try {
+    return await handlePost(req);
+  } catch (err) {
+    console.error("[newsletter] Unhandled error processing subscription:", err);
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "We could not process your subscription due to a server error. Please try again later.",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+async function handlePost(req: NextRequest) {
   const ip = getClientIp(req);
 
   // Stricter limit for newsletter: 3 per 10 min

@@ -25,7 +25,14 @@ export function CookieConsentBanner() {
   const loadAnalyticsScripts = () => {};
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // Storage disabled/unavailable (e.g. private mode). Treat as no
+      // stored consent and show the banner rather than crashing.
+      stored = null;
+    }
     if (!stored) {
       const t = setTimeout(() => setVisible(true), 1200);
       return () => clearTimeout(t);
@@ -39,7 +46,13 @@ export function CookieConsentBanner() {
   }, []);
 
   const save = (consent: Record<CookieCategory, boolean>) => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(consent));
+    } catch (err) {
+      // Persisting consent failed (storage disabled/quota). The choice
+      // still applies for this session; log for diagnostics.
+      console.warn("[cookie-consent] Could not persist consent choice:", err);
+    }
     if (consent.analytics) loadAnalyticsScripts();
     setVisible(false);
   };

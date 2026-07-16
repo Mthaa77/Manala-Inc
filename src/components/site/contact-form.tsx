@@ -109,7 +109,8 @@ export function ContactForm({ attorneyNote, className }: ContactFormProps) {
         consent: false,
         company_website: "",
       });
-    } catch {
+    } catch (err) {
+      console.error("[contact-form] Failed to submit enquiry:", err);
       toast.error(
         "We could not submit your enquiry. Please email us directly at info@manala-inc.co.za."
       );

@@ -69,6 +69,22 @@ function maybeGc() {
  *   });
  */
 export async function POST(req: NextRequest) {
+  try {
+    return await handlePost(req);
+  } catch (err) {
+    console.error("[contact] Unhandled error processing enquiry:", err);
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          "We could not process your enquiry due to a server error. Please try again later or email us directly at info@manala-inc.co.za.",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+async function handlePost(req: NextRequest) {
   maybeGc();
 
   const ip = getClientIp(req);

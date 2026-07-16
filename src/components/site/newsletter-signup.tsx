@@ -36,15 +36,21 @@ export function NewsletterSignup({ variant = "default", className }: NewsletterS
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
-      const data = await res.json();
-      if (data.success) {
+      let data: { success?: boolean; message?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        // Non-JSON response (e.g. an unexpected server error page).
+      }
+      if (res.ok && data.success) {
         setStatus("success");
         reset();
       } else {
         setStatus("error");
         setErrorMessage(data.message || "Something went wrong. Please try again.");
       }
-    } catch {
+    } catch (err) {
+      console.error("[newsletter-signup] Failed to submit subscription:", err);
       setStatus("error");
       setErrorMessage("Network error. Please try again.");
     }
