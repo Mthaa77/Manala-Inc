@@ -1,6 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
-import { newsletterSchema, sanitiseForLog } from "@/lib/validations";
-import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import { NextRequest } from "next/server";
+import { newsletterSchema } from "@/lib/validations";
+import {
+  getClientIp,
+  rateLimit,
+  readJsonBody,
+  isHoneypotTripped,
+  validationErrorResponse,
+  rateLimitedResponse,
+  methodNotAllowed,
+  jsonSuccess,
+  maskEmail,
+} from "@/lib/api-helpers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,59 +27,29 @@ export async function POST(req: NextRequest) {
 
   // Stricter limit for newsletter: 3 per 10 min
   if (!rateLimit(ip, 3, 10 * 60 * 1000)) {
-    return NextResponse.json(
-      {
-        success: false,
-        message:
-          "Too many subscription attempts. Please try again later.",
-      },
-      { status: 429 }
+    return rateLimitedResponse(
+      "Too many subscription attempts. Please try again later."
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json(
-      { success: false, message: "Invalid request body." },
-      { status: 400 }
-    );
-  }
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return parsedBody.response;
 
   // Honeypot silent success
-  if (
-    body &&
-    typeof body === "object" &&
-    "company_website" in body &&
-    typeof (body as Record<string, unknown>).company_website === "string" &&
-    ((body as Record<string, unknown>).company_website as string).trim().length > 0
-  ) {
-    return NextResponse.json({
-      success: true,
-      message: "Thank you for subscribing.",
-    });
+  if (isHoneypotTripped(parsedBody.body)) {
+    return jsonSuccess("Thank you for subscribing.");
   }
 
-  const parsed = newsletterSchema.safeParse(body);
+  const parsed = newsletterSchema.safeParse(parsedBody.body);
   if (!parsed.success) {
-    const errors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = issue.path[0]?.toString() ?? "_";
-      if (!errors[key]) errors[key] = issue.message;
-    }
-    return NextResponse.json(
-      { success: false, message: "Please check the form and try again.", errors },
-      { status: 400 }
-    );
+    return validationErrorResponse(parsed.error);
   }
 
   const values = parsed.data;
   const consentTimestamp = new Date().toISOString();
 
-  const maskedEmail = values.email.replace(/(^.).+(@.*)/, "$1***$2");
   console.log("[newsletter] New subscription", {
-    email: maskedEmail,
+    email: maskEmail(values.email),
     consent: values.consent,
     consentTimestamp,
     ip,
@@ -80,16 +60,11 @@ export async function POST(req: NextRequest) {
   // The consent timestamp must be stored as part of the subscriber record
   // to satisfy POPIA / ECTA direct-marketing consent requirements.
 
-  return NextResponse.json({
-    success: true,
-    message:
-      "Thank you for subscribing. You will receive a confirmation email shortly. You can unsubscribe at any time.",
-  });
+  return jsonSuccess(
+    "Thank you for subscribing. You will receive a confirmation email shortly. You can unsubscribe at any time."
+  );
 }
 
 export function GET() {
-  return NextResponse.json(
-    { success: false, message: "Method not allowed. Use POST." },
-    { status: 405 }
-  );
+  return methodNotAllowed();
 }

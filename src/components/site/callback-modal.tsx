@@ -10,6 +10,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { callBackSchema, type CallBackValues } from "@/lib/validations";
+import { postJson } from "@/lib/http";
+import { HoneypotField } from "@/components/site/honeypot-field";
 import { useCallBack } from "@/lib/callback-store";
 import { siteConfig } from "@/data/siteConfig";
 
@@ -56,22 +58,16 @@ export function CallBackModal() {
   const onSubmit = async (values: CallBackValues) => {
     setStatus("loading");
     setErrorMessage("");
-    try {
-      const res = await fetch("/api/callback", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setStatus("success");
-      } else {
-        setStatus("error");
-        setErrorMessage(data.message || "Something went wrong.");
-      }
-    } catch {
+    const { ok, networkError, data } = await postJson("/api/callback", values);
+    if (ok) {
+      setStatus("success");
+    } else {
       setStatus("error");
-      setErrorMessage("Network error. Please try again.");
+      setErrorMessage(
+        networkError
+          ? "Network error. Please try again."
+          : data.message || "Something went wrong."
+      );
     }
   };
 
@@ -210,14 +206,7 @@ export function CallBackModal() {
                 </div>
 
                 {/* Honeypot */}
-                <input
-                  type="text"
-                  {...register("company_website")}
-                  tabIndex={-1}
-                  autoComplete="off"
-                  aria-hidden="true"
-                  className="absolute -left-[9999px] h-0 w-0 opacity-0"
-                />
+                <HoneypotField {...register("company_website")} />
 
                 <label className="flex items-start gap-2 text-xs text-stone leading-relaxed cursor-pointer">
                   <input

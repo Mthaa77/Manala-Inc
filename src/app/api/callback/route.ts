@@ -1,6 +1,16 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { callBackSchema, sanitiseForLog } from "@/lib/validations";
-import { rateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  getClientIp,
+  rateLimit,
+  readJsonBody,
+  isHoneypotTripped,
+  validationErrorResponse,
+  rateLimitedResponse,
+  methodNotAllowed,
+  jsonSuccess,
+  maskPhone,
+} from "@/lib/api-helpers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,74 +23,41 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
 
   if (!rateLimit(ip, 5, 10 * 60 * 1000)) {
-    return NextResponse.json(
-      {
-        success: false,
-        message:
-          "Too many requests from your network. Please try again later or call us directly.",
-      },
-      { status: 429 }
+    return rateLimitedResponse(
+      "Too many requests from your network. Please try again later or call us directly."
     );
   }
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json(
-      { success: false, message: "Invalid request body." },
-      { status: 400 }
-    );
-  }
+  const parsedBody = await readJsonBody(req);
+  if (!parsedBody.ok) return parsedBody.response;
 
   // Honeypot
-  if (
-    body &&
-    typeof body === "object" &&
-    "company_website" in body &&
-    typeof (body as Record<string, unknown>).company_website === "string" &&
-    ((body as Record<string, unknown>).company_website as string).trim().length > 0
-  ) {
-    return NextResponse.json({
-      success: true,
-      message: "Thank you. We will call you back during the next business day.",
-    });
+  if (isHoneypotTripped(parsedBody.body)) {
+    return jsonSuccess(
+      "Thank you. We will call you back during the next business day."
+    );
   }
 
-  const parsed = callBackSchema.safeParse(body);
+  const parsed = callBackSchema.safeParse(parsedBody.body);
   if (!parsed.success) {
-    const errors: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = issue.path[0]?.toString() ?? "_";
-      if (!errors[key]) errors[key] = issue.message;
-    }
-    return NextResponse.json(
-      { success: false, message: "Please check the form and try again.", errors },
-      { status: 400 }
-    );
+    return validationErrorResponse(parsed.error);
   }
 
   const values = parsed.data;
-  const maskedPhone = values.phone.replace(/\d(?=\d{2})/g, "*");
   console.log("[callback] New call-back request", {
     name: sanitiseForLog(values.name, 60),
-    phone: maskedPhone,
+    phone: maskPhone(values.phone),
     preferredTime: values.preferredTime,
     topic: sanitiseForLog(values.topic, 120),
     ip,
     timestamp: new Date().toISOString(),
   });
 
-  return NextResponse.json({
-    success: true,
-    message:
-      "Thank you. We will call you back during the next business day within your preferred time window.",
-  });
+  return jsonSuccess(
+    "Thank you. We will call you back during the next business day within your preferred time window."
+  );
 }
 
 export function GET() {
-  return NextResponse.json(
-    { success: false, message: "Method not allowed. Use POST." },
-    { status: 405 }
-  );
+  return methodNotAllowed();
 }
