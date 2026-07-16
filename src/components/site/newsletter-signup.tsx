@@ -6,6 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, Check, Loader2, ArrowRight } from "lucide-react";
 import { newsletterSchema, type NewsletterValues } from "@/lib/validations";
+import { postJson } from "@/lib/http";
+import { HoneypotField } from "@/components/site/honeypot-field";
 import { cn } from "@/lib/utils";
 
 interface NewsletterSignupProps {
@@ -30,23 +32,17 @@ export function NewsletterSignup({ variant = "default", className }: NewsletterS
   const onSubmit = async (values: NewsletterValues) => {
     setStatus("loading");
     setErrorMessage("");
-    try {
-      const res = await fetch("/api/newsletter", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-      const data = await res.json();
-      if (data.success) {
-        setStatus("success");
-        reset();
-      } else {
-        setStatus("error");
-        setErrorMessage(data.message || "Something went wrong. Please try again.");
-      }
-    } catch {
+    const { ok, networkError, data } = await postJson("/api/newsletter", values);
+    if (ok) {
+      setStatus("success");
+      reset();
+    } else {
       setStatus("error");
-      setErrorMessage("Network error. Please try again.");
+      setErrorMessage(
+        networkError
+          ? "Network error. Please try again."
+          : data.message || "Something went wrong. Please try again."
+      );
     }
   };
 
@@ -103,14 +99,7 @@ export function NewsletterSignup({ variant = "default", className }: NewsletterS
           </button>
         </div>
         {/* Honeypot */}
-        <input
-          type="text"
-          {...register("company_website")}
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="absolute -left-[9999px] h-0 w-0 opacity-0"
-        />
+        <HoneypotField {...register("company_website")} />
         <label className="flex items-start gap-2 text-xs text-stone leading-relaxed">
           <input
             type="checkbox"
@@ -181,14 +170,7 @@ export function NewsletterSignup({ variant = "default", className }: NewsletterS
       </div>
 
       {/* Honeypot */}
-      <input
-        type="text"
-        {...register("company_website")}
-        tabIndex={-1}
-        autoComplete="off"
-        aria-hidden="true"
-        className="absolute -left-[9999px] h-0 w-0 opacity-0"
-      />
+      <HoneypotField {...register("company_website")} />
 
       <label className="flex items-start gap-2 text-xs text-stone leading-relaxed cursor-pointer">
         <input

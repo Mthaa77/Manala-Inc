@@ -23,6 +23,7 @@ import {
 import { SubtleReveal } from "@/components/site/reveal";
 import { practiceAreas } from "@/data/practiceAreas";
 import { cn } from "@/lib/utils";
+import { postJson } from "@/lib/http";
 import { contactFormSchema, type ContactFormValues } from "@/lib/validations";
 
 interface ContactFormProps {
@@ -68,21 +69,14 @@ export function ContactForm({ attorneyNote, className }: ContactFormProps) {
   const onSubmit = async (values: ContactFormValues) => {
     setIsSubmitting(true);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
+      const { ok, networkError, data } = await postJson("/api/contact", values);
 
-      let data: { success?: boolean; message?: string; errors?: Record<string, string> } = {};
-      try {
-        data = await res.json();
-      } catch {
-        // ignore JSON parse errors; treat as generic failure
-      }
-
-      if (!res.ok || !data.success) {
-        if (data.errors) {
+      if (!ok) {
+        if (networkError) {
+          toast.error(
+            "We could not submit your enquiry. Please email us directly at info@manala-inc.co.za."
+          );
+        } else if (data.errors) {
           // Surface the first field error to the user
           const firstKey = Object.keys(data.errors)[0];
           toast.error(data.errors[firstKey] ?? "Please check the form and try again.");
@@ -109,10 +103,6 @@ export function ContactForm({ attorneyNote, className }: ContactFormProps) {
         consent: false,
         company_website: "",
       });
-    } catch {
-      toast.error(
-        "We could not submit your enquiry. Please email us directly at info@manala-inc.co.za."
-      );
     } finally {
       setIsSubmitting(false);
     }
